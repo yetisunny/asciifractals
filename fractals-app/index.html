@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fractal Pyramid · ASCII</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fractals">
+<meta name="theme-color" content="#0b0d14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<style>
+:root{--bg:#0b0d14;--fg:#c9d1e6;--mut:#6f789a;--line:rgba(255,255,255,.12);--acc:#7ee787}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.4 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:fixed;top:0;left:0;right:0;height:calc(34px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;
+  padding:env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+  border-bottom:1px solid var(--line);background:#0e1119;box-sizing:border-box;z-index:2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.bar>*{flex:0 0 auto}
+.bar #fs{position:sticky;right:0;background:#0e1119;box-shadow:-14px 0 10px 2px #0e1119}   /* always reachable, even when the bar scrolls */
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a2f40;display:block}
+.bar .name{color:var(--mut);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+.bar button{white-space:nowrap;font:inherit;font-size:12px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.bar button:hover{border-color:var(--acc)}
+.bar select{font:inherit;font-size:12px;color:var(--fg);background:#0e1119;border:1px solid var(--line);border-radius:6px;padding:3px 6px;cursor:pointer}
+.bar select:hover{border-color:var(--acc)}
+.bar button[aria-pressed=true]{color:#0b0d14;background:var(--acc);border-color:var(--acc)}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+.bar input[type=range]{width:64px;accent-color:var(--acc)}
+@media (max-width:1380px) and (min-width:641px) and (pointer:fine){#ctr{max-width:560px;margin:0 auto}}
+#scr{position:fixed;top:calc(34px + env(safe-area-inset-top));left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#scr:active{cursor:grabbing}
+#scr canvas{display:block;width:100%;height:100%}
+.hint{position:fixed;left:calc(12px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));color:var(--mut);font-size:12px;pointer-events:none;transition:opacity .6s}
+.mag{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));color:var(--mut);font-size:12px;pointer-events:none;font-variant-numeric:tabular-nums}
+#ctr{display:contents}
+#gear{display:none}
+@media (max-width:640px),((pointer:coarse) and (max-width:1024px)),(max-width:1380px){
+  .dots{display:none}
+  .bar{gap:8px}
+  .bar .name{font-size:12px}
+  #gear{display:block;font-size:15px;line-height:1;padding:4px 12px}
+  /* the controls become a slide-up sheet */
+  #ctr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;
+    position:fixed;left:0;right:0;bottom:0;z-index:4;box-sizing:border-box;
+    padding:10px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    background:#12151f;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+    box-shadow:0 -12px 32px rgba(0,0,0,.5);
+    transform:translateY(105%);transition:transform .28s ease;max-height:70vh;overflow-y:auto}
+  body.sheet #ctr{transform:none}
+  body.imm #ctr{display:none}
+  #ctr::before{content:'';grid-column:1/-1;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 2px}
+  #ctr select{grid-column:1/-1;height:44px;font-size:15px;padding:0 10px}
+  #ctr button{height:44px;font-size:14px;border-radius:10px}
+  #ctr #rst{grid-column:1/-1}
+  #ctr label{grid-column:1/-1;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;font-size:13px}
+  #ctr label span{display:inline}
+  #ctr input[type=range]{width:100%;height:28px;margin:0}
+}
+/* immersive (fullscreen) mode: the picture takes the whole screen; a tap brings up a few floating buttons */
+body.imm .bar,body.imm .hint{display:none}
+body.imm #scr{top:0;left:0;right:0;bottom:0}
+.float{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:none;gap:8px;z-index:3;transition:opacity .35s}
+body.imm .float{display:flex}
+body.imm.calm .float{opacity:0;pointer-events:none}
+.float button{font:inherit;font-size:13px;color:var(--fg);background:rgba(14,17,25,.78);border:1px solid var(--line);border-radius:999px;
+  min-width:44px;height:44px;padding:0 14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.float button[aria-pressed=true]{color:#0b0d14;background:var(--acc);border-color:var(--acc)}
+#rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(11,13,20,.86);z-index:4;text-align:center;padding:24px;box-sizing:border-box}
+#rot.on{display:flex}
+#rot .ph{width:46px;height:78px;border:2px solid var(--acc);border-radius:9px;animation:turn 2.2s ease-in-out infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rot p{margin:0;color:var(--fg);font-size:14px;max-width:280px}
+#rot button{font:inherit;font-size:13px;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+#toast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(14,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:12px;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5;max-width:calc(100% - 40px);text-align:center}
+</style>
+<div class="bar">
+  <div class="dots"><i></i><i></i><i></i></div>
+  <span class="name" id="dims">pyramid.ascii</span>
+  <div id="ctr">
+  <select id="mode" aria-label="Fractal">
+    <option value="pyramid">pyramid</option>
+    <option value="jerusalem">jerusalem cube</option>
+    <option value="vortex">vortex bloom</option>
+    <option value="dodeca">dodecahedron sponge</option>
+    <option value="stairs">impossible staircase</option>
+  </select>
+  <button id="zin" aria-pressed="true">auto-zoom</button>
+  <button id="spin" aria-pressed="true">auto-spin</button>
+  <button id="col" aria-pressed="true">colour</button>
+  <label id="riseL" title="Vortex: how steeply the spiral climbs. Left: starts high and funnels down into the eye" style="display:none"><span>rise</span><input id="rise" type="range" min="-1.2" max="1.2" step="0.05" value="-0.4"></label>
+  <label title="Auto-zoom speed (0.2x to 12x; double-click to reset)"><span>speed</span><input id="zsp" type="range" min="-1" max="1" step="0.01" value="0"><b id="zspv" style="font-weight:400;min-width:2.6em;color:var(--fg)">1×</b></label>
+  <label title="How far out the big cubes stay visible before fading"><span>view</span><input id="far" type="range" min="1" max="5.1" step="0.05" value="1"></label>
+  <label><span>size</span><input id="fsz" type="range" min="6" max="18" step="1" value="11"></label>
+  <button id="hap" aria-pressed="true" title="Light taps as you pinch-zoom" style="display:none">haptics</button>
+  <button id="snd" aria-pressed="false" title="Sound (N): rises as you zoom in, falls as you zoom out, faster = brighter">♪ sound</button>
+  <button id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">↻ turn</button>
+  <button id="lock" aria-pressed="false" title="Lock the camera where it is; scrolling and pinching still zoom (L)">🔒 lock</button>
+  <button id="rst" title="Reset camera (R)">reset</button>
+  </div>
+  <button id="gear" aria-label="Settings" aria-expanded="false">⚙</button>
+  <button id="fs">⛶ fullscreen</button>
+</div>
+<div id="scr"><canvas id="cv"></canvas></div>
+<div class="hint" id="hint">drag: orbit · shift/right-drag or two fingers: pan · scroll: zoom · shift+scroll or W/S: move closer · A/D Q/E pan · arrows orbit · R reset · M fractal · F fullscreen</div>
+<script>if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').textContent='drag: orbit · pinch: zoom · two fingers: pan · double-tap & drag: move closer · double-tap: pause';</script>
+<div class="mag" id="mag">×1</div>
+<div class="float" id="float">
+  <button id="fMode" title="Next fractal">fractal ›</button>
+  <button id="fLock" aria-pressed="false" title="Lock the view">🔒</button>
+  <button id="fZoom" aria-pressed="true" title="Auto-zoom">zoom</button>
+  <button id="fExit" title="Leave fullscreen" aria-label="Leave fullscreen">✕</button>
+</div>
+<div id="rot"><div class="ph"></div><p>Turn your phone sideways for the full view</p><button id="rotOk">keep portrait</button></div>
+<div id="toast"></div>
+
+<script>
+/* ===== ASCII fractal core: geometry + software rasteriser into a char grid =====
+   Modes: "pyramid" (cube pyramid, zoom x2 into the apex) and "jerusalem"
+   (Jerusalem cube, zoom x(1+sqrt2) into a corner).
+   Each leaf cube is drawn as its children plus "ghost" filler that makes it look
+   solid. Over one loop everything scales by K about the zoom point, the ghosts
+   shrink away and colours/outlines blend parent -> own, so the loop is seamless. */
+function createPyramidAscii(opts){
+  opts=opts||{};
+  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs')?opts.mode:'pyramid';
+  var RAMP=' .,:;-=+*#%@';
+  // per-instance: centre C, own half-size OHb, parent centre P, parent half-size PHb,
+  // ghost anchor offset AO (ghosts shrink toward centre+AO), ghost flag G
+  var C=[],P=[],AO=[],G=[],OHb=[],PHb=[],SK=[];   // SK: a ghost followed by SK children of the same leaf
+  var K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null;
+  function mv(M,v){return [M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M[6]*v[0]+M[7]*v[1]+M[8]*v[2]];}
+  function rot2(a,t){var l=Math.hypot(a[0],a[1],a[2]),x=a[0]/l,y=a[1]/l,z=a[2]/l,c=Math.cos(t),s=Math.sin(t),C=1-c;
+    return [c+x*x*C,x*y*C-z*s,x*z*C+y*s, y*x*C+z*s,c+y*y*C,y*z*C-x*s, z*x*C-y*s,z*y*C+x*s,c+z*z*C];}
+  function mm(A,B){var o=[];for(var r=0;r<3;r++)for(var c=0;c<3;c++)o.push(A[r*3]*B[c]+A[r*3+1]*B[3+c]+A[r*3+2]*B[6+c]);return o;}
+  if(mode==='pyramid'){
+    K=2;LOGK=Math.LN2;R=opts.radius||20;N_OUT=[0,1,0];
+    view={yaw:0.7,pitch:0.28,dist:10.7,pmin:-0.5,pmax:1.45};
+    BUILD=function(R){                // build every piece within distance R of the apex
+    var leaves=[];
+      (function gen(x,y,z,S){
+        var dx=Math.max(Math.abs(x)-S/2,0),dz=Math.max(Math.abs(z)-S/2,0);
+        var dy=y>0?y:(y+S<0?-(y+S):0);
+        if(Math.sqrt(dx*dx+dy*dy+dz*dz)>R)return;
+        if(S===1){leaves.push(x,y,z);return;}
+        var h=S/2,q=S/4;
+        gen(x-q,y,z-q,h);gen(x+q,y,z-q,h);gen(x-q,y,z+q,h);gen(x+q,y,z+q,h);gen(x,y+h,z,h);
+      })(0,-256,0,256);
+      for(var i=0;i<leaves.length;i+=3){
+        var x=leaves[i],y=leaves[i+1],z=leaves[i+2],c=y+.5;
+        [[-.25,.25,-.25],[.25,.25,-.25],[-.25,.25,.25],[.25,.25,.25],[0,.75,0]].forEach(function(d){
+          C.push(x+d[0],y+d[1],z+d[2]);P.push(x,c,z);AO.push(0,0,0);G.push(0);OHb.push(0.25);PHb.push(0.5);});
+        [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(d){
+          C.push(x+d[0]*.25,y+.75,z+d[1]*.25);P.push(x,c,z);AO.push(0.5*(d[0]*.5),0.5*.5,0.5*(d[1]*.5));G.push(1);OHb.push(0.25);PHb.push(0.5);});
+      }
+    };
+  }else if(mode==='jerusalem'){
+    // Jerusalem cube: a cube = 8 corner cubes (scale k = sqrt2-1) + 12 edge cubes (scale k^2).
+    // Cube sizes are all powers of k, so after one loop (zoom 1/k) sizes shift by one power:
+    // size-1 leaves split into children; size-k leaves wait (they grow to size 1).
+    var k=Math.SQRT2-1,k2=k*k;
+    K=1+Math.SQRT2;LOGK=Math.log(K);R=opts.radius||20;VIVID=true;N_OUT=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)];
+    view={yaw:Math.PI/4,pitch:0.55,dist:R*1.05,pmin:0.12,pmax:1.45};
+    function kids(x,y,z,S,f){
+      var a=S*k,b=S*k2,o=S/2-a/2,eo=S/2-b/2;
+      for(var sx=-1;sx<=1;sx+=2)for(var sy=-1;sy<=1;sy+=2)for(var sz=-1;sz<=1;sz+=2)f(x+sx*o,y+sy*o,z+sz*o,a);
+      for(var s1=-1;s1<=1;s1+=2)for(var s2=-1;s2<=1;s2+=2){
+        f(x,y+s1*eo,z+s2*eo,b);f(x+s1*eo,y,z+s2*eo,b);f(x+s1*eo,y+s2*eo,z,b);
+      }
+    }
+    BUILD=function(R){
+    var S0=Math.pow(K,7);
+      (function gen(x,y,z,S){             // root cube's (+,+,+) corner sits at the origin = zoom target
+        var dx=Math.max(Math.abs(x)-S/2,0),dy=Math.max(Math.abs(y)-S/2,0),dz=Math.max(Math.abs(z)-S/2,0);
+        if(Math.sqrt(dx*dx+dy*dy+dz*dz)>R)return;
+        if(S<=1+1e-6){
+          if(S>0.7){                       // size-1 leaf: a ghost (solid filler) first, then its 20 children
+            C.push(x,y,z);P.push(x,y,z);AO.push(0,0,0);G.push(1);OHb.push(0.5);PHb.push(0.5);SK.push(20);
+            kids(x,y,z,1,function(cx,cy,cz,cs){C.push(cx,cy,cz);P.push(x,y,z);AO.push(0,0,0);G.push(0);OHb.push(cs/2);PHb.push(0.5);SK.push(0);});
+          }else{                           // size-k leaf: stays whole this loop
+            C.push(x,y,z);P.push(x,y,z);AO.push(0,0,0);G.push(0);OHb.push(S/2);PHb.push(S/2);SK.push(0);
+          }
+          return;
+        }
+        kids(x,y,z,S,gen);
+      })(-S0/2,-S0/2,-S0/2,S0);
+    };
+  }else if(mode==='stairs'){
+    /* Escher's endless staircase as one unbroken spiral. The step pattern is the Penrose-stairs lap (+x6 +z6 -x3
+       -z3, each 0.5 up) whose climb (3,9,3) is invisible when viewed straight along it. Here every step is a little
+       smaller than the last (KS per lap), so the path never closes: seen along the magic direction it is a square
+       spiral turning inward that climbs on every single step, forever. The path is self-similar: step i+N is step i
+       scaled by KS about the limit point, so zooming in by one lap maps the staircase onto itself. Steps really do
+       get nearer the viewer one after another, so plain depth handles every overlap. */
+    STAIRS=true;
+    // mirrored so the stairs climb OUTWARD: the lap offset is (-3,-9,-3), the same line of sight as (3,9,3)
+    var KS=opts.ringScale||0.4,segs=[[-1,0,0,6],[0,0,-1,6],[1,0,0,3],[0,0,1,3]],h=0.5,base=[];
+    segs.forEach(function(sg){for(var q=0;q<sg[3];q++)base.push([sg[0],0,sg[2]]);});
+    var NS=base.length,P=[[0,0,0]];
+    for(var i=0;i<NS;i++){var sc=Math.pow(KS,i/NS),d=base[i],pp=P[i];P.push([pp[0]+sc*d[0],pp[1]-sc*h,pp[2]+sc*d[2]]);}   // inward = down, outward = up
+    var star=[P[NS][0]/(1-KS),P[NS][1]/(1-KS),P[NS][2]/(1-KS)];   // limit point: P(i+N)-star = KS*(P(i)-star)
+    var steps=[];
+    for(i=0;i<NS;i++){
+      var sc2=Math.pow(KS,i/NS),d2=base[i],c=[(P[i][0]+P[i+1][0])/2,P[i][1],(P[i][2]+P[i+1][2])/2];
+      var ac=[-d2[2],0,d2[0]],out=(c[0]-star[0])*ac[0]+(c[2]-star[2])*ac[2];if(out<0)ac=[-ac[0],0,-ac[2]];
+      steps.push({sc:sc2,top:c[1],d:d2,
+        box:{c:[c[0]+ac[0]*0.3*sc2,c[1]-1.75*sc2,c[2]+ac[2]*0.3*sc2],
+             hf:[(Math.abs(d2[0])*0.5+Math.abs(ac[0])*0.75)*sc2,1.75*sc2,(Math.abs(d2[2])*0.5+Math.abs(ac[2])*0.75)*sc2]},
+        walk:[c[0]+ac[0]*0.2*sc2,c[2]+ac[2]*0.2*sc2],p0:P[i],p1:P[i+1]});
+    }
+    var DV=[3,9,3],dl=Math.hypot(3,9,3);
+    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5};
+    VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
+    view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
+  }else if(mode==='dodeca'){
+    /* Dodecahedron sponge ("dodecaflake"): a dodecahedron = 20 copies scaled by r = 1/(2+phi), one at each corner,
+       each scaled about its corner. Copy 0 fixes corner v0, so zooming by 1/r about v0 maps the shape onto itself.
+       Like the vortex, every piece's look depends only on its size in the world: a piece splits when its children
+       would be big enough, and the children grow out of it (starting as exact copies of the parent), so the
+       loop is seamless with nothing to hide. */
+    DODECA=true;VIVID=true;
+    var PHI=(1+Math.sqrt(5))/2,IP=1/PHI,rr=1/(2+PHI);
+    K=1/rr;LOGK=Math.log(K);R=opts.radius||9;
+    var V=[];
+    for(var a1=-1;a1<=1;a1+=2)for(var b1=-1;b1<=1;b1+=2)for(var c1=-1;c1<=1;c1+=2)V.push([a1,b1,c1]);
+    for(a1=-1;a1<=1;a1+=2)for(b1=-1;b1<=1;b1+=2){V.push([0,a1*IP,b1*PHI]);V.push([a1*IP,b1*PHI,0]);V.push([a1*PHI,0,b1*IP]);}
+    // faces: normals (0,+-phi,+-1) and cyclic shifts; each face = the 5 vertices furthest along its normal, in order
+    var FN=[];for(a1=-1;a1<=1;a1+=2)for(b1=-1;b1<=1;b1+=2){FN.push([0,a1*PHI,b1]);FN.push([a1,0,b1*PHI]);FN.push([a1*PHI,b1,0]);}
+    var faces=FN.map(function(n){
+      var l=Math.hypot(n[0],n[1],n[2]);n=[n[0]/l,n[1]/l,n[2]/l];
+      var dmax=-1e9;V.forEach(function(v){dmax=Math.max(dmax,v[0]*n[0]+v[1]*n[1]+v[2]*n[2]);});
+      var ids=[];V.forEach(function(v,i){if(v[0]*n[0]+v[1]*n[1]+v[2]*n[2]>dmax-1e-6)ids.push(i);});
+      var c=[0,0,0];ids.forEach(function(i){c[0]+=V[i][0]/5;c[1]+=V[i][1]/5;c[2]+=V[i][2]/5;});
+      var e1=[V[ids[0]][0]-c[0],V[ids[0]][1]-c[1],V[ids[0]][2]-c[2]],el=Math.hypot(e1[0],e1[1],e1[2]);e1=[e1[0]/el,e1[1]/el,e1[2]/el];
+      var e2=[n[1]*e1[2]-n[2]*e1[1],n[2]*e1[0]-n[0]*e1[2],n[0]*e1[1]-n[1]*e1[0]];
+      ids.sort(function(i,j){var vi=V[i],vj=V[j];
+        return Math.atan2((vi[0]-c[0])*e2[0]+(vi[1]-c[1])*e2[1]+(vi[2]-c[2])*e2[2],(vi[0]-c[0])*e1[0]+(vi[1]-c[1])*e1[1]+(vi[2]-c[2])*e1[2])
+              -Math.atan2((vj[0]-c[0])*e2[0]+(vj[1]-c[1])*e2[1]+(vj[2]-c[2])*e2[2],(vj[0]-c[0])*e1[0]+(vj[1]-c[1])*e1[1]+(vj[2]-c[2])*e1[2]);});
+      var en=[],apo=1e9;                               // outward in-plane edge normals + apothem, for outlines
+      for(var k=0;k<5;k++){var p0=V[ids[k]],p1=V[ids[(k+1)%5]],m=[(p0[0]+p1[0])/2-c[0],(p0[1]+p1[1])/2-c[1],(p0[2]+p1[2])/2-c[2]],ml=Math.hypot(m[0],m[1],m[2]);
+        en.push([m[0]/ml,m[1]/ml,m[2]/ml]);apo=Math.min(apo,ml);}
+      return {n:n,ids:ids,c:c,en:en,apo:apo};
+    });
+    var v0=[1,1,1];                                    // zoom into the (1,1,1) corner
+    DD={V:V,F:faces,r:rr,v0:v0};
+    N_OUT=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)];
+    view={yaw:Math.PI/4,pitch:0.55,dist:R*1.15,pmin:0.12,pmax:1.45,speed:0.22};
+  }else{
+    /* Vortex Bloom: S = cube  U  f1(S)  U  f2(S)  U  f3(S), each f a scaled + rotated copy budding off the cube.
+       f1 is the spine: repeated, it winds into a logarithmic helix whose eye is f1's fixed point p.
+       We fall into p while turning with f1's rotation, so one loop (x1/k1, turn -theta1) is exactly f1^-1:
+       a perfect symmetry. Every cube's look (grown-in amount, colour) depends only on its current size,
+       so the picture at the end of a loop equals the start: seamless without any ghosts. */
+    VORTEX=true;R=opts.radius||10;LOGK=Math.log(1/0.8);K=1/0.8;
+    var nrm=function(v){var l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];};
+    var rot=function(a,t){a=nrm(a);var c=Math.cos(t),s=Math.sin(t),C=1-c,x=a[0],y=a[1],z=a[2];
+      return [c+x*x*C,x*y*C-z*s,x*z*C+y*s, y*x*C+z*s,c+y*y*C,y*z*C-x*s, z*x*C-y*s,z*y*C+x*s,c+z*z*C];};
+    var mk=function(k,axis,deg,dir,dist){             // child map: scale k, rotate, centre at dir*dist; buds from the parent's surface
+      var d=nrm(dir),c=[d[0]*dist,d[1]*dist,d[2]*dist],Rm=rot(axis,deg*Math.PI/180);
+      return {k:k,Rm:Rm,M:Rm.map(function(v){return v*k;}),c:c,q:[d[0]*0.5,d[1]*0.5,d[2]*0.5],axis:nrm(axis),th:deg*Math.PI/180};};
+    // rise: how steeply the spine climbs per step. Negative: each smaller cube sits lower, so the big outer
+    // turns start high and the spiral funnels down into the eye; positive: it climbs toward the eye.
+    var rise=opts.rise!=null?opts.rise:-0.4;
+    N_OUT=[0,0,0];
+    // aim at the middle of the visible funnel: up it when the big turns start high, down it when they start low
+    var steep=1-Math.exp(-Math.abs(rise)*3);
+    if(opts.radius==null)R=10*(1+1.6*steep);        // a tall funnel stretches the spiral, so keep more of it in view
+    VT=[0,(rise<0?1:-1)*0.42*R*steep,0];
+    // a flat spiral reads best from above; a tall funnel from the side, so its height shows
+    view={yaw:0.5,pitch:1.2-0.9*Math.min(1,Math.abs(rise)/0.4)*(rise<0?1:1.25),dist:11*(1+1.3*steep),pmin:-1.55,pmax:1.55,speed:0.12};   // slower: it turns ~217 deg per doubling
+    var VDEF=opts.vmaps||[[0.88,[0,1,0],40,[1,rise,0],1.04*Math.hypot(1,rise)],   // spine: x0.88, turn 40 deg, step out (and up/down)
+           [0.45,[0,1,0],-45,[0,0.15,1],0.76]];                       // bloom: x0.45, counter-turning, buds off the side
+    VMAPS=VDEF.map(function(a){return mk(a[0],a[1],a[2],a[3],a[4]);});
+    K=1/VMAPS[0].k;LOGK=Math.log(K);if(opts.vview)view=opts.vview;
+    var f1=VMAPS[0],pp=[0,0,0];
+    for(var it=0;it<400;it++)pp=mv(f1.M,pp).map(function(v,j){return v+f1.c[j];});
+    VP=pp;
+    VROOTR=0;VMAPS.forEach(function(m){VROOTR=Math.max(VROOTR,Math.hypot(m.c[0],m.c[1],m.c[2])/(1-m.k));});VROOTR+=0.9;
+    // world frame: spiral axis points up, so the camera looks down into the eye
+    var a=f1.axis,up=[0,1,0],cr3=[a[1]*up[2]-a[2]*up[1],a[2]*up[0]-a[0]*up[2],a[0]*up[1]-a[1]*up[0]];
+    VQ=Math.hypot(cr3[0],cr3[1],cr3[2])<1e-9?[1,0,0,0,1,0,0,0,1]:rot(nrm(cr3),Math.acos(Math.min(1,a[0]*up[0]+a[1]*up[1]+a[2]*up[2])));
+  }
+
+  function pal(x,y,z,out,o){
+    var r=Math.sqrt(x*x+y*y+z*z)||1e-4,u=Math.log(r)/LOGK;u=u-Math.floor(u)+0.12*(y/r);
+    var T=6.2831853;
+    out[o]  =Math.min(1,Math.max(0,0.55+0.42*Math.cos(T*(u))));
+    out[o+1]=Math.min(1,Math.max(0,0.50+0.38*Math.cos(T*(u+0.33))));
+    out[o+2]=Math.min(1,Math.max(0,0.58+0.40*Math.cos(T*(u+0.67))));
+    if(VIVID){                                   // richer colours: push each channel away from the pixel's grey
+      var gy=(out[o]+out[o+1]+out[o+2])/3;
+      for(var q=0;q<3;q++)out[o+q]=Math.min(1,Math.max(0,gy+(out[o+q]-gy)*1.6+0.06));
+    }
+  }
+  var N=0,colP,colO,genR=0;
+  function rebuild(Rg){                         // (re)generate the pieces out to radius Rg
+    C=[];P=[];AO=[];G=[];OHb=[];PHb=[];SK=[];
+    if(BUILD)BUILD(Rg);genR=Rg;
+    if(SK.length!==G.length)SK=new Array(G.length).fill(0);   // modes without merge groups
+    // packed arrays: same values, much faster to loop over
+    C=Float64Array.from(C);P=Float64Array.from(P);AO=Float64Array.from(AO);G=Uint8Array.from(G);OHb=Float64Array.from(OHb);PHb=Float64Array.from(PHb);SK=Uint8Array.from(SK);
+    N=G.length;colP=new Float32Array(N*3);colO=new Float32Array(N*3);
+    buildChunks();
+    for(var i=0;i<N;i++){pal(P[i*3],P[i*3+1],P[i*3+2],colP,i*3);pal(C[i*3],C[i*3+1],C[i*3+2],colO,i*3);}
+  }
+  /* Chunks: runs of ~160 consecutive pieces (whole leaf groups, which are spatially close because they come
+     from a depth-first build) with a bounding sphere. A chunk that is entirely off-screen or past the fade is
+     skipped in one test. The test is conservative, so the picture is exactly the same, just faster. */
+  var CHs,CHe,CHx,CHy,CHz,CHr,NCH=0;
+  function buildChunks(){
+    var st=[],en=[];
+    for(var i=0,start=0,cnt=0;i<=N;i++){
+      var newGroup=i===N||(i>0&&(P[i*3]!==P[i*3-3]||P[i*3+1]!==P[i*3-2]||P[i*3+2]!==P[i*3-1]));
+      if(newGroup&&i-start>=160||i===N&&i>start){st.push(start);en.push(i);start=i;}
+    }
+    NCH=st.length;CHs=Int32Array.from(st);CHe=Int32Array.from(en);
+    CHx=new Float64Array(NCH);CHy=new Float64Array(NCH);CHz=new Float64Array(NCH);CHr=new Float64Array(NCH);
+    for(var c=0;c<NCH;c++){
+      var mx=0,my=0,mz=0,n=0,j;
+      for(j=CHs[c];j<CHe[c];j++){mx+=C[j*3]+P[j*3];my+=C[j*3+1]+P[j*3+1];mz+=C[j*3+2]+P[j*3+2];n+=2;}
+      mx/=n;my/=n;mz/=n;var r=0;
+      for(j=CHs[c];j<CHe[c];j++){
+        var ext=Math.max(OHb[j],PHb[j])*1.75+Math.hypot(AO[j*3],AO[j*3+1],AO[j*3+2]);
+        r=Math.max(r,Math.hypot(C[j*3]-mx,C[j*3+1]-my,C[j*3+2]-mz)+ext,Math.hypot(P[j*3]-mx,P[j*3+1]-my,P[j*3+2]-mz)+ext);
+      }
+      CHx[c]=mx;CHy[c]=my;CHz[c]=mz;CHr[c]=r*1.02+1e-6;
+    }
+  }
+  rebuild(R);
+
+  var W=0,H=0,zbuf=null,lum=null,rgb=null;
+  var TW=0,TH=0,tileCnt=null,tileMax=null,tileFull=null;   // 8x8-cell tiles for occlusion culling
+  function resize(w,h){W=w;H=h;zbuf=new Float32Array(W*H);lum=new Float32Array(W*H);rgb=new Float32Array(W*H*3);
+    TW=Math.ceil(W/8);TH=Math.ceil(H/8);tileCnt=new Int32Array(TW*TH);tileMax=new Float32Array(TW*TH);tileFull=new Int32Array(TW*TH);
+    for(var ty=0;ty<TH;ty++)for(var tx=0;tx<TW;tx++)tileFull[ty*TW+tx]=Math.min(8,W-tx*8)*Math.min(8,H-ty*8);}
+
+  var stars=[];
+  for(var i=0;i<260;i++){var u2=Math.random()*2-1,a=Math.random()*6.283,rr=Math.sqrt(1-u2*u2);
+    stars.push([rr*Math.cos(a),u2,rr*Math.sin(a),Math.random()*100,Math.random()]);}
+
+  var LX=0.45,LY=0.8,LZ=0.35,LA=0.26,LD=0.62;
+  if(mode==='jerusalem'){LX=0.42;LY=0.88;LZ=0.2;LA=0.24;LD=0.8;}   // three faces of a corner get clearly different brightness
+  var ll=Math.hypot(LX,LY,LZ);LX/=ll;LY/=ll;LZ/=ll;
+  var BG=[11,13,20];
+
+  /* state: {Z, yaw, pitch, dist, time}. Returns {W,H,lum,rgb} */
+  function render(st){
+    if(!W)return null;
+    zbuf.fill(1e9);lum.fill(-1);
+    var Zk=mode==='pyramid'?st.Z:st.Z*Math.LN2/LOGK;                // st.Z is log2(magnification)
+    var t=Zk-Math.floor(Zk),s=Math.pow(K,t),e=t*t*(3-2*t),g=1-e;
+    var D=st.dist,pn=st.pan||[0,0,0];                                 // pan: shifts where the camera looks
+    var tx=-0.17*D*N_OUT[0]+pn[0],ty=-0.17*D*N_OUT[1]+pn[1],tz=-0.17*D*N_OUT[2]+pn[2];  // look a little inside the zoom point
+    if(VT){tx+=VT[0];ty+=VT[1];tz+=VT[2];}
+    // staircase option "turn": the camera slowly turns as you zoom. Rolling around the line of sight keeps the illusion intact.
+    // Driven by zoom depth, so it follows scrolling too.
+    var camYaw=st.yaw,camPitch=st.pitch,roll=0;
+    if(STAIRS&&st.twist===true){                                     // optional: off unless turned on
+      var lap=Math.log(1/ST.k)/Math.LN2,zz=st.Z/lap;                  // zoom depth in laps
+      roll=zz*Math.PI/4;                                              // steady: an eighth of a turn per lap, straight in line with the zoom
+    }
+    var cp=Math.cos(camPitch),px=tx+D*cp*Math.sin(camYaw),py=ty+D*Math.sin(camPitch),pz=tz+D*cp*Math.cos(camYaw);
+    var fx=tx-px,fy=ty-py,fz=tz-pz,fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+    var rx=-fz,ry=0,rz=fx,rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;        // right = f x up
+    var ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;               // up = r x f
+    if(roll){var cr0=Math.cos(roll),sr0=Math.sin(roll),nrx=cr0*rx+sr0*ux,nry=cr0*ry+sr0*uy,nrz=cr0*rz+sr0*uz;
+      ux=-sr0*rx+cr0*ux;uy=-sr0*ry+cr0*uy;uz=-sr0*rz+cr0*uz;rx=nrx;ry=nry;rz=nrz;}   // roll the view
+    var FY=(H/2)/Math.tan(21*Math.PI/180),FX=FY*(st.aspect||2),cx=W/2,cy=H/2;  // terminal cells are ~2x taller than wide
+    // view distance: st.far scales how far out cubes are kept before fading (1 = default)
+    var far=st.far||1,Rv=R*far,LOD=far>1.0001;
+    if(!VORTEX&&Rv>genR)rebuild(Rv*1.1);
+    var fadeA=Rv*0.45,fadeB=Rv*0.97,OCC=LOD&&!VORTEX&&!DODECA&&!STAIRS;
+    // far-view detail: a leaf narrower than MERGE cells is drawn as one solid cube. Scales with the grid (finer grid =
+    // smaller characters = same physical size) and with st.lod, which the page raises only when frames get slow.
+    var MERGE=1.4*Math.max(1,W/220)*(st.lod||1);
+    if(OCC){tileCnt.fill(0);tileMax.fill(0);}
+    var sx=new Float32Array(4),sy=new Float32Array(4),sz=new Float32Array(4);
+
+    // per-face state used by tri(): world corners, tangent axes, own/parent cube for outlines
+    var wx=new Float32Array(4),wy=new Float32Array(4),wz=new Float32Array(4);
+    var E1=0,E2=0,FB1=0,FB2=0,OC=[0,0,0],PC=[0,0,0],OH=0,PH=0,MW=0,ROT=false,U1=[0,0,0],U2=[0,0,0];
+    function edgeIn(p1,p2,c,hh,k){                  // within ~0.7 cells of the box's face edge? (k = cells per world unit here)
+      return 2*hh*k>3&&((hh-Math.abs(p1-c[FB1]))*k<0.7||(hh-Math.abs(p2-c[FB2]))*k<0.7);
+    }
+    function tri(a,b,c,L,cr,cg,cb){
+      var x0=sx[a],y0=sy[a],x1=sx[b],y1=sy[b],x2=sx[c],y2=sy[c];
+      var area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(area===0)return;
+      var minX=Math.max(0,Math.floor(Math.min(x0,x1,x2))),maxX=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2)));
+      var minY=Math.max(0,Math.floor(Math.min(y0,y1,y2))),maxY=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));
+      var za=sz[a],zb=sz[b],zc=sz[c],wxa=wx[a],wxb=wx[b],wxc=wx[c],wya=wy[a],wyb=wy[b],wyc=wy[c],wza=wz[a],wzb=wz[b],wzc=wz[c];
+      var pc1=PC[FB1],pc2=PC[FB2],oc1=OC[FB1],oc2=OC[FB2],u10=U1[0],u11=U1[1],u12=U1[2],u20=U2[0],u21=U2[1],u22=U2[2];
+      for(var yy=minY;yy<=maxY;yy++){var pyc=yy+0.5;
+        // conservative span of this row inside the triangle (the exact test below still decides each pixel)
+        var lo=Infinity,hi=-Infinity,t;
+        if((y0-pyc)*(y1-pyc)<=0&&y0!==y1){t=x0+(pyc-y0)*(x1-x0)/(y1-y0);if(t<lo)lo=t;if(t>hi)hi=t;}
+        if((y1-pyc)*(y2-pyc)<=0&&y1!==y2){t=x1+(pyc-y1)*(x2-x1)/(y2-y1);if(t<lo)lo=t;if(t>hi)hi=t;}
+        if((y2-pyc)*(y0-pyc)<=0&&y2!==y0){t=x2+(pyc-y2)*(x0-x2)/(y0-y2);if(t<lo)lo=t;if(t>hi)hi=t;}
+        var xa=minX,xb=maxX;
+        if(lo<=hi){xa=Math.max(minX,Math.floor(lo-1.5));xb=Math.min(maxX,Math.ceil(hi+1.5));}
+        for(var xx=xa;xx<=xb;xx++){var pxc=xx+0.5;
+          var w0=((x1-pxc)*(y2-pyc)-(x2-pxc)*(y1-pyc))/area;if(w0<0)continue;
+          var w1=((x2-pxc)*(y0-pyc)-(x0-pxc)*(y2-pyc))/area;if(w1<0)continue;
+          var w2=1-w0-w1;if(w2<0)continue;
+          var iz=w0/za+w1/zb+w2/zc,z=1/iz,k=yy*W+xx;     // perspective-correct
+          if(z<zbuf[k]){
+            var q0=w0/za*z,q1=w1/zb*z,q2=w2/zc*z;
+            var X3=q0*wxa+q1*wxb+q2*wxc,Y3=q0*wya+q1*wyb+q2*wyc,Z3=q0*wza+q1*wzb+q2*wzc;
+            var p1,p2,kc=FY/z,eP,eO;
+            if(ROT){                                                  // rotated cube: outline in its own axes
+              var ddx=X3-OC[0],ddy=Y3-OC[1],ddz=Z3-OC[2];
+              p1=ddx*u10+ddy*u11+ddz*u12;p2=ddx*u20+ddy*u21+ddz*u22;
+              eP=(2*OH*kc>3&&((OH-Math.abs(p1))*kc<0.7||(OH-Math.abs(p2))*kc<0.7))?1:0;eO=0;
+            }else{
+              p1=FB1===0?X3:FB1===1?Y3:Z3;p2=FB2===0?X3:FB2===1?Y3:Z3;
+              eP=(2*PH*kc>3&&((PH-Math.abs(p1-pc1))*kc<0.7||(PH-Math.abs(p2-pc2))*kc<0.7))?1:0;   // outline of the whole leaf cube
+              eO=(MW>0&&2*OH*kc>3&&((OH-Math.abs(p1-oc1))*kc<0.7||(OH-Math.abs(p2-oc2))*kc<0.7))?1:0; // outline of this piece
+            }
+            var o=1-0.45*(eP+(eO-eP)*MW);
+            if(OCC){var ti=(yy>>3)*TW+(xx>>3);if(zbuf[k]>=1e8)tileCnt[ti]++;if(z>tileMax[ti])tileMax[ti]=z;}  // tile: covered cells, furthest depth written
+            zbuf[k]=z;lum[k]=L*o;rgb[k*3]=cr*o;rgb[k*3+1]=cg*o;rgb[k*3+2]=cb*o;}
+        }}
+    }
+    var AX=[[1,0,0],[0,1,0],[0,0,1]];
+    function cube(M,b,L0,cr,cg,cb,fd){                // draw a rotated cube: world = M*local + b, local in [-.5,.5]^3
+      var Ux=[M[0],M[3],M[6]],Uy=[M[1],M[4],M[7]],Uz=[M[2],M[5],M[8]];
+      var sc=Math.hypot(Ux[0],Ux[1],Ux[2]),h=sc*0.5,UA=[Ux,Uy,Uz].map(function(u){return [u[0]/sc,u[1]/sc,u[2]/sc];});
+      ROT=true;OC[0]=b[0];OC[1]=b[1];OC[2]=b[2];OH=h;
+      for(var ax=0;ax<3;ax++)for(var sg=-1;sg<=1;sg+=2){
+        var n=UA[ax],nx=n[0]*sg,ny=n[1]*sg,nz=n[2]*sg;
+        var fcx=b[0]+nx*h,fcy=b[1]+ny*h,fcz=b[2]+nz*h;
+        if(nx*(px-fcx)+ny*(py-fcy)+nz*(pz-fcz)<=0)continue;
+        var b1=UA[(ax+1)%3],b2=UA[(ax+2)%3],ok=true;U1=b1;U2=b2;
+        for(var v=0;v<4;v++){
+          var s1=(v===1||v===2)?1:-1,s2=(v>=2)?1:-1;
+          wx[v]=fcx+(b1[0]*s1+b2[0]*s2)*h;wy[v]=fcy+(b1[1]*s1+b2[1]*s2)*h;wz[v]=fcz+(b1[2]*s1+b2[2]*s2)*h;
+          var X=wx[v]-px,Y=wy[v]-py,Zc=wz[v]-pz;
+          var zc=X*fx+Y*fy+Zc*fz;if(zc<0.05){ok=false;break;}
+          sx[v]=cx+(X*rx+Y*ry+Zc*rz)/zc*FX;sy[v]=cy-(X*ux+Y*uy+Zc*uz)/zc*FY;sz[v]=zc;
+        }
+        if(!ok)continue;
+        var L=LA+LD*Math.max(0,nx*LX+ny*LY+nz*LZ)+0.16*Math.max(0,-(nx*fx+ny*fy+nz*fz));
+        L*=(1-fd);var k2=1-fd;
+        tri(0,1,2,L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd);
+        tri(0,2,3,L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd);
+      }
+      ROT=false;
+    }
+    function vortexDraw(){
+      var W0=0.18,W1=0.6,lw0=Math.log(W0),lw1=Math.log(W1);
+      var f1=VMAPS[0],Kt=Math.pow(K,t);
+      // world = Q * K^t * R1^-t * (x - p), then the root is m spine-steps up: f1^-m
+      var Rt=mm(VQ,rot2(f1.axis,-f1.th*t)),Mw=Rt.map(function(v){return v*Kt;});
+      var bw=mv(Mw,[-VP[0],-VP[1],-VP[2]]);
+      var R1T=[f1.Rm[0],f1.Rm[3],f1.Rm[6],f1.Rm[1],f1.Rm[4],f1.Rm[7],f1.Rm[2],f1.Rm[5],f1.Rm[8]];
+      var Minv=R1T.map(function(v){return v/f1.k;}),binv=mv(Minv,[-f1.c[0],-f1.c[1],-f1.c[2]]);
+      var M=Mw,b=bw,full=Kt,steps=Math.ceil(Math.log((3*Rv+VROOTR*2)/Math.max(0.5,Math.hypot(VP[0],VP[1],VP[2])))/LOGK)+2,cap=9000*far*far;
+      for(var j=0;j<steps;j++){b=[b[0]+M[0]*binv[0]+M[1]*binv[1]+M[2]*binv[2],b[1]+M[3]*binv[0]+M[4]*binv[1]+M[5]*binv[2],b[2]+M[6]*binv[0]+M[7]*binv[1]+M[8]*binv[2]];M=mm(M,Minv);full*=K;}
+      var count=0;
+      (function visit(M,b,full,last,depth){
+        var sc=Math.hypot(M[0],M[3],M[6]),dist=Math.hypot(b[0],b[1],b[2]);
+        if(dist-VROOTR*sc>fadeB||depth>120||count>cap)return;
+        var zc0=(b[0]-px)*fx+(b[1]-py)*fy+(b[2]-pz)*fz;
+        if(LOD&&zc0>0&&(VROOTR*sc)*FY/zc0<0.22)return;          // whole subtree smaller than a character
+        if(dist<fadeB&&sc>0.015&&!(LOD&&zc0>0&&0.5*sc*FY/zc0<0.22)){
+          count++;
+          var fd=Math.min(1,Math.max(0,(dist-fadeA)/(fadeB-fadeA)));fd=fd*fd*(3-2*fd);
+          // colour is a fixed log-spiral field in space (any function of position is seamless here);
+          // the cubes stream through it as they turn, and side blooms are offset in hue
+          var u=0.55*Math.log(Math.max(dist,1e-3))+Math.atan2(b[2],b[0])/6.2831853+0.22*last,T=6.2831853;
+          var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*1.6+0.06));cg=Math.min(1,Math.max(0,gy+(cg-gy)*1.6+0.06));cb=Math.min(1,Math.max(0,gy+(cb-gy)*1.6+0.06));
+          cube(M,b,0,cr,cg,cb,fd);
+        }
+        for(var i=0;i<VMAPS.length;i++){
+          var f=VMAPS[i],cf=full*f.k,x=(Math.log(cf)-lw0)/(lw1-lw0);
+          if(x<=0)continue;
+          var gm=x>=1?1:x*x*(3-2*x);                    // bloom: grows out of the parent's surface as it gets bigger
+          // child = parent o [grow by gm about q] o f
+          var cl=[f.q[0]+gm*(f.c[0]-f.q[0]),f.q[1]+gm*(f.c[1]-f.q[1]),f.q[2]+gm*(f.c[2]-f.q[2])];
+          var nb=[b[0]+M[0]*cl[0]+M[1]*cl[1]+M[2]*cl[2],b[1]+M[3]*cl[0]+M[4]*cl[1]+M[5]*cl[2],b[2]+M[6]*cl[0]+M[7]*cl[1]+M[8]*cl[2]];
+          var nM=mm(M,f.M).map(function(v){return v*gm;});
+          visit(nM,nb,cf,i,depth+1);
+        }
+      })(M,b,full,0,0);
+    }
+    // which chunks can show anything? (far view: nearest first, so hidden pixels are rejected early)
+    var vis=[],visZ=[],visB=[];
+    if(!VORTEX)for(var c=0;c<NCH;c++){
+      var wcx=CHx[c]*s,wcy=CHy[c]*s,wcz=CHz[c]*s,wr=CHr[c]*s;
+      if(Math.sqrt(wcx*wcx+wcy*wcy+wcz*wcz)-wr>fadeB)continue;
+      var czc=(wcx-px)*fx+(wcy-py)*fy+(wcz-pz)*fz;
+      if(czc+wr<0.05)continue;
+      if(czc-wr>0.05){                            // exact screen bounds of the sphere's box: [lateral range] / [depth range]
+        var z0=czc-wr,z1=czc+wr,lx=(wcx-px)*rx+(wcy-py)*ry+(wcz-pz)*rz,ly=(wcx-px)*ux+(wcy-py)*uy+(wcz-pz)*uz;
+        var ax=lx-wr,bx=lx+wr,ay=ly-wr,by=ly+wr;
+        var sxMin=cx+(ax<0?ax/z0:ax/z1)*FX-2,sxMax=cx+(bx>0?bx/z0:bx/z1)*FX+2;
+        var syMin=cy-(by>0?by/z0:by/z1)*FY-2,syMax=cy-(ay<0?ay/z0:ay/z1)*FY+2;
+        if(sxMax<0||sxMin>W||syMax<0||syMin>H)continue;
+        visB.push([sxMin,sxMax,syMin,syMax,z0]);
+      }else visB.push(null);
+      vis.push(c);visZ.push(czc);
+    }
+    if(LOD&&vis.length>1){var ordr=vis.map(function(c,k){return k;});ordr.sort(function(a,b){return visZ[a]-visZ[b];});
+      vis=ordr.map(function(k){return vis[k];});visB=ordr.map(function(k){return visB[k];});}
+    // a chunk is hidden if every tile under its screen box is fully covered by something nearer than its nearest point
+    function occluded(bx){
+      if(!bx)return false;
+      var tx0=Math.max(0,Math.floor(bx[0]/8)),tx1=Math.min(TW-1,Math.floor(bx[1]/8)),ty0=Math.max(0,Math.floor(bx[2]/8)),ty1=Math.min(TH-1,Math.floor(bx[3]/8));
+      for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){var ti=ty*TW+tx;if(tileCnt[ti]<tileFull[ti]||tileMax[ti]>=bx[4])return false;}
+      return true;
+    }
+    function dodecaDraw(){
+      var V=DD.V,F=DD.F,r=DD.r,v0=DD.v0,Kt=Math.pow(K,t);
+      var lw0=Math.log(0.11),lw1=Math.log(0.34);
+      var cap=12000*far*far,count=0;
+      // start from an ancestor big enough to cover the view: ancestors all share the corner v0
+      var j=Math.max(0,Math.ceil(Math.log(3*Rv/(Kt*1.732))/LOGK)+1),S0=Math.pow(K,j);
+      var C0=[v0[0]-S0*v0[0],v0[1]-S0*v0[1],v0[2]-S0*v0[2]];
+      var cxw=[0,0,0];
+      function toW(p,o){o[0]=Kt*(p[0]-v0[0]);o[1]=Kt*(p[1]-v0[1]);o[2]=Kt*(p[2]-v0[2]);}
+      var PX=new Float64Array(5),PY=new Float64Array(5),PZ=new Float64Array(5),WV=new Float64Array(60);
+      function drawSolid(C,S,cr,cg,cb,fd){
+        for(var i=0;i<20;i++){WV[i*3]=Kt*(C[0]+S*V[i][0]-v0[0]);WV[i*3+1]=Kt*(C[1]+S*V[i][1]-v0[1]);WV[i*3+2]=Kt*(C[2]+S*V[i][2]-v0[2]);}
+        var cwx=Kt*(C[0]-v0[0]),cwy=Kt*(C[1]-v0[1]),cwz=Kt*(C[2]-v0[2]),sw=Kt*S;
+        for(var fi=0;fi<12;fi++){
+          var fc=F[fi],n=fc.n,fcx=cwx+sw*fc.c[0],fcy=cwy+sw*fc.c[1],fcz=cwz+sw*fc.c[2];
+          if(n[0]*(px-fcx)+n[1]*(py-fcy)+n[2]*(pz-fcz)<=0)continue;     // facing away
+          var ok=true;
+          for(var k=0;k<5;k++){var vi=fc.ids[k],X=WV[vi*3]-px,Y=WV[vi*3+1]-py,Zc=WV[vi*3+2]-pz,zc=X*fx+Y*fy+Zc*fz;
+            if(zc<0.05){ok=false;break;}PX[k]=cx+(X*rx+Y*ry+Zc*rz)/zc*FX;PY[k]=cy-(X*ux+Y*uy+Zc*uz)/zc*FY;PZ[k]=zc;}
+          if(!ok)continue;
+          var L=LA+LD*Math.max(0,n[0]*LX+n[1]*LY+n[2]*LZ)+0.16*Math.max(0,-(n[0]*fx+n[1]*fy+n[2]*fz));
+          L*=(1-fd);var k2=1-fd;
+          polyFill(L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd,fcx,fcy,fcz,fc.en,fc.apo*sw);
+        }
+      }
+      // a convex pentagon: 1/z is linear across the screen; outline = near the face's edges, measured on the face
+      function polyFill(L,cr,cg,cb,fcx,fcy,fcz,en,apo){
+        var ax=PX[1]-PX[0],ay=PY[1]-PY[0],bx=PX[2]-PX[0],by=PY[2]-PY[0],det=ax*by-ay*bx;if(Math.abs(det)<1e-9)return;
+        var i0=1/PZ[0],i1=1/PZ[1],i2=1/PZ[2],gA=((i1-i0)*by-(i2-i0)*ay)/det,gB=((i2-i0)*ax-(i1-i0)*bx)/det,gC=i0-gA*PX[0]-gB*PY[0];
+        var sgn=det>0?1:-1,minX=W,maxX=-1,minY=H,maxY=-1;
+        for(var k=0;k<5;k++){minX=Math.min(minX,PX[k]);maxX=Math.max(maxX,PX[k]);minY=Math.min(minY,PY[k]);maxY=Math.max(maxY,PY[k]);}
+        minX=Math.max(0,Math.floor(minX));maxX=Math.min(W-1,Math.ceil(maxX));minY=Math.max(0,Math.floor(minY));maxY=Math.min(H-1,Math.ceil(maxY));
+        for(var yy=minY;yy<=maxY;yy++){var pyc=yy+0.5;
+          for(var xx=minX;xx<=maxX;xx++){var pxc=xx+0.5,inside=true;
+            for(k=0;k<5;k++){var k1=(k+1)%5;if(sgn*((PX[k1]-PX[k])*(pyc-PY[k])-(PY[k1]-PY[k])*(pxc-PX[k]))<0){inside=false;break;}}
+            if(!inside)continue;
+            var iz=gA*pxc+gB*pyc+gC;if(iz<=0)continue;var z=1/iz,kk=yy*W+xx;
+            if(z<zbuf[kk]){
+              var lx=(pxc-cx)/FX*z,ly=(cy-pyc)/FY*z;
+              var qx=px+rx*lx+ux*ly+fx*z-fcx,qy=py+ry*lx+uy*ly+fy*z-fcy,qz=pz+rz*lx+uz*ly+fz*z-fcz,dm=-1e9;
+              for(k=0;k<5;k++){var e=en[k],dd=qx*e[0]+qy*e[1]+qz*e[2];if(dd>dm)dm=dd;}
+              var kc=FY/z,o=(2*apo*kc>3&&(apo-dm)*kc<0.7)?0.55:1;
+              zbuf[kk]=z;lum[kk]=L*o;rgb[kk*3]=cr*o;rgb[kk*3+1]=cg*o;rgb[kk*3+2]=cb*o;
+            }
+          }}
+      }
+      var col=[0,0,0],colQ=[0,0,0];
+      (function visit(C,S,Sn,pr,pg,pb,gIn){       // S: drawn size (while growing in), Sn: its final size, which decides splitting
+        if(count>cap)return;
+        var wx0=Kt*(C[0]-v0[0]),wy0=Kt*(C[1]-v0[1]),wz0=Kt*(C[2]-v0[2]),rad=Kt*S*1.7321,dist=Math.sqrt(wx0*wx0+wy0*wy0+wz0*wz0);
+        if(dist-rad>fadeB)return;
+        var zc=(wx0-px)*fx+(wy0-py)*fy+(wz0-pz)*fz;
+        if(zc+rad<0.05)return;
+        if(zc-rad>0.05){                                            // whole piece off-screen?
+          var z0=zc-rad,lx=(wx0-px)*rx+(wy0-py)*ry+(wz0-pz)*rz,ly=(wx0-px)*ux+(wy0-py)*uy+(wz0-pz)*uz;
+          var smin=cx+((lx-rad)<0?(lx-rad)/z0:(lx-rad)/(zc+rad))*FX-2,smax=cx+((lx+rad)>0?(lx+rad)/z0:(lx+rad)/(zc+rad))*FX+2;
+          var tmin=cy-((ly+rad)>0?(ly+rad)/z0:(ly+rad)/(zc+rad))*FY-2,tmax=cy-((ly-rad)<0?(ly-rad)/z0:(ly-rad)/(zc+rad))*FY+2;
+          if(smax<0||smin>W||tmax<0||tmin>H)return;
+        }
+        pal(wx0,wy0,wz0,col,0);                                     // own colour from its place in the world
+        var cr=pr+(col[0]-pr)*gIn,cg=pg+(col[1]-pg)*gIn,cb=pb+(col[2]-pb)*gIn;   // blends from the parent's as it grows in
+        var cs=Kt*Sn*r,x=(Math.log(cs)-lw0)/(lw1-lw0);
+        if(LOD&&zc>0&&rad*FY/zc<1.6*Math.max(1,W/220)*(st.lod||1))x=0;   // far view: pieces this small stay solid
+        if(x<=0){
+          if(dist>fadeB)return;
+          var fd=Math.min(1,Math.max(0,(dist-fadeA)/(fadeB-fadeA)));fd=fd*fd*(3-2*fd);
+          if(LOD&&zc>0&&rad*FY/zc<0.22)return;
+          count++;drawSolid(C,S,cr,cg,cb,fd);return;
+        }
+        var gm=x>=1?1:x*x*(3-2*x);                                  // children grow out of the parent
+        var Sc=S*(1-gm*(1-r));
+        for(var i=0;i<20;i++){
+          var v=V[i],cc=[C[0]+gm*S*(1-r)*v[0],C[1]+gm*S*(1-r)*v[1],C[2]+gm*S*(1-r)*v[2]];
+          visit(cc,Sc,Sn*r,cr,cg,cb,gm);
+        }
+      })(C0,S0,S0,0.5,0.5,0.5,1);
+    }
+    function stairsDraw(){
+      var S=ST,NS=S.N,KS=S.k,sp0=S.star;
+      var c0=[sp0[0]+(st.pan?st.pan[0]:0),sp0[1]+(st.pan?st.pan[1]:0),sp0[2]+(st.pan?st.pan[2]:0)];
+      var kx=FX/D,ky=FY/D,Kt=Math.pow(1/KS,t);                     // orthographic; zoom about the limit point
+      var QX=new Float64Array(4),QY=new Float64Array(4),QZ=new Float64Array(4);
+      var lapSc=1;                                                  // scale of the lap being drawn (KS^lap * Kt)
+      function put(kk,z,L,r,g,b){if(z>=zbuf[kk])return;zbuf[kk]=z;lum[kk]=L;rgb[kk*3]=r;rgb[kk*3+1]=g;rgb[kk*3+2]=b;}
+      function box(bc,hf,cr,cg,cb,fd,glow){
+        for(var ax=0;ax<3;ax++)for(var sg=-1;sg<=1;sg+=2){
+          var n=[0,0,0];n[ax]=sg;
+          if(n[0]*fx+n[1]*fy+n[2]*fz>=0)continue;
+          var a1=(ax+1)%3,a2=(ax+2)%3;
+          for(var v=0;v<4;v++){
+            var s1=(v===1||v===2)?1:-1,s2=v>=2?1:-1,PP=[bc[0],bc[1],bc[2]];
+            PP[ax]+=sg*hf[ax];PP[a1]+=s1*hf[a1];PP[a2]+=s2*hf[a2];
+            var X=sp0[0]+lapSc*(PP[0]-sp0[0])-c0[0],Y=sp0[1]+lapSc*(PP[1]-sp0[1])-c0[1],Zc=sp0[2]+lapSc*(PP[2]-sp0[2])-c0[2];
+            QX[v]=cx+(X*rx+Y*ry+Zc*rz)*kx;QY[v]=cy-(X*ux+Y*uy+Zc*uz)*ky;QZ[v]=X*fx+Y*fy+Zc*fz;
+          }
+          var L=LA+LD*Math.max(0,n[0]*LX+n[1]*LY+n[2]*LZ)+0.16*Math.max(0,-(n[0]*fx+n[1]*fy+n[2]*fz));
+          if(glow)L=glow*(0.82+0.18*Math.max(0,n[0]*LX+n[1]*LY+n[2]*LZ));   // figures: self-lit so they stand out
+          L*=(1-fd);var k2=1-fd,R0=cr*L*k2+(BG[0]/255)*fd,G0=cg*L*k2+(BG[1]/255)*fd,B0=cb*L*k2+(BG[2]/255)*fd;
+          var ex=QX[1]-QX[0],ey=QY[1]-QY[0],gx=QX[3]-QX[0],gy=QY[3]-QY[0],det=ex*gy-ey*gx;if(Math.abs(det)<1e-9)continue;
+          var sgn=det>0?1:-1,le=Math.sqrt(ex*ex+ey*ey),lg=Math.sqrt(gx*gx+gy*gy),outl=le>3&&lg>3;
+          var minX=Math.max(0,Math.floor(Math.min(QX[0],QX[1],QX[2],QX[3]))),maxX=Math.min(W-1,Math.ceil(Math.max(QX[0],QX[1],QX[2],QX[3])));
+          var minY=Math.max(0,Math.floor(Math.min(QY[0],QY[1],QY[2],QY[3]))),maxY=Math.min(H-1,Math.ceil(Math.max(QY[0],QY[1],QY[2],QY[3])));
+          for(var yy=minY;yy<=maxY;yy++){var pyc=yy+0.5;
+            for(var xx=minX;xx<=maxX;xx++){var pxc=xx+0.5,ins=true;
+              for(var k=0;k<4;k++){var k1=(k+1)&3;if(sgn*((QX[k1]-QX[k])*(pyc-QY[k])-(QY[k1]-QY[k])*(pxc-QX[k]))<0){ins=false;break;}}
+              if(!ins)continue;
+              var dx=pxc-QX[0],dy=pyc-QY[0],u1=(dx*gy-dy*gx)/det,u2=(ex*dy-ey*dx)/det;
+              var z=QZ[0]+u1*(QZ[1]-QZ[0])+u2*(QZ[3]-QZ[0]);
+              var o=(!glow&&outl&&(Math.min(u1,1-u1)*le<0.7||Math.min(u2,1-u2)*lg<0.7))?0.55:1;
+              put(yy*W+xx,z,L*o,R0*o,G0*o,B0*o);
+            }}
+        }
+      }
+      var BIG0=0.14*far,BIG1=0.22*far;                             // outer laps fade into the dark; the view slider pushes it further
+      var NW=5,prog=-st.time*2.4,T=6.2831853,unit=Math.min(kx,ky);   // walking outward (and up), ~2.4 steps a second
+      // laps from big (fading past the screen) to tiny; each lap is the base lap scaled by KS^j about the limit point
+      var j0=Math.floor(Math.log(Kt*unit/(1.2*H))/Math.log(1/KS));     // start from a lap whose steps fill the screen
+      for(var j=j0;j<j0+40;j++){
+        lapSc=Kt*Math.pow(KS,j);
+        if(S.size*lapSc*unit<2)break;
+        for(var i=0;i<NS;i++){
+          var stp=S.steps[i],ssz=stp.sc*lapSc,px1=ssz*unit;           // this step's size, in world units and pixels
+          if(px1<0.35)continue;
+          var big=Math.min(1,Math.max(0,(px1-BIG0*H)/(BIG1*H))),small=1-Math.min(1,Math.max(0,(px1-0.35)/1.2));   // fades once very big on screen
+          var fd=Math.max(big*big*(3-2*big),small);if(fd>0.995)continue;
+          var u=i/NS;
+          var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*1.3+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*1.3+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*1.3+0.05));
+          // near (outer, higher) steps thin from pillars into slabs as they grow, so they don't cover the spiral
+          var th=Math.min(1,Math.max(0,(px1-0.06*H)/(0.16*H)));th=th*th*(3-2*th);
+          var hh=stp.box.hf[1]*(1-0.85*th);
+          box([stp.box.c[0],stp.top-hh,stp.box.c[2]],[stp.box.hf[0],hh,stp.box.hf[2]],cr,cg,cb,fd);
+        }
+        // climbers on this lap: spaced every N/NW steps along the endless path, walking inward with time
+        for(var w=0;w<NW;w++){
+          var spos=((prog+w*NS/NW)%NS+NS)%NS,i0=Math.floor(spos),fr=spos-i0,a=S.steps[i0];
+          var wsz=a.sc*lapSc;if(wsz*unit<4)continue;
+          var big2=Math.min(1,Math.max(0,(wsz*unit-BIG0*H)/(BIG1*H))),fdw=big2*big2*(3-2*big2);if(fdw>0.995)continue;
+          var nx2,nz2,ny2;
+          if(i0+1<NS){var b2=S.steps[i0+1];nx2=b2.walk[0];nz2=b2.walk[1];ny2=b2.top;}
+          else{var b3=S.steps[0];nx2=sp0[0]+KS*(b3.walk[0]-sp0[0]);nz2=sp0[2]+KS*(b3.walk[1]-sp0[2]);ny2=sp0[1]+KS*(b3.top-sp0[1]);}  // into the next lap
+          var lift=fr<0.6?0:(fr-0.6)/0.4;lift=lift*lift*(3-2*lift);
+          var wx2=a.walk[0]+(nx2-a.walk[0])*fr,wz2=a.walk[1]+(nz2-a.walk[1])*fr,fy0=a.top+(ny2-a.top)*lift+0.06*a.sc*Math.abs(Math.sin(fr*Math.PI));
+          var ws=a.sc*(1+(Math.pow(KS,1/NS)-1)*fr);
+          box([wx2,fy0+0.42*ws,wz2],[0.17*ws,0.42*ws,0.17*ws],1,1,1,fdw,0.92);   // all climbers: white
+          box([wx2,fy0+0.98*ws,wz2],[0.13*ws,0.13*ws,0.13*ws],1,1,1,fdw,0.98);
+        }
+      }
+    }
+    if(STAIRS)stairsDraw();else
+    if(DODECA)dodecaDraw();else
+    if(VORTEX)vortexDraw();else
+    for(var vc=0;vc<vis.length;vc++)if(!(OCC&&occluded(visB[vc])))
+    for(var i=CHs[vis[vc]],iEnd=CHe[vis[vc]],nxt=0;i<iEnd;i=nxt){
+      nxt=i+1;
+      var gh=G[i],mg=false;
+      if(LOD&&SK[i]){                            // far view: a leaf only ~a character wide is drawn as one solid cube
+        var pz0=(P[i*3]*s-px)*fx+(P[i*3+1]*s-py)*fy+(P[i*3+2]*s-pz)*fz;
+        if(pz0>0&&PHb[i]*s*FY/pz0<MERGE){mg=true;nxt=i+1+SK[i];}
+      }
+      if(gh&&g<0.002&&!mg)continue;
+      var gs=(gh&&!mg)?g:1;
+      var h=OHb[i]*(gh?gs:1)*s,ox=C[i*3],oy=C[i*3+1],oz=C[i*3+2];
+      if(gh&&!mg){ox+=AO[i*3]*(1-g);oy+=AO[i*3+1]*(1-g);oz+=AO[i*3+2]*(1-g);}
+      ox*=s;oy*=s;oz*=s;
+      var m=gh?0:e,i3=i*3;
+      // fade by distance from the apex, measured at the parent cube then blended to this one (keeps the loop seamless)
+      var qx=P[i3]*s+(ox-P[i3]*s)*m,qy=P[i3+1]*s+(oy-P[i3+1]*s)*m,qz=P[i3+2]*s+(oz-P[i3+2]*s)*m;
+      var dist=Math.sqrt(qx*qx+qy*qy+qz*qz);if(dist>fadeB)continue;
+      if(LOD){                                   // far view: skip pieces smaller than a fraction of a character
+        var hb=(PHb[i]+(OHb[i]*(gh?gs:1)-PHb[i])*m)*s,zc0=(qx-px)*fx+(qy-py)*fy+(qz-pz)*fz;
+        if(zc0>0&&hb*FY/zc0<0.22)continue;
+        var rr=Math.max(hb,h)*1.8+0.6,zn=zc0-rr;              // off-screen? (conservative bounding sphere)
+        if(zn<=0.05){if(zc0+rr<0.05)continue;}
+        else{var sxc=cx+((qx-px)*rx+(qy-py)*ry+(qz-pz)*rz)/zn*FX,syc=cy-((qx-px)*ux+(qy-py)*uy+(qz-pz)*uz)/zn*FY,
+                 mx=rr*FX/zn+2,my=rr*FY/zn+2;
+             if(sxc<-mx||sxc>W+mx||syc<-my||syc>H+my)continue;}
+      }
+      var fd=Math.min(1,Math.max(0,(dist-fadeA)/(fadeB-fadeA)));fd=fd*fd*(3-2*fd);
+      var cr=colP[i3]+(colO[i3]-colP[i3])*m,cg=colP[i3+1]+(colO[i3+1]-colP[i3+1])*m,cb=colP[i3+2]+(colO[i3+2]-colP[i3+2])*m;
+      for(var ax=0;ax<3;ax++)for(var sg=-1;sg<=1;sg+=2){
+        var nx=AX[ax][0]*sg,ny=AX[ax][1]*sg,nz=AX[ax][2]*sg;
+        var fcx=ox+nx*h,fcy=oy+ny*h,fcz=oz+nz*h;
+        if(nx*(px-fcx)+ny*(py-fcy)+nz*(pz-fcz)<=0)continue;        // back face
+        var b1=AX[(ax+1)%3],b2=AX[(ax+2)%3],ok=true;FB1=(ax+1)%3;FB2=(ax+2)%3;
+        for(var v=0;v<4;v++){
+          var s1=(v===1||v===2)?1:-1,s2=(v>=2)?1:-1;
+          wx[v]=fcx+(b1[0]*s1+b2[0]*s2)*h;wy[v]=fcy+(b1[1]*s1+b2[1]*s2)*h;wz[v]=fcz+(b1[2]*s1+b2[2]*s2)*h;
+          var X=wx[v]-px,Y=wy[v]-py,Zc=wz[v]-pz;
+          var zc=X*fx+Y*fy+Zc*fz;if(zc<0.05){ok=false;break;}
+          sx[v]=cx+(X*rx+Y*ry+Zc*rz)/zc*FX;sy[v]=cy-(X*ux+Y*uy+Zc*uz)/zc*FY;sz[v]=zc;
+        }
+        if(!ok)continue;
+        E1=Math.hypot((sx[1]-sx[0])*0.5,sy[1]-sy[0]);E2=Math.hypot((sx[3]-sx[0])*0.5,sy[3]-sy[0]);   // face size in cell heights
+        OC[0]=ox;OC[1]=oy;OC[2]=oz;OH=h;PC[0]=P[i*3]*s;PC[1]=P[i*3+1]*s;PC[2]=P[i*3+2]*s;PH=PHb[i]*s;MW=m;
+        var L=LA+LD*Math.max(0,nx*LX+ny*LY+nz*LZ)+0.16*Math.max(0,-(nx*fx+ny*fy+nz*fz));
+        L*=(1-fd);
+        var k2=1-fd;
+        tri(0,1,2,L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd);
+        tri(0,2,3,L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd);
+      }
+    }
+    // twinkly stars in empty cells
+    for(i=0;i<stars.length;i++){
+      var S=stars[i],X2=S[0],Y2=S[1],Z2=S[2],zc2=X2*fx+Y2*fy+Z2*fz;if(zc2<0.2)continue;
+      var xs=Math.floor(cx+(X2*rx+Y2*ry+Z2*rz)/zc2*FX),ys=Math.floor(cy-(X2*ux+Y2*uy+Z2*uz)/zc2*FY);
+      if(xs<0||ys<0||xs>=W||ys>=H)continue;var kk=ys*W+xs;if(lum[kk]>=0)continue;
+      var tw=0.5+0.5*Math.sin(st.time*(1.5+S[4]*3)+S[3]);
+      lum[kk]=-2-tw;                                                   // marker: star with brightness
+    }
+    return {W:W,H:H,lum:lum,rgb:rgb};
+  }
+  function charAt(L){
+    if(L<=-2){var tw=-L-2;return tw>0.85?'*':tw>0.45?'+':tw>0.15?'.':' ';}
+    if(L<0.045)return ' ';
+    var k=Math.min(RAMP.length-1,Math.max(1,Math.round((L-0.03)/0.92*(RAMP.length-1))));
+    return RAMP[k];
+  }
+  return {resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,rise:mode==='vortex'?rise:null};
+}
+if(typeof module!=='undefined')module.exports=createPyramidAscii;
+
+</script>
+<script>
+(function(){
+  var scr=document.getElementById('scr'),cv=document.getElementById('cv');
+  /* Characters are drawn on the GPU when possible: a texture holds each cell's glyph and colour, a glyph atlas holds
+     the characters, and one shader pass draws the whole grid. Falls back to drawing text with the 2D canvas. */
+  var gl=null,ctx=null,GL={};
+  try{gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false});}catch(e){gl=null;}
+  if(gl&&!initGL())gl=null;
+  if(!gl)ctx=cv.getContext('2d');
+  var mctx=document.createElement('canvas').getContext('2d');          // for measuring the font
+  function initGL(){
+    try{
+      var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
+      var fs=['precision mediump float;',
+        'uniform sampler2D uData;uniform sampler2D uAtlas;uniform vec2 uCell;uniform vec2 uGrid;uniform vec2 uCanvas;uniform vec2 uAtlasSize;uniform vec3 uBg;',
+        'void main(){',
+        '  vec2 px=vec2(gl_FragCoord.x,uCanvas.y-gl_FragCoord.y);',            // top-left origin, in device pixels
+        '  vec2 cell=floor(px/uCell);',
+        '  if(cell.x>=uGrid.x||cell.y>=uGrid.y){gl_FragColor=vec4(uBg,1.0);return;}',
+        '  vec4 d=texture2D(uData,(cell+0.5)/uGrid);',
+        '  float g=floor(d.a*255.0+0.5);',
+        '  vec2 loc=floor(px-cell*uCell);',
+        '  float a=texture2D(uAtlas,(vec2(g*uCell.x,0.0)+loc+0.5)/uAtlasSize).a;',
+        '  gl_FragColor=vec4(mix(uBg,d.rgb,a),1.0);',
+        '}'].join('\n');
+      function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
+      var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 'link';
+      gl.useProgram(pr);
+      var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      function tex(unit){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
+      GL={pr:pr,tData:tex(0),tAtlas:tex(1),u:{}};
+      ['uData','uAtlas','uCell','uGrid','uCanvas','uAtlasSize','uBg'].forEach(function(n){GL.u[n]=gl.getUniformLocation(pr,n);});
+      gl.uniform1i(GL.u.uData,0);gl.uniform1i(GL.u.uAtlas,1);gl.uniform3f(GL.u.uBg,11/255,13/255,20/255);
+      cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});
+      cv.addEventListener('webglcontextrestored',function(){if(initGL())layout();});
+      return true;
+    }catch(e){return false;}
+  }
+  var GLYPHS=' .,:;-=+*#%@/\\`\'',gIndex={};for(var gi=0;gi<GLYPHS.length;gi++)gIndex[GLYPHS[gi]]=gi;
+  var cellW=7,cellH=13,dataBuf=null;
+  function buildAtlas(){                                                 // the characters, white on transparent, one cell each
+    var c=document.createElement('canvas');c.width=cellW*GLYPHS.length;c.height=cellH;
+    var x=c.getContext('2d');x.font=Math.round(fsz*dpr)+'px '+FONT;x.textBaseline='top';x.fillStyle='#fff';
+    for(var i=1;i<GLYPHS.length;i++)x.fillText(GLYPHS[i],i*cellW,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,GL.tAtlas);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+    gl.uniform2f(GL.u.uAtlasSize,c.width,c.height);
+  }
+  var engines={},eng=null,modeSel=document.getElementById('mode');
+  var rise=-0.4;
+  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(m==='vortex'?{mode:m,rise:rise}:{mode:m}));}
+  var FONT='ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+  var fsz=11,cw=7,ch=13,cols=0,rows=0,dpr=1,colour=true;
+  var TOUCH=matchMedia('(pointer:coarse)').matches;
+  if(Math.min(innerWidth,innerHeight)<520){fsz=8;document.getElementById('fsz').value=8;}   // phones: finer grid
+  function layout(){
+    dpr=Math.min(devicePixelRatio||1,2);
+    var w=scr.clientWidth,h=scr.clientHeight;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    mctx.font=fsz+'px '+FONT;
+    cw=mctx.measureText('MMMMMMMMMM').width/10;ch=Math.round(fsz*1.18);
+    if(gl){                                       // GPU path: whole-pixel cells
+      cellW=Math.max(2,Math.round(cw*dpr));cellH=Math.max(3,Math.round(ch*dpr));
+      cols=Math.max(20,Math.floor(cv.width/cellW));rows=Math.max(10,Math.floor(cv.height/cellH));
+      cw=cellW/dpr;ch=cellH/dpr;
+      gl.viewport(0,0,cv.width,cv.height);
+      gl.uniform2f(GL.u.uCell,cellW,cellH);gl.uniform2f(GL.u.uGrid,cols,rows);gl.uniform2f(GL.u.uCanvas,cv.width,cv.height);
+      buildAtlas();
+      dataBuf=new Uint8Array(cols*rows*4);
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GL.tData);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,dataBuf);
+    }else{
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font=fsz+'px '+FONT;ctx.textBaseline='top';
+      cols=Math.max(20,Math.floor(w/cw));rows=Math.max(10,Math.floor(h/ch));
+    }
+    eng.resize(cols,rows);
+    document.getElementById('dims').textContent=eng.mode+'.ascii — '+cols+'×'+rows;
+  }
+  addEventListener('resize',function(){layout();checkRot();});
+  addEventListener('orientationchange',function(){setTimeout(function(){layout();checkRot();},150);});
+
+  /* ---- camera / zoom, same feel as the 3D version ---- */
+  var yaw=0.7,pitch=0.28,vYaw=0,vPitch=0,Z=0,Zt=0,dist=10.7,time=0,pan=[0,0,0],vPan=[0,0,0],far=1;
+  var camTouched=false;                          // has the viewer moved the camera since the last reset?
+  function resetCam(){yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=[0,0,0];vPan=[0,0,0];camTouched=false;}
+  function setMode(m){
+    eng=getEngine(m);modeSel.value=m;resetCam();Z=Zt=0;
+    document.getElementById('riseL').style.display=m==='vortex'?'':'none';
+    document.getElementById('twist').style.display=m==='stairs'?'':'none';
+    if(cols)layout();
+  }
+  document.getElementById('rise').addEventListener('input',function(e){
+    rise=+e.target.value;engines.vortex=null;
+    if(eng.mode!=='vortex')return;
+    eng=getEngine('vortex');if(cols)eng.resize(cols,rows);
+    if(!camTouched)resetCam();                   // re-frame for the new shape unless the viewer has placed the camera
+  });
+  // camera basis for panning: right and up as seen on screen
+  function basis(){
+    var cp=Math.cos(pitch),f=[-cp*Math.sin(yaw),-Math.sin(pitch),-cp*Math.cos(yaw)];
+    var r=[-f[2],0,f[0]],rl=Math.hypot(r[0],r[2])||1;r=[r[0]/rl,0,r[2]/rl];
+    var u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+    return {r:r,u:u,f:f};
+  }
+  function panBy(dx,dy){                         // screen pixels -> world: scene follows the pointer
+    camTouched=true;
+    var B=basis(),k=dist*0.0016;
+    for(var i=0;i<3;i++)pan[i]+=-B.r[i]*dx*k+B.u[i]*dy*k;
+    var lim=dist*1.5,pl=Math.hypot(pan[0],pan[1],pan[2]);
+    if(pl>lim)for(i=0;i<3;i++)pan[i]*=lim/pl;
+  }
+  function dolly(f){camTouched=true;dist=Math.max(eng.view.dist*0.15,Math.min(eng.view.dist*3,dist*f));}
+  modeSel.addEventListener('change',function(){setMode(modeSel.value);});
+  setMode('pyramid');
+  var autoZoom=true,autoSpin=true,speed=0.35,dragging=false,ptrs={},lastPinch=0;
+  scr.addEventListener('contextmenu',function(e){e.preventDefault();});
+  var lastMid=null,two={mode:null};
+  /* lock: the camera stays exactly where it is (no orbit, pan, camera moves, auto-spin or drift); zoom still works */
+  var locked=false,zMom=0;          // zMom: zoom glide after a locked swipe (doublings per second)
+  function setLock(on){
+    locked=on;vYaw=vPitch=0;zMom=0;
+    ['lock','fLock'].forEach(function(id){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',on);});
+    document.getElementById('lock').textContent=on?'🔒 locked':'🔒 lock';
+    if(typeof flash==='function')flash(on?'view locked \u2014 swipe up/down to zoom, two fingers to rotate':'view unlocked');
+  }
+  document.getElementById('lock').addEventListener('click',function(){setLock(!locked);});
+  document.getElementById('fLock').addEventListener('click',function(){setLock(!locked);showFloat(true);});
+  // taps: single tap shows the floating buttons (fullscreen); double-tap pauses; double-tap then drag moves the camera
+  var lastTap={t:0,x:0,y:0},tapTimer=null;
+  scr.addEventListener('pointerdown',function(e){if(document.body.classList.contains('sheet'))sheet(false);
+    scr.setPointerCapture(e.pointerId);
+    var now=performance.now(),dbl=now-lastTap.t<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40&&!Object.keys(ptrs).length;
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:now,moved:false,
+      pan:e.button===2||e.button===1||e.shiftKey,dolly:dbl};
+    if(dbl&&tapTimer){clearTimeout(tapTimer);tapTimer=null;}
+    dragging=true;vYaw=vPitch=0;zMom=0;
+    if(Object.keys(ptrs).length===2){lastPinch=pinch();lastMid=mid();two={mode:null,d0:lastPinch,m0:lastMid};}hideHint();});
+  scr.addEventListener('pointermove',function(e){
+    var p=ptrs[e.pointerId];if(!p)return;var n=Object.keys(ptrs).length;
+    var dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8)p.moved=true;
+    if(n===1&&locked){                                                // locked: swipe up = zoom in, down = zoom out
+      var dzl=-dy*0.006,nowp=performance.now(),dtp=Math.max(8,nowp-(p.tz||nowp-16))/1000;p.tz=nowp;
+      Zt+=dzl;hapZoom(dzl);zMom+=(dzl/dtp-zMom)*0.35;                // track the swipe speed for the glide
+    }
+    else if(n===1){
+      if(p.dolly){if(p.moved)dolly(Math.exp(dy*0.006));}       // double-tap & drag: down = further, up = closer
+      else if(p.pan||e.shiftKey)panBy(dx,dy);
+      else{yaw-=dx*0.007;pitch+=dy*0.007;vYaw=-dx*0.007;vPitch=dy*0.007;camTouched=true;}
+    }
+    p.x=e.clientX;p.y=e.clientY;
+    if(n===2){
+      // two fingers do one thing per gesture: whichever shows first, spreading (zoom) or sliding together (pan)
+      var d=pinch(),m=mid();
+      if(!two.mode){
+        var spread=Math.abs(d-two.d0),slide=Math.hypot(m.x-two.m0.x,m.y-two.m0.y);
+        if(spread>10||slide>10)two.mode=spread>=slide*0.8?'zoom':locked?'orbit':'pan';   // locked: sliding two fingers orbits
+      }
+      if(two.mode==='zoom'&&lastPinch&&d){var dz=Math.log(d/lastPinch)/Math.LN2;Zt+=dz;hapZoom(dz);}
+      if(two.mode==='pan'&&lastMid)panBy((m.x-lastMid.x),(m.y-lastMid.y));
+      if(two.mode==='orbit'&&lastMid){yaw-=(m.x-lastMid.x)*0.007;pitch+=(m.y-lastMid.y)*0.007;homeIdle=0;}   // rotate around the same focal point
+      lastPinch=d;lastMid=m;
+    }
+  });
+  function mid(){var k=Object.keys(ptrs),a=ptrs[k[0]],b=ptrs[k[1]];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+  function end(e){
+    var p=ptrs[e.pointerId],single=Object.keys(ptrs).length===1;
+    if(p&&(!locked||!p.tz||performance.now()-p.tz>90))zMom=0;          // finger held still before lifting: no glide
+    delete ptrs[e.pointerId];if(!Object.keys(ptrs).length)dragging=false;lastPinch=0;lastMid=null;
+    if(!p||!single||p.moved||e.type==='pointercancel'||performance.now()-p.t0>350)return;
+    if(p.dolly){lastTap.t=0;zinB.click();flash(autoZoom?'zoom on':'paused');return;}   // double-tap: pause / resume
+    lastTap={t:performance.now(),x:e.clientX,y:e.clientY};
+    tapTimer=setTimeout(function(){tapTimer=null;if(document.body.classList.contains('imm'))showFloat(true);},300);
+  }
+  scr.addEventListener('pointerup',end);scr.addEventListener('pointercancel',end);
+  function pinch(){var k=Object.keys(ptrs),a=ptrs[k[0]],b=ptrs[k[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
+  scr.addEventListener('wheel',function(e){e.preventDefault();hideHint();
+    var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-200,Math.min(200,dy));
+    if((e.shiftKey||e.altKey)&&!locked)dolly(Math.exp((dy||e.deltaX)*0.0015));    // move the camera itself
+    else Zt-=dy*0.003;},{passive:false});                                // fall deeper into the fractal
+  var hintEl=document.getElementById('hint'),hintT=setTimeout(hideHint,6000);
+  function hideHint(){hintEl.style.opacity=0;}
+
+  var gear=document.getElementById('gear');
+  function sheet(on){document.body.classList.toggle('sheet',on);gear.setAttribute('aria-expanded',!!on);}
+  gear.addEventListener('click',function(){sheet(!document.body.classList.contains('sheet'));});
+  function tog(id,get,set){var b=document.getElementById(id);b.addEventListener('click',function(){set(!get());b.setAttribute('aria-pressed',get());});return b;}
+  var twistOn=false;                                     // staircase: turning camera, off by default
+  tog('twist',function(){return twistOn;},function(v){twistOn=v;});
+  var zinB=tog('zin',function(){return autoZoom;},function(v){autoZoom=v;var fz=document.getElementById('fZoom');if(fz)fz.setAttribute('aria-pressed',v);});
+  var spinB=tog('spin',function(){return autoSpin;},function(v){autoSpin=v;});
+
+  /* ---- sound ----
+     Drone: an endless rising tone (Shepard tone). Seven sine voices an octave apart rise one octave per zoom
+     doubling; each fades in at the bottom of the range and out at the top, so pitch climbs forever when you
+     zoom in and falls forever when you zoom out.
+     Speed (how fast the zoom is changing) shapes it: louder, brighter filter, a breathy whoosh that sweeps up
+     when diving in and down when pulling out, a touch of shimmer; chimes ring as you pass each loop. */
+  var A=null,soundOn=false,vZ=0,lastZa=null,lastLoop=null;
+  function initAudio(){
+    var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+    var master=ctx.createGain();master.gain.value=0;
+    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;
+    master.connect(comp);comp.connect(ctx.destination);
+    // soft room
+    var n=Math.floor(ctx.sampleRate*3),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}
+    var verb=ctx.createConvolver();verb.buffer=ir;var wet=ctx.createGain();wet.gain.value=0.5;verb.connect(wet);wet.connect(master);
+    var bus=ctx.createGain();bus.connect(master);bus.connect(verb);
+    // drone
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=850;lp.Q.value=0.7;lp.connect(bus);
+    var droneG=ctx.createGain();droneG.gain.value=0.5;droneG.connect(lp);
+    var trem=ctx.createGain();trem.gain.value=1;trem.connect(droneG);
+    var lfo=ctx.createOscillator(),lfoG=ctx.createGain();lfo.frequency.value=5;lfoG.gain.value=0;lfo.connect(lfoG);lfoG.connect(trem.gain);lfo.start();
+    var voices=[];
+    for(var k=0;k<7;k++){
+      var g=ctx.createGain();g.gain.value=0;g.connect(trem);
+      var o=ctx.createOscillator();o.type='sine';o.connect(g);
+      var o2=ctx.createOscillator();o2.type='triangle';o2.detune.value=6;var g2=ctx.createGain();g2.gain.value=0.12;o2.connect(g2);g2.connect(g);
+      o.start();o2.start();voices.push({g:g,o:[o,o2],x:null});
+    }
+    // whoosh: looping noise through a moving band-pass
+    var nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+    var ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;
+    var bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=1.4;
+    var wg=ctx.createGain();wg.gain.value=0;ns.connect(bp);bp.connect(wg);wg.connect(bus);ns.start();
+    A={ctx:ctx,master:master,bus:bus,lp:lp,droneG:droneG,lfo:lfo,lfoG:lfoG,voices:voices,bp:bp,wg:wg,lastChime:0};
+  }
+  var PENTA=[0,2,4,7,9];
+  function chime(up,speed){
+    var ctx=A.ctx,t0=ctx.currentTime;if(t0-A.lastChime<0.35)return;A.lastChime=t0;
+    var step=Math.floor(Math.random()*5),n=speed>0.6?2:1;
+    for(var i=0;i<n;i++){
+      var st=up?step+i*2:step+(n-1-i)*2,semi=PENTA[st%5]+12*Math.floor(st/5)+(up?0:-5);
+      var f=392*Math.pow(2,semi/12),t=t0+i*0.11,v=0.022+0.014*speed;      // soft, low glass tones
+      [[1,v],[2.76,v*0.12]].forEach(function(pp){
+        var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*pp[0];
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pp[1],t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2/pp[0]+0.3);
+        o.connect(g);g.connect(A.bus);o.start(t);o.stop(t+2.8);
+      });
+    }
+  }
+  var sndB=document.getElementById('snd');
+  /* iPhone mutes Web Audio in silent mode unless the page is playing media. Declaring a playback session
+     (iOS 17+) and looping a silent audio element both move it onto the media channel. */
+  var unlockEl=null;
+  function iosUnlock(){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+    if(unlockEl)return;
+    try{
+      var n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=function(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      for(var i=0;i<n;i++)v.setUint8(44+i,128);                     // 0.5 s of 8-bit silence
+      unlockEl=document.createElement('audio');unlockEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+      unlockEl.loop=true;unlockEl.setAttribute('playsinline','');unlockEl.preload='auto';
+      var pr=unlockEl.play();if(pr&&pr.catch)pr.catch(function(){});
+    }catch(e){}
+  }
+  function setSound(on){
+    try{
+      if(on)iosUnlock();
+      if(on&&!A)initAudio();
+      if(!A)return;
+      var t=A.ctx.currentTime;
+      if(on){A.ctx.resume();A.master.gain.cancelScheduledValues(t);A.master.gain.setTargetAtTime(0.21,t,0.8);}   // volume halved
+      else{A.master.gain.setTargetAtTime(0,t,0.2);if(unlockEl)unlockEl.pause();}
+      if(on&&unlockEl&&unlockEl.paused){var q=unlockEl.play();if(q&&q.catch)q.catch(function(){});}
+      soundOn=on;sndB.setAttribute('aria-pressed',on);
+    }catch(e){flash('Sound isn\u2019t available in this browser');}
+  }
+  sndB.addEventListener('click',function(){setSound(!soundOn);});
+  var IPHONE_SND=/iPhone|iPod/.test(navigator.userAgent);
+
+  /* ---- haptics: light ticks while pinch-zooming, a firmer one each loop ----
+     Android: navigator.vibrate. iPhone has no vibrate API; toggling a hidden switch-style checkbox makes
+     Safari (iOS 18+) play the system's light tap, which is the only haptic a web page can reach there. */
+  var hapOn=true,hapAcc=0,hapLast=0,hapLoop=null,hapSw=null;
+  var canVibrate=!!navigator.vibrate,isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(isIOS){
+    var hl=document.createElement('label');hl.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+    hapSw=document.createElement('input');hapSw.type='checkbox';hapSw.setAttribute('switch','');hl.appendChild(hapSw);document.body.appendChild(hl);
+    hapSw.__label=hl;
+  }
+  var hapB=document.getElementById('hap');
+  if(TOUCH&&(canVibrate||isIOS))hapB.style.display='';
+  hapB.addEventListener('click',function(){hapOn=!hapOn;hapB.setAttribute('aria-pressed',hapOn);if(hapOn)buzz(2);});
+  function buzz(strength){
+    if(!hapOn)return;var now=performance.now();if(now-hapLast<55)return;hapLast=now;
+    try{
+      if(canVibrate)navigator.vibrate(strength>1?14:6);
+      else if(hapSw)hapSw.__label.click();
+    }catch(e){}
+  }
+  function hapZoom(dz){                       // called with each user zoom step (pinch / two-finger)
+    hapAcc+=dz;
+    if(Math.abs(hapAcc)>=0.18){hapAcc=0;buzz(1);}           // a tick every ~13% of zoom
+    var loop=Math.floor(Zt);if(hapLoop!==null&&loop!==hapLoop)buzz(2);hapLoop=loop;   // firmer at each loop
+  }
+  document.addEventListener('visibilitychange',function(){if(A){if(document.hidden)A.ctx.suspend();else if(soundOn)A.ctx.resume();}});
+  function audioUpdate(dt){
+    if(lastZa!==null&&dt>0){var inst=(Z-lastZa)/dt;vZ+=(inst-vZ)*(1-Math.exp(-dt*6));}
+    lastZa=Z;
+    if(!A||!soundOn)return;
+    var ctx=A.ctx,t=ctx.currentTime,V=A.voices.length;
+    var sp=Math.min(1,Math.abs(vZ)/2.5),dir=vZ>=0?1:-1;               // 0 = still, 1 = very fast (2.5 doublings/s)
+    for(var k=0;k<V;k++){
+      var v=A.voices[k],x=((k+Z)%V+V)%V,f=55*Math.pow(2,x);           // 55 Hz..7 kHz, loudest around 600 Hz
+      var amp=Math.pow(0.5-0.5*Math.cos(2*Math.PI*x/V),1.7)*0.16;
+      var jump=v.x!==null&&Math.abs(x-v.x)>V/2;                       // wrapped round: jump silently
+      for(var j=0;j<2;j++){if(jump)v.o[j].frequency.setValueAtTime(f,t);else v.o[j].frequency.setTargetAtTime(f,t,0.03);}
+      v.g.gain.setTargetAtTime(amp,t,0.05);v.x=x;
+    }
+    // gentle: speed opens the tone a little and adds a faint breath of air, nothing jumps out
+    A.lp.frequency.setTargetAtTime(850+1800*sp*sp+400*sp,t,0.25);      // a little brighter when fast
+    A.droneG.gain.setTargetAtTime(0.5+0.25*sp,t,0.3);                  // slight swell
+    A.lfo.frequency.setTargetAtTime(3+3*sp,t,0.4);A.lfoG.gain.setTargetAtTime(0.06*sp,t,0.4);   // faint shimmer
+    A.wg.gain.setTargetAtTime(0.07*sp*sp,t,0.2);                       // soft air
+    A.bp.frequency.setTargetAtTime(Math.max(300,900*Math.pow(2,dir*sp*1.4)),t,0.25);   // drifts up diving in, down pulling out
+    var loop=Math.floor(Z);
+    if(lastLoop!==null&&loop!==lastLoop)chime(loop>lastLoop,sp);
+    lastLoop=loop;
+  }
+  tog('col',function(){return colour;},function(v){colour=v;});
+  document.getElementById('fsz').addEventListener('input',function(e){fsz=+e.target.value;layout();});
+  document.getElementById('far').addEventListener('input',function(e){far=+e.target.value;});
+  // auto-zoom speed: slider is logarithmic, centre = 1x, ends = 0.2x and 12x
+  var zMul=1,zspEl=document.getElementById('zsp'),zspV=document.getElementById('zspv');
+  function setZsp(v){var x=+v;zMul=x<0?Math.pow(5,x):Math.pow(12,x);zspV.textContent=(zMul<1?zMul.toFixed(2):zMul.toFixed(1)).replace(/\.0$/,'')+'\u00d7';}
+  zspEl.addEventListener('input',function(e){setZsp(e.target.value);});
+  zspEl.addEventListener('dblclick',function(){zspEl.value=0;setZsp(0);});
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  /* ---- fullscreen: real fullscreen + landscape lock where the browser allows it; otherwise the picture
+     still fills the page (iPhone Safari and embedded views don't allow real fullscreen) ---- */
+  var toastEl=document.getElementById('toast'),toastT;
+  function flash(msg,ms){toastEl.textContent=msg;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){toastEl.style.opacity=0;},ms||1300);}
+  var imm=false,wake=null,wantedReal=false,rotDismissed=false;
+  function isPhone(){return TOUCH&&Math.min(screen.width,screen.height)<600;}
+  function checkRot(){
+    var portrait=innerHeight>innerWidth;
+    document.getElementById('rot').classList.toggle('on',imm&&isPhone()&&portrait&&!rotDismissed);
+  }
+  document.getElementById('rotOk').addEventListener('click',function(){rotDismissed=true;checkRot();});
+  var floatT;
+  function showFloat(on){
+    document.body.classList.toggle('calm',!on);clearTimeout(floatT);
+    if(on)floatT=setTimeout(function(){document.body.classList.add('calm');},3000);
+  }
+  var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function enterImm(){
+    imm=true;sheet(false);document.body.classList.add('imm');showFloat(true);
+    var APP=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+    if(/iPhone|iPod/.test(navigator.userAgent)&&!APP){      // iPhone Safari never allows page elements to go fullscreen (iPad does)
+      var seen=false;try{seen=sessionStorage.getItem('iosTip')==='1';sessionStorage.setItem('iosTip','1');}catch(e){}
+      if(!seen)setTimeout(function(){flash('iPhone doesn\u2019t let web pages go truly fullscreen. For the most screen: open this in Safari, turn sideways, then tap aA \u2192 Hide Toolbar.',7000);},400);
+    }
+    var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;
+    wantedReal=!!req;
+    try{
+      var pr=req&&req.call(de,{navigationUI:'hide'});
+      var afterFs=function(){
+        try{if(screen.orientation&&screen.orientation.lock&&isPhone())screen.orientation.lock('landscape').catch(function(){});}catch(e){}
+        setTimeout(function(){layout();checkRot();},120);
+      };
+      if(pr&&pr.then)pr.then(afterFs,function(){wantedReal=false;if(!TOUCH)flash('Fullscreen is blocked here: open the artifact in its own tab for real fullscreen',3200);afterFs();});
+      else afterFs();
+    }catch(e){wantedReal=false;}
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w;},function(){});}catch(e){}
+    layout();checkRot();
+  }
+  function exitImm(){
+    imm=false;document.body.classList.remove('imm','calm');
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+    try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+    try{if(wake){wake.release();wake=null;}}catch(e){}
+    layout();checkRot();
+  }
+  function toggleFs(){if(imm)exitImm();else enterImm();}
+  function onFsChange(){if(!fsEl()&&imm&&wantedReal)exitImm();else{layout();checkRot();}}   // Esc / system back leaves fullscreen
+  document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&imm&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w;},function(){});});
+  document.getElementById('fExit').addEventListener('click',exitImm);
+  document.getElementById('fMode').addEventListener('click',function(){setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'pyramid'}[eng.mode]);flash({vortex:'vortex bloom',jerusalem:'jerusalem cube',dodeca:'dodecahedron sponge',stairs:'impossible staircase',pyramid:'pyramid'}[eng.mode]);showFloat(true);});
+  var fZoom=document.getElementById('fZoom');
+  fZoom.addEventListener('click',function(){zinB.click();showFloat(true);});
+  addEventListener('mousemove',function(){if(imm)showFloat(true);});
+  document.getElementById('fs').addEventListener('click',toggleFs);
+  addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT')return;
+    if(e.key===' '){e.preventDefault();zinB.click();}
+    if(e.key==='f'||e.key==='F')toggleFs();
+    if(e.key==='Escape'&&imm)exitImm();
+    if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'pyramid'}[eng.mode]);
+    if(e.key==='r'||e.key==='R')resetCam();
+    if((e.key==='t'||e.key==='T')&&eng.mode==='stairs')document.getElementById('twist').click();
+    if(e.key==='l'||e.key==='L')setLock(!locked);
+    if(e.key==='n'||e.key==='N')document.getElementById('snd').click();
+    if(e.target.tagName!=='SELECT'&&HELD.indexOf(e.key.toLowerCase())>=0){held[e.key.toLowerCase()]=true;if(e.key.indexOf('Arrow')===0)e.preventDefault();}
+  });
+  // held keys move the camera smoothly (applied every frame)
+  var HELD=['w','a','s','d','q','e','arrowleft','arrowright','arrowup','arrowdown'],held={};
+  addEventListener('keyup',function(e){held[e.key.toLowerCase()]=false;});
+  addEventListener('blur',function(){held={};});
+  document.getElementById('rst').addEventListener('click',resetCam);
+  function keyMove(dt){
+    if(locked)return;
+    var a=1.4*dt,pp=dist*0.9*dt;
+    if(held.arrowleft||held.arrowright||held.arrowup||held.arrowdown){camTouched=true;homeIdle=0;}
+    if(held.arrowleft)yaw+=a;if(held.arrowright)yaw-=a;
+    if(held.arrowup)pitch+=a*0.7;if(held.arrowdown)pitch-=a*0.7;
+    if(held.w)dolly(Math.exp(-1.2*dt));if(held.s)dolly(Math.exp(1.2*dt));
+    var B=basis(),h=(held.d?1:0)-(held.a?1:0),v=(held.e?1:0)-(held.q?1:0);
+    if(h||v)for(var i=0;i<3;i++)pan[i]+=(B.r[i]*h+[0,1,0][i]*v)*pp;
+  }
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){autoZoom=autoSpin=false;zinB.setAttribute('aria-pressed','false');spinB.setAttribute('aria-pressed','false');}
+
+  /* ---- draw the character grid ---- */
+  function hex(v){v=Math.max(0,Math.min(255,Math.round(v)));return v;}
+  /* ---- shooting stars: rare (every ~10-20 s), a bright head and a long twinkling rainbow tail ---- */
+  var ovG=[],ovR=new Uint8Array(0),ovN=0,meteor=null,nextMeteor=4+Math.random()*6,mTime=0;
+  function hsv(h,s,v){var i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);
+    switch(((i%6)+6)%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q];}}
+  function meteors(dt,W,H){
+    if(ovN!==W*H){ovN=W*H;ovG=new Array(ovN);ovR=new Uint8Array(ovN*3);}
+    for(var k=0;k<ovN;k++)ovG[k]=0;
+    if(reduce)return;
+    mTime+=dt;
+    if(!meteor&&mTime>nextMeteor){                     // launch: upper part of the sky, heading down-left or down-right
+      // enters from a side edge high in the sky and streaks across at a shallow angle
+      var right=Math.random()<0.5,ang=(10+Math.random()*14)*Math.PI/180,pw=W*cw,ph=H*ch;
+      meteor={x:right?-pw*0.05:pw*1.05,y:ph*(0.02+Math.random()*0.22),
+        dx:Math.cos(ang)*(right?1:-1),dy:Math.sin(ang),speed:pw*(0.75+Math.random()*0.25),
+        life:1.6+Math.random()*0.5,t:0,len:pw*(0.42+Math.random()*0.16),hue:Math.random(),seed:Math.random()*1000};
+    }
+    if(!meteor)return;
+    var m=meteor;m.t+=dt;
+    if(m.t>m.life){meteor=null;mTime=0;nextMeteor=10+Math.random()*10;return;}
+    var u=m.t/m.life,fade=Math.min(1,u/0.06)*Math.min(1,(1-u)/0.25);     // eases in, fades out at the end
+    var hx=m.x+m.dx*m.speed*m.t,hy=m.y+m.dy*m.speed*m.t;
+    var slant=(m.dx>0)===(m.dy>0)?'\\':'/';
+    var step=Math.min(cw,ch)*0.5,n=Math.ceil(m.len*Math.min(1,m.t*3)/step);  // tail grows out from the head at first
+    for(var i=n;i>=0;i--){                              // tail first, head last so it wins its cell
+      var px=hx-m.dx*i*step,py=hy-m.dy*i*step,cx=Math.floor(px/cw),cy=Math.floor(py/ch);
+      if(cx<0||cy<0||cx>=W||cy>=H)continue;
+      var k2=cy*W+cx,a=i/Math.max(1,n),g,r,gg,b;
+      if(i<3){g=i===0?'@':i===1?'*':'+';r=255;gg=248;b=232;var hf=fade*(1-i*0.12);b*=hf;r*=hf;gg*=hf;}   // head: warm white
+      else{
+        var tw=0.7+0.3*Math.sin(time*(11+7*((cx*13+cy*7+m.seed)%5))+cx*1.7+cy*2.3);   // each cell twinkles
+        var lvl=(0.35+0.65*Math.pow(1-a,1.0))*tw*fade*0.9;                              // soft glow, fading along the tail
+        if(lvl<0.08)continue;
+        var c3=hsv((m.hue+a*0.9)%1,0.7,1);                                            // rainbow along the tail
+        r=c3[0]*255*lvl;gg=c3[1]*255*lvl;b=c3[2]*255*lvl;
+        var sp=Math.sin(time*23+cx*3.1+cy*5.7+m.seed);                                // occasional sparkle character
+        g=sp>0.92?'*':lvl>0.55?'+':lvl>0.38?slant:lvl>0.22?':':'.';
+      }
+      ovG[k2]=g;ovR[k2*3]=Math.min(255,r);ovR[k2*3+1]=Math.min(255,gg);ovR[k2*3+2]=Math.min(255,b);
+    }
+  }
+  window.__meteorNow=function(){mTime=nextMeteor+1;};
+  function drawGL(f){
+    var L=f.lum,C=f.rgb,n=f.W*f.H,d=dataBuf,q=12;
+    for(var k=0;k<n;k++){
+      var l=L[k],c=eng.charAt(l),o=k*4;
+      if(ovG[k]&&(c===' '||l<=-2)){d[o]=ovR[k*3];d[o+1]=ovR[k*3+1];d[o+2]=ovR[k*3+2];d[o+3]=gIndex[ovG[k]];continue;}   // shooting star
+      if(c===' '){d[o+3]=0;continue;}
+      d[o+3]=gIndex[c];
+      if(l<=-2){d[o]=0x8e;d[o+1]=0x97;d[o+2]=0xb8;}                                   // star
+      else if(colour){d[o]=hex(Math.round(C[k*3]*255/q)*q*1.25);d[o+1]=hex(Math.round(C[k*3+1]*255/q)*q*1.25);d[o+2]=hex(Math.round(C[k*3+2]*255/q)*q*1.25);}
+      else{var v=hex(90+165*Math.min(1,l));d[o]=Math.round(v*0.55);d[o+1]=v;d[o+2]=Math.round(v*0.6);}
+    }
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GL.tData);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,f.W,f.H,gl.RGBA,gl.UNSIGNED_BYTE,d);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function draw(f){
+    if(gl)return drawGL(f);
+    ctx.fillStyle='#0b0d14';ctx.fillRect(0,0,cv.width,cv.height);
+    var lastStyle='',L=f.lum,C=f.rgb;
+    for(var y=0;y<f.H;y++){
+      var py=y*ch;
+      for(var x=0;x<f.W;x++){
+        var k=y*f.W+x,l=L[k],c=eng.charAt(l);
+        if(ovG[k]&&(c===' '||l<=-2)){var ms='rgb('+ovR[k*3]+','+ovR[k*3+1]+','+ovR[k*3+2]+')';if(ms!==lastStyle){ctx.fillStyle=ms;lastStyle=ms;}ctx.fillText(ovG[k],x*cw,py);continue;}
+        if(c===' ')continue;
+        var st;
+        if(l<=-2)st='#8e97b8';                                        // star
+        else if(colour){                                               // quantise so fillStyle changes less often
+          var q=12,r=hex(Math.round(C[k*3]*255/q)*q*1.25),g=hex(Math.round(C[k*3+1]*255/q)*q*1.25),b=hex(Math.round(C[k*3+2]*255/q)*q*1.25);
+          st='rgb('+r+','+g+','+b+')';
+        }else{var v=hex(90+165*Math.min(1,l));st='rgb('+Math.round(v*0.55)+','+v+','+Math.round(v*0.6)+')';}
+        if(st!==lastStyle){ctx.fillStyle=st;lastStyle=st;}
+        ctx.fillText(c,x*cw,py);
+      }
+    }
+  }
+  var magEl=document.getElementById('mag'),last=performance.now(),magT=0,lod=1,rAvg=0;
+  var homeIdle=0;
+  function fmt(z){if(eng.view.stairs){var n=Math.floor(z*2.2);return (n>=0?'\u2191 ':'\u2193 ')+Math.abs(n).toLocaleString()+(Math.abs(n)===1?' step':' steps');}if(Math.abs(z)<30){var v=Math.pow(2,z);return '×'+(v>=100?Math.round(v).toLocaleString():v.toFixed(2));}return '×2^'+z.toFixed(1);}
+  function tick(now){
+    requestAnimationFrame(tick);
+    var dt=Math.min(0.05,(now-last)/1000);last=now;if(!reduce)time+=dt;
+    if(autoZoom)Zt+=(eng.view.speed!=null?eng.view.speed:speed)*zMul*dt;
+    if(!dragging&&zMom){var dzm=zMom*dt;Zt+=dzm;hapZoom(dzm);zMom*=Math.exp(-dt*9);if(Math.abs(zMom)<0.02)zMom=0;}   // gentle glide
+    Z+=(Zt-Z)*(1-Math.exp(-dt*7));
+    audioUpdate(dt);
+    if(!dragging&&!locked){var fr=Math.pow(0.95,dt*60);yaw+=vYaw*dt*60;pitch+=vPitch*dt*60;vYaw*=fr;vPitch*=fr;
+      if(autoSpin&&!eng.view.noSpin&&Math.abs(vYaw)<0.002)yaw+=0.2*dt;
+      // staircase: the illusion only works from one angle, so after you let go the camera drifts back to it
+      if(eng.view.home){homeIdle+=dt;if(homeIdle>2.5&&!Object.keys(held).some(function(k){return held[k];})){
+        var e=1-Math.exp(-dt*1.4),dy=Math.atan2(Math.sin(eng.view.yaw-yaw),Math.cos(eng.view.yaw-yaw));
+        yaw+=dy*e;pitch+=(eng.view.pitch-pitch)*e;vYaw*=0.8;vPitch*=0.8;}}
+    }else homeIdle=0;
+    keyMove(dt);
+    pitch=Math.max(eng.view.pmin,Math.min(eng.view.pmax,pitch));
+    var t0=performance.now();
+    var f=eng.render({Z:Z,yaw:yaw,pitch:pitch,dist:dist,time:time,aspect:ch/cw,pan:pan,far:far,lod:lod,twist:twistOn});
+    // adaptive detail: in far view, coarsen distant detail when frames get slow, and bring it back when there's time
+    var rt=performance.now()-t0;rAvg+=(rt-rAvg)*0.1;
+    if(far>1.0001){if(rAvg>26)lod=Math.min(3,lod*1.04);else if(rAvg<13)lod=Math.max(1,lod/1.03);}else lod=1;
+    if(f){meteors(dt,f.W,f.H);draw(f);}
+    magT+=dt;if(magT>0.1){magT=0;magEl.textContent=fmt(Z);}
+  }
+  layout();requestAnimationFrame(tick);
+})();
+</script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+</body>
+</html>
