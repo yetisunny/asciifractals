@@ -800,10 +800,17 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var fsz=11,cw=7,ch=13,cols=0,rows=0,dpr=1,colour=true;
   var TOUCH=matchMedia('(pointer:coarse)').matches;
   if(Math.min(innerWidth,innerHeight)<520){fsz=8;document.getElementById('fsz').value=8;}   // phones: finer grid
+  /* The canvas must be exactly as many pixels as the screen area it covers, or the browser stretches it slightly
+     and faint seam lines appear in a grid. The browser reports the exact device-pixel size where it can. */
+  var exactPx=null;
+  try{new ResizeObserver(function(es){var e=es[0],d=e.devicePixelContentBoxSize&&e.devicePixelContentBoxSize[0];
+    if(d&&(!exactPx||exactPx[0]!==d.inlineSize||exactPx[1]!==d.blockSize)){exactPx=[d.inlineSize,d.blockSize];if(cols)layout();}
+  }).observe(cv,{box:'device-pixel-content-box'});}catch(e){}
   function layout(){
-    dpr=Math.min(devicePixelRatio||1,2);
+    dpr=gl?(devicePixelRatio||1):Math.min(devicePixelRatio||1,2);   // GPU text: full sharpness (no stretching)
     var w=scr.clientWidth,h=scr.clientHeight;
-    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    if(gl&&exactPx){cv.width=exactPx[0];cv.height=exactPx[1];}
+    else{cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
     mctx.font=fsz+'px '+FONT;
     cw=mctx.measureText('MMMMMMMMMM').width/10;ch=Math.round(fsz*1.18);
     if(gl){                                       // GPU path: whole-pixel cells
