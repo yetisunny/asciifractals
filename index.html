@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fractal Pyramid · ASCII</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +15,11 @@
 
 <style>
 :root{--bg:#0b0d14;--fg:#c9d1e6;--mut:#6f789a;--line:rgba(255,255,255,.12);--acc:#7ee787}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.4 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow:hidden}
+html,body{touch-action:pan-x pan-y;margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.4 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,label,.bar,#ctr,.float{touch-action:manipulation}
+#ctr{touch-action:pan-y}
+.bar{touch-action:pan-x}
 </style>
 </head>
 <body>
@@ -106,6 +109,7 @@ body.imm.calm .float{opacity:0;pointer-events:none}
   <button id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">↻ turn</button>
   <button id="lock" aria-pressed="false" title="Lock the camera where it is; scrolling and pinching still zoom (L)">🔒 lock</button>
   <button id="rst" title="Reset camera (R)">reset</button>
+  <button id="share" title="Copy a link to exactly this view and these settings">🔗 share</button>
   </div>
   <button id="gear" aria-label="Settings" aria-expanded="false">⚙</button>
   <button id="fs">⛶ fullscreen</button>
@@ -880,6 +884,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.getElementById('lock').addEventListener('click',function(){setLock(!locked);});
   document.getElementById('fLock').addEventListener('click',function(){setLock(!locked);showFloat(true);});
   // taps: single tap shows the floating buttons (fullscreen); double-tap pauses; double-tap then drag moves the camera
+  // no page zoom: block iOS pinch gestures and multi-finger page zooming outside the fractal view
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+  document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+  var lastTouchEnd=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTouchEnd<300&&!scr.contains(e.target)&&e.cancelable)e.preventDefault();lastTouchEnd=n;},{passive:false});
   var lastTap={t:0,x:0,y:0},tapTimer=null;
   scr.addEventListener('pointerdown',function(e){if(document.body.classList.contains('sheet'))sheet(false);
     scr.setPointerCapture(e.pointerId);
@@ -900,7 +908,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     else if(n===1){
       if(p.dolly){if(p.moved)dolly(Math.exp(dy*0.006));}       // double-tap & drag: down = further, up = closer
       else if(p.pan||e.shiftKey)panBy(dx,dy);
-      else{yaw-=dx*0.007;pitch+=dy*0.007;vYaw=-dx*0.007;vPitch=dy*0.007;camTouched=true;}
+      else{yaw-=dx*0.007;pitch+=dy*0.007;vYaw=-dx*0.007;vPitch=dy*0.007;camTouched=true;p.tm=performance.now();}
     }
     p.x=e.clientX;p.y=e.clientY;
     if(n===2){
@@ -920,6 +928,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function end(e){
     var p=ptrs[e.pointerId],single=Object.keys(ptrs).length===1;
     if(p&&(!locked||!p.tz||performance.now()-p.tz>90))zMom=0;          // finger held still before lifting: no glide
+    if(p&&(e.pointerType==='mouse'||!p.tm||performance.now()-p.tm>60)){vYaw=vPitch=0;}   // mouse stops exactly where released; touch only glides on a real flick
     delete ptrs[e.pointerId];if(!Object.keys(ptrs).length)dragging=false;lastPinch=0;lastMid=null;
     if(!p||!single||p.moved||e.type==='pointercancel'||performance.now()-p.t0>350)return;
     if(p.dolly){lastTap.t=0;zinB.click();flash(autoZoom?'zoom on':'paused');return;}   // double-tap: pause / resume
@@ -1275,7 +1284,65 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(f){meteors(dt,f.W,f.H);draw(f);}
     magT+=dt;if(magT>0.1){magT=0;magEl.textContent=fmt(Z);}
   }
-  layout();requestAnimationFrame(tick);
+  /* ---- the address keeps the whole view (fractal, settings, camera angle/position, zoom depth),
+     so a copied link opens exactly what you see ---- */
+  var DEF_FSZ=fsz,SHARE_BASE='https://notes.yetisunny.nl/asciifractals/';
+  function r3(x){return Math.round(x*1000)/1000;}
+  function viewHash(){
+    var q=['m='+eng.mode,
+      'c='+[yaw,pitch,dist,pan[0],pan[1],pan[2]].map(r3).join(','),
+      'z='+r3(Zt)];
+    if(!autoZoom)q.push('zoom=0');
+    if(!autoSpin)q.push('spin=0');
+    if(!colour)q.push('col=0');
+    if(+zspEl.value)q.push('spd='+zspEl.value);
+    if(far!==1)q.push('view='+far);
+    if(fsz!==DEF_FSZ)q.push('size='+fsz);
+    if(rise!==-0.4)q.push('rise='+rise);
+    if(twistOn)q.push('turn=1');
+    if(locked)q.push('lock=1');
+    return '#'+q.join('&');
+  }
+  function press(id,v){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v);}
+  function applyHash(h){
+    var o={};(h||'').replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+    if(!o.m&&!o.c)return false;
+    function num(k,lo,hi){var v=parseFloat(o[k]);return isFinite(v)?Math.max(lo,Math.min(hi,v)):null;}
+    var v;
+    if((v=num('rise',-1.2,1.2))!==null){rise=v;document.getElementById('rise').value=v;engines.vortex=null;}
+    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1}[o.m])setMode(o.m);
+    autoZoom=o.zoom!=='0';press('zin',autoZoom);press('fZoom',autoZoom);
+    autoSpin=o.spin!=='0';press('spin',autoSpin);
+    colour=o.col!=='0';press('col',colour);
+    twistOn=o.turn==='1';press('twist',twistOn);
+    v=num('spd',-1,1);zspEl.value=v||0;setZsp(v||0);
+    far=num('view',1,5.1)||1;document.getElementById('far').value=far;
+    if((v=num('size',6,18))!==null){fsz=v;document.getElementById('fsz').value=v;}
+    if(o.c){var c=o.c.split(',').map(parseFloat);
+      if(c.length===6&&c.every(isFinite)){yaw=c[0];pitch=c[1];dist=c[2];pan=[c[3],c[4],c[5]];vYaw=vPitch=0;camTouched=true;homeIdle=0;}}
+    if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;lastLoop=null;}
+    setLock(o.lock==='1');
+    if(cols)layout();
+    return true;
+  }
+  var shownHash='';
+  setInterval(function(){                    // keep the address current without filling the back-button history
+    var h=viewHash();if(h===shownHash)return;shownHash=h;
+    try{history.replaceState(null,'',h);}catch(e){}
+  },400);
+  addEventListener('hashchange',function(){if(location.hash!==shownHash)applyHash(location.hash);});
+  var inFrame=true;try{inFrame=window.top!==window;}catch(e){}
+  document.getElementById('share').addEventListener('click',function(){
+    var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+viewHash();
+    function shown(){flash('link copied',1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(shown,function(){fallback();});else fallback();
+    function fallback(){                      // no clipboard access (some embedded views): select it for a manual copy
+      var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';
+      document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(t);if(ok)shown();else flash(url,6000);
+    }
+  });
+  layout();applyHash(location.hash);requestAnimationFrame(tick);
 })();
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
