@@ -139,6 +139,7 @@ body.tw .hint{display:none}
     <option value="dodeca">dodecahedron sponge</option>
     <option value="stairs">impossible staircase</option>
     <option value="koch">koch snowflake</option>
+    <option value="mandelbrot">mandelbrot (flat)</option>
   </select>
   <button id="zin" aria-pressed="true">auto-zoom</button>
   <button id="spin" aria-pressed="true">auto-spin</button>
@@ -184,12 +185,12 @@ body.tw .hint{display:none}
    shrink away and colours/outlines blend parent -> own, so the loop is seamless. */
 function createPyramidAscii(opts){
   opts=opts||{};
-  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs'||opts.mode==='koch')?opts.mode:'pyramid';
+  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs'||opts.mode==='koch'||opts.mode==='mandelbrot')?opts.mode:'pyramid';
   var RAMP=' .,:;-=+*#%@';
   // per-instance: centre C, own half-size OHb, parent centre P, parent half-size PHb,
   // ghost anchor offset AO (ghosts shrink toward centre+AO), ghost flag G
   var C=[],P=[],AO=[],G=[],OHb=[],PHb=[],SK=[];   // SK: a ghost followed by SK children of the same leaf
-  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null,KOCH=false,KC=null;
+  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null,KOCH=false,KC=null,FLAT=false,FS=null;
   function onum(v,d,lo,hi){if(v==null||v==='')return d;v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;}
   var HUE=onum(opts.hue,0,-1,2),LINE=onum(opts.lines,0.45,0,0.95),LIGHT=onum(opts.light,0,-180,180),
       PB=Math.round(onum(opts.bands,1,0,6)),PTILT=onum(opts.tilt,0.12,-1.5,1.5),SAT=1;
@@ -276,6 +277,16 @@ function createPyramidAscii(opts){
     ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,nw:Math.round(onum(opts.walkers,5,0,12)),pace:onum(opts.pace,2.4,0,8)};
     VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
     view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
+  }else if(mode==='mandelbrot'){
+    /* The Mandelbrot set, flat: no 3D at all. You hover over the complex plane; each character cell is one point c,
+       coloured by how fast z -> z^p + c runs away. Zoom is anchored: one cell keeps showing the same point of the plane
+       while the scale changes (zoom toward the cursor), and dragging moves that point with the pointer. Doubles give
+       about 2^46 of zoom. Colours come from the (smooth) escape count, a property of each point, so they stay put. */
+    FLAT=true;K=2;LOGK=Math.LN2;R=14;N_OUT=[0,1,0];
+    FS={p:onum(opts.power,2,1.5,8),detail:onum(opts.detail,1,0.2,4),bands:onum(opts.bands,1,0,4),
+        target:[-0.743643887037158704752191506114774,0.131825904205311970493132056385139],   // seahorse valley, for auto-zoom
+        home:[-0.6,0],a:null,nmin:null,nrng:null,stride:1};
+    view={yaw:0,pitch:0.5,dist:R,pmin:-1.5,pmax:1.5,speed:0.45,noSpin:true,flat:true,zMax:46};
   }else if(mode==='koch'){
     /* Koch snowflake terraces. The snowflake = a big triangle plus, on the middle third of every edge, a triangle a
        third the size, forever. Each triangle is a slab: its top sits RISE*size above the one it grows from, and it
@@ -377,7 +388,7 @@ function createPyramidAscii(opts){
       for(var q=0;q<3;q++)out[o+q]=Math.min(1,Math.max(0,gy+(out[o+q]-gy)*SAT+0.06));
     }else if(SAT!==1){var gy2=(out[o]+out[o+1]+out[o+2])/3;for(var q2=0;q2<3;q2++)out[o+q2]=Math.min(1,Math.max(0,gy2+(out[o+q2]-gy2)*SAT));}
   }
-  SAT=onum(opts.sat,STAIRS?1.3:(VIVID||VORTEX)?1.6:1,0,3);
+  SAT=onum(opts.sat,STAIRS?1.3:FLAT?1.5:(VIVID||VORTEX)?1.6:1,0,3);
   var N=0,colP,colO,genR=0;
   function rebuild(Rg){                         // (re)generate the pieces out to radius Rg
     C=[];P=[];AO=[];G=[];OHb=[];PHb=[];SK=[];
@@ -431,8 +442,280 @@ function createPyramidAscii(opts){
   var BG=[11,13,20];
 
   /* state: {Z, yaw, pitch, dist, time}. Returns {W,H,lum,rgb} */
+  /* ---- flat Mandelbrot ---- */
+  function fStep(Z,aspect){var sx=3.6/W*Math.pow(2,-(Z||0));return [sx,sx*(aspect||2)];}
+  function fAnchor(st){                       // the anchor: cell (col,row) shows the point (re,im) of the plane
+    if(!FS.a){var s0=fStep(0,st.aspect);       // start: whole set in view, zoom heading for the seahorse valley
+      FS.a=[W/2+(FS.target[0]-FS.home[0])/s0[0],H/2-(FS.target[1]-FS.home[1])/s0[1],FS.target[0],FS.target[1]];}
+    return FS.a;
+  }
+  function fPoint(col,row,st){var a=fAnchor(st),s=fStep(st.Z,st.aspect);return [a[2]+(col-a[0])*s[0],a[3]-(row-a[1])*s[1]];}
+  function flatAnchorAt(col,row,st){if(!W)return;var q=fPoint(col,row,st);FS.a=[col,row,q[0],q[1]];}
+  function flatPan(dc,dr,st){if(!W)return;var a=fAnchor(st),s=fStep(st.Z,st.aspect);a[2]-=dc*s[0];a[3]+=dr*s[1];}   // the plane follows the pointer
+  /* The maths for a band of rows, written to stand alone so the page can also run it in background threads
+     (its source is handed to them as text). job: cell (0,0)'s point re0/im0, steps sx/sy, width W, step limit, power,
+     and a reference point rr/ri. For power 2 it uses "perturbation": the reference is iterated once, and each cell
+     only follows its small difference from it. Deep down that is far more exact than iterating each cell directly
+     (whose own coordinates run out of digits) but costs more per step, so the page uses it for the finished still
+     frame (job.exact); the graphics card always uses it, and there a series approximation also lets every cell skip
+     the first stretch of steps at once. When a cell's difference outgrows the cell itself it restarts from the reference's start
+     ("rebasing"), so the reference can never lead it astray. Called with y0===y1 it only prepares the reference. */
+  function mbKernel(job,y0,y1,out){
+    var W=job.W,H=job.H,sx=job.sx,sy=job.sy,maxIt=job.maxIt,p=job.p,P2=Math.abs(p-2)<1e-9,lp=Math.log(p),B2=1e6,stp=job.stride||1;
+    var hi=0,near=0,n=0,esc=0,cut=maxIt*0.7,msk=job.mask;
+    if(P2&&(job.gpu||(job.exact&&sx<1e-9))){
+      var key=job.rr+','+job.ri+','+maxIt+','+sx+','+sy+','+W+','+H+','+job.re0+','+job.im0,R=mbKernel._c;
+      if(!R||R.key!==key){
+        // reference orbit, stopping if it escapes
+        // computed with whole numbers of as many bits as the depth needs: a reference iterated in plain double
+        // precision drifts off its true path just like any cell would, and every cell would inherit the drift
+        var cr0=job.rr,ci0=job.ri,orb=new Float64Array(2*(maxIt+2)),x=0,y=0,N=0;
+        if(typeof BigInt==='function'&&sx<1e-9){
+          var FB=BigInt(Math.max(64,Math.ceil(-Math.log2(sx))+56)),dv=new DataView(new ArrayBuffer(8));
+          var big=function(v){dv.setFloat64(0,v);var h=dv.getUint32(0),l=dv.getUint32(4),e=(h>>>20)&2047;if(!e)return BigInt(0);
+            var mm=(BigInt(h&1048575|1048576)<<BigInt(32))|BigInt(l),sh=BigInt(e-1075)+FB,r=sh>=0?mm<<sh:mm>>(-sh);return h>>>31?-r:r;};
+          var bcr=big(cr0),bci=big(ci0),bx=BigInt(0),by=BigInt(0),two=BigInt(2),hb=FB-BigInt(40),HS=Math.pow(2,40);
+          for(;N<maxIt;N++){x=Number(bx>>hb)/HS;y=Number(by>>hb)/HS;orb[2*N]=x;orb[2*N+1]=y;if(x*x+y*y>B2)break;
+            var bx2=(bx*bx)>>FB,by2=(by*by)>>FB;by=((two*bx*by)>>FB)+bci;bx=bx2-by2+bcr;}
+          if(N===maxIt){orb[2*N]=Number(bx>>hb)/HS;orb[2*N+1]=Number(by>>hb)/HS;}
+        }else{
+          for(;N<maxIt;N++){orb[2*N]=x;orb[2*N+1]=y;if(x*x+y*y>B2)break;var t=x*x-y*y+cr0;y=2*x*y+ci0;x=t;}
+          if(N===maxIt){orb[2*N]=x;orb[2*N+1]=y;}}
+        var rc=(cr0-job.re0)/sx,rw=(job.im0-ci0)/sy;
+        // series approximation dz_k = A dc + B dc^2 + C dc^3, kept while the cubic term stays tiny over the whole view
+        var dX=Math.max(Math.abs(rc),Math.abs(W-1-rc))*sx,dY=Math.max(Math.abs(rw),Math.abs(H-1-rw))*sy,d=Math.sqrt(dX*dX+dY*dY);
+        var Ar=0,Ai=0,Br=0,Bi=0,Cr=0,Ci=0,k=0;
+        for(;job.gpu&&k<N-1;k++){var zr=orb[2*k],zi=orb[2*k+1];
+          var nAr=2*(zr*Ar-zi*Ai)+1,nAi=2*(zr*Ai+zi*Ar),nBr=2*(zr*Br-zi*Bi)+Ar*Ar-Ai*Ai,nBi=2*(zr*Bi+zi*Br)+2*Ar*Ai;
+          var nCr=2*(zr*Cr-zi*Ci)+2*(Ar*Br-Ai*Bi),nCi=2*(zr*Ci+zi*Cr)+2*(Ar*Bi+Ai*Br);
+          if(k>0&&Math.sqrt(nCr*nCr+nCi*nCi)*d>1e-3*Math.sqrt(nBr*nBr+nBi*nBi))break;
+          if(!isFinite(nCr+nCi+nBr+nBi))break;
+          Ar=nAr;Ai=nAi;Br=nBr;Bi=nBi;Cr=nCr;Ci=nCi;}
+        R=mbKernel._c={key:key,orb:orb,N:N,rc:rc,rw:rw,skip:k,A:[Ar,Ai],B:[Br,Bi],C:[Cr,Ci]};
+      }
+      if(y0>=y1)return null;
+      var o2=R.orb,NN=R.N,sk=R.skip,A=R.A,Bc=R.B,C=R.C,bulb=sx>1e-12;
+      for(var yy=y0;yy<y1;yy++){var o=(yy-y0)*W,dci=-(yy-R.rw)*sy;
+        for(var xx=0;xx<W;xx++){
+          if(stp>1&&xx%stp){out[o+xx]=out[o+xx-1];continue;}
+          if(msk&&!msk[yy*W+xx])continue;
+          var dcr=(xx-R.rc)*sx,nu=-1,it=-1;
+          if(bulb){var cr=job.rr+dcr,ci=job.ri+dci,q=(cr-0.25)*(cr-0.25)+ci*ci;      // main cardioid, period-2 bulb: inside
+            if(q*(q+(cr-0.25))<0.25*ci*ci||(cr+1)*(cr+1)+ci*ci<0.0625){out[o+xx]=-1;n++;continue;}}
+          var dr,di,m=sk,i=sk,Zr=o2[2*sk],Zi=o2[2*sk+1];
+          if(sk>0){var c2r=dcr*dcr-dci*dci,c2i=2*dcr*dci,c3r=c2r*dcr-c2i*dci,c3i=c2r*dci+c2i*dcr;
+            dr=A[0]*dcr-A[1]*dci+Bc[0]*c2r-Bc[1]*c2i+C[0]*c3r-C[1]*c3i;di=A[0]*dci+A[1]*dcr+Bc[0]*c2i+Bc[1]*c2r+C[0]*c3i+C[1]*c3r;}
+          else{dr=0;di=0;}
+          var zx=0,zy=0,r2=0;
+          for(;i<maxIt;i++){
+            var tr=2*(Zr*dr-Zi*di)+dr*dr-di*di+dcr;di=2*(Zr*di+Zi*dr+dr*di)+dci;dr=tr;
+            m++;Zr=o2[2*m];Zi=o2[2*m+1];zx=Zr+dr;zy=Zi+di;r2=zx*zx+zy*zy;
+            if(r2>B2)break;
+            if(r2<dr*dr+di*di||m>=NN){dr=zx;di=zy;m=0;Zr=0;Zi=0;}
+          }
+          if(i<maxIt){it=i;nu=i+1-Math.log(Math.log(r2)*0.5)/Math.LN2;}
+          out[o+xx]=nu;n++;
+          if(it>=0){esc++;if(it>hi)hi=it;if(it>cut)near++;}
+        }}
+      return {hi:hi,near:near,n:n,esc:esc};
+    }
+    if(y0>=y1)return null;
+    if(P2){                                                       // shallow: each cell directly, plenty exact here
+      for(var yy1=y0;yy1<y1;yy1++){var ci1=job.im0-yy1*sy,o1=(yy1-y0)*W;
+        for(var xx1=0;xx1<W;xx1++){
+          if(stp>1&&xx1%stp){out[o1+xx1]=out[o1+xx1-1];continue;}
+          if(msk&&!msk[yy1*W+xx1])continue;
+          var cr1=job.re0+xx1*sx,nu1=-1,q1=(cr1-0.25)*(cr1-0.25)+ci1*ci1;
+          if(!(q1*(q1+(cr1-0.25))<0.25*ci1*ci1||(cr1+1)*(cr1+1)+ci1*ci1<0.0625)){
+            var x1=0,y1b=0,x2=0,y2=0,i1=0,ox1=0,oy1=0,per1=8;
+            for(;i1<maxIt;i1++){y1b=2*x1*y1b+ci1;x1=x2-y2+cr1;x2=x1*x1;y2=y1b*y1b;if(x2+y2>B2)break;
+              if(x1===ox1&&y1b===oy1){i1=maxIt;break;}                // caught in a cycle: inside
+              if(i1===per1){ox1=x1;oy1=y1b;per1*=2;}}
+            if(i1<maxIt){nu1=i1+1-Math.log(Math.log(x2+y2)*0.5)/Math.LN2;esc++;if(i1>hi)hi=i1;if(i1>cut)near++;}
+          }
+          out[o1+xx1]=nu1;n++;}}
+      return {hi:hi,near:near,n:n,esc:esc};
+    }
+    for(var yy2=y0;yy2<y1;yy2++){var ci2=job.im0-yy2*sy,o3=(yy2-y0)*W;
+      for(var xx2=0;xx2<W;xx2++){
+        if(stp>1&&xx2%stp){out[o3+xx2]=out[o3+xx2-1];continue;}
+        if(msk&&!msk[yy2*W+xx2])continue;
+        var cr2=job.re0+xx2*sx,nu2=-1,zr2=0,zi2=0,j=0;
+        for(;j<maxIt;j++){var rr=zr2*zr2+zi2*zi2;if(rr>B2)break;var r=Math.pow(rr,p/2),th=Math.atan2(zi2,zr2)*p;zr2=r*Math.cos(th)+cr2;zi2=r*Math.sin(th)+ci2;}
+        if(j<maxIt){nu2=j+1-Math.log(Math.log(zr2*zr2+zi2*zi2)*0.5)/lp;esc++;if(j>hi)hi=j;if(j>cut)near++;}
+        out[o3+xx2]=nu2;n++;
+      }}
+    return {hi:hi,near:near,n:n,esc:esc};
+  }
+  // step limit: enough for what's on screen (escape counts seen recently x1.8), more if many points nearly ran out
+  function fCeil(Z){return Math.round(FS.detail*(600+320*Math.max(0,Z)));}
+  function fFloor(Z){return Math.round(FS.detail*(80+28*Math.max(0,Z)));}   // never fewer steps than this at a depth
+  function flatJob(st){
+    var a=fAnchor(st),s=fStep(st.Z,st.aspect),ceil=Math.max(200,Math.min(60000,fCeil(st.Z)));
+    if(!FS.it)FS.it=Math.min(ceil,Math.max(200,Math.round(FS.detail*300)));
+    var it=Math.max(200,Math.max(Math.min(ceil,fFloor(st.Z)),Math.min(ceil,FS.it)));
+    var job={re0:a[2]+(0.5-a[0])*s[0],im0:a[3]+(a[1]-0.5)*s[1],sx:s[0],sy:s[1],W:W,H:H,maxIt:it,p:FS.p,Z:st.Z};
+    var rp=flatRefPoint(job);job.rr=rp[0];job.ri=rp[1];return job;
+  }
+  function fNow(){return typeof performance!=='undefined'&&performance.now?performance.now():Date.now();}
+  /* a finished computation: show it (fading in from the one before), and tune the step limit. patch: it is the
+     exact version of part of the current result (a resting view inside its pre-computed margin) - it is written
+     into a copy of that result, so the margin around it stays. Returns whether it was patched. */
+  function flatField(job,nus,stats,patch){
+    var f=FS.field,done=false,nf;
+    if(patch&&f&&Math.abs(job.sx/f.sx-1)<1e-9&&Math.abs(job.sy/f.sy-1)<1e-9){
+      var ox=(job.re0-f.re0)/f.sx,oy=(f.im0-job.im0)/f.sy,ix=Math.round(ox),iy=Math.round(oy);
+      if(Math.abs(ox-ix)<0.1&&Math.abs(oy-iy)<0.1&&ix>=0&&iy>=0&&ix+job.W<=f.W&&iy+job.H<=f.H){
+        var cp=new Float32Array(f.nus);
+        for(var r=0;r<job.H;r++)cp.set(nus.subarray(r*job.W,(r+1)*job.W),(iy+r)*f.W+ix);
+        nf={re0:f.re0,im0:f.im0,sx:f.sx,sy:f.sy,W:f.W,H:f.H,nus:cp};done=true;}}
+    if(!nf)nf={re0:job.re0,im0:job.im0,sx:job.sx,sy:job.sy,W:job.W,H:job.H,nus:nus};
+    // fade: from what was on screen to the new result. A result arriving while the last fade is still mostly at
+    // its start keeps that fade's starting point, so quick successive results blend instead of flickering.
+    // Only at an unchanged zoom (panning, a resting view sharpening): while zooming every new result should show
+    // its detail at once, never lag behind a blend.
+    var now=fNow();
+    if(f&&Math.abs(Math.log(nf.sx/f.sx))<0.01){if(!(FS.old&&now-FS.fadeT<FADE*0.5))FS.old=f;FS.fadeT=now;}
+    else FS.old=null;
+    FS.field=nf;
+    // typical steps per point here (unescaped ones count heavily): sizes the quick fill of uncovered areas
+    var sm=0,sc=0;for(var q=0;q<nus.length;q+=13){sm+=nus[q]>=0?nus[q]:job.maxIt*0.5;sc++;}FS.avgIt=sc?sm/sc:200;
+    if(stats&&stats.n){
+      var want=Math.max(fFloor(job.Z),Math.round(stats.hi*1.8));
+      // too few points escaped, or many only just did: the limit may be hiding detail -> raise it
+      if(stats.esc===0||(stats.esc<stats.n*0.5&&stats.hi>job.maxIt*0.5)||stats.near>stats.n*0.002)want=Math.max(want,Math.round(job.maxIt*1.8));
+      FS.it=Math.min(Math.max(200,Math.min(60000,fCeil(job.Z))),want);}
+    return done;
+  }
+  var FADE=220,UNK=-9;
+  // a finished result laid onto the current view (stretched/shifted as the view moved); cells it doesn't cover: UNK.
+  // Always blended between the four nearest result cells: copying the nearest one instead repeats (or skips) a
+  // row or column every so often, and those show as a faint grid of seams. Next to the set, only the outside
+  // neighbours are blended, and a cell is inside only if its nearest neighbour is.
+  function fReproj(f,re0,im0,s,out){
+    var fn=f.nus,kx=s[0]/f.sx,ky=s[1]/f.sy,ox=(re0-f.re0)/f.sx,oy=(f.im0-im0)/f.sy,FW=f.W-1,FH=f.H-1,nUnk=0,fw=f.W;
+    for(var yy=0;yy<H;yy++){var fy=oy+yy*ky,o=yy*W;
+      if(fy<-0.5||fy>FH+0.5){for(var x2=0;x2<W;x2++)out[o+x2]=UNK;nUnk+=W;continue;}
+      var y0=Math.floor(fy),ty=fy-y0,y1=y0+1;if(y0<0){y0=0;ty=0;}if(y1>FH){y1=FH;}
+      var r0=y0*fw,r1=y1*fw;
+      for(var xx=0;xx<W;xx++){var fx=ox+xx*kx;
+        if(fx<-0.5||fx>FW+0.5){out[o+xx]=UNK;nUnk++;continue;}
+        var x0=Math.floor(fx),tx=fx-x0,x1=x0+1;if(x0<0){x0=0;tx=0;}if(x1>FW)x1=FW;
+        var a00=fn[r0+x0],a10=fn[r0+x1],a01=fn[r1+x0],a11=fn[r1+x1];
+        if(a00>=0&&a10>=0&&a01>=0&&a11>=0){out[o+xx]=(a00+(a10-a00)*tx)*(1-ty)+(a01+(a11-a01)*tx)*ty;continue;}
+        var near=ty<0.5?(tx<0.5?a00:a10):(tx<0.5?a01:a11);
+        if(near<0){out[o+xx]=near;continue;}
+        var w00=(1-tx)*(1-ty),w10=tx*(1-ty),w01=(1-tx)*ty,w11=tx*ty,sw=0,sv=0;
+        if(a00>=0){sw+=w00;sv+=w00*a00;}if(a10>=0){sw+=w10;sv+=w10*a10;}if(a01>=0){sw+=w01;sv+=w01*a01;}if(a11>=0){sw+=w11;sv+=w11*a11;}
+        out[o+xx]=sw>0?sv/sw:near;}}
+    return nUnk;
+  }
+  /* Reference point for perturbation: ideally one that never escapes (its orbit lasts the whole step limit), so
+     the last result's deepest point inside the view, nearest the middle. */
+  function flatRefPoint(job){
+    var f=FS.field,best=null,bv=-2,bd=1e18,cx=job.W/2,cy=job.H/2;
+    if(f&&f.nus){var N=f.W*f.H,st=Math.max(1,Math.floor(N/20000));
+      for(var k=0;k<N;k+=st){var v=f.nus[k],re=f.re0+(k%f.W)*f.sx,im=f.im0-Math.floor(k/f.W)*f.sy;
+        var col=(re-job.re0)/job.sx,row=(job.im0-im)/job.sy;if(col<0||row<0||col>job.W-1||row>job.H-1)continue;
+        var d=(col-cx)*(col-cx)+(row-cy)*(row-cy),sc=v<0?1e9:v;
+        if(sc>bv||(sc===bv&&d<bd)){bv=sc;bd=d;best=[re,im];}}}
+    return best||[job.re0+Math.floor(cx)*job.sx,job.im0-Math.floor(cy)*job.sy];
+  }
+  // everything the graphics card needs: the reference orbit and the series skip
+  function flatRef(job){var j=Object.assign({},job,{gpu:true});mbKernel(j,0,0,null);return mbKernel._c;}
+  /* Parts no finished result covers yet (panning, zooming out): a preview computed right here, kept between frames
+     and refined a step each frame - points 16 cells apart, then 8, 4, 2, 1 - within a few milliseconds a frame,
+     with the full step limit (deep down nearly everything needs thousands of steps; a lower cap shows black).
+     Gaps are blended from the finest finished level around them; at the set's edge, the nearest point. */
+  var PVL=[16,8,4,2,1];
+  function flatPreview(nus,re0,im0,s){
+    var lim=FS.it||600,P=FS.pv,s0=s[0],s1=s[1],t0=fNow(),k,xx,yy;
+    var r=P?P.sx/s0:0;
+    if(!P||r<0.7||r>1.4||P.p!==FS.p||lim>P.maxIt*1.5||lim<P.maxIt/1.5||P.re0>re0||P.im0<im0||
+       P.re0+(P.W-1)*P.sx<re0+(W-1)*s0||P.im0-(P.H-1)*P.sy>im0-(H-1)*s1){
+      // a fresh grid: one point per cell at the current zoom, covering twice the view each way
+      P=FS.pv={re0:re0-Math.floor(W/2)*s0,im0:im0+Math.floor(H/2)*s1,sx:s0,sy:s1,W:2*W,H:2*H,maxIt:lim,p:FS.p,nus:new Float32Array(4*W*H)};
+      P.nus.fill(NaN);r=1;}
+    // where the gaps are: a running count of uncovered cells, so "any gap near this point?" is one lookup
+    var W1=W+1,S=FS.pvS&&FS.pvS.length===W1*(H+1)?FS.pvS:(FS.pvS=new Int32Array(W1*(H+1)));
+    for(yy=0;yy<H;yy++){var run=0,o=yy*W,so=(yy+1)*W1,sp=yy*W1;S[so]=0;
+      for(xx=0;xx<W;xx++){if(nus[o+xx]===UNK)run++;S[so+xx+1]=S[sp+xx+1]+run;}}
+    function gapNear(x,y,h){var x0=Math.max(0,Math.floor(x-h)),x1=Math.min(W,Math.ceil(x+h)+1),y0=Math.max(0,Math.floor(y-h)),y1=Math.min(H,Math.ceil(y+h)+1);
+      return x1>x0&&y1>y0&&S[y1*W1+x1]-S[y0*W1+x1]-S[y1*W1+x0]+S[y0*W1+x0]>0;}
+    var ox=(P.re0-re0)/s0,oy=(im0-P.im0)/s1,ky=P.sy/s1;           // grid point (i,j) is at screen cell (ox+i*r, oy+j*ky)
+    var BUD=5,rate=FS.pvRate||0.01;                                  // ms of this frame to spend; ms per point, measured
+    for(var li=0;li<PVL.length;li++){var L=PVL[li],Wl=Math.floor((P.W-1)/L)+1,Hl=Math.floor((P.H-1)/L)+1,need=0;
+      var h=L*Math.max(r,ky)+1,i0=Math.max(0,Math.ceil((-h-ox)/(L*r))),i1=Math.min(Wl-1,Math.floor((W+h-ox)/(L*r)));
+      var j0=Math.max(0,Math.ceil((-h-oy)/(L*ky))),j1=Math.min(Hl-1,Math.floor((H+h-oy)/(L*ky)));
+      // the coarsest level always, whole (it is what covers the gap); finer ones as far as this frame allows -
+      // a level too big for one frame is finished over the next ones
+      var cap=li===0?1e9:Math.floor((BUD-(fNow()-t0))/rate);if(cap<1)break;
+      var mask=FS.pvM&&FS.pvM.length>=Wl*Hl?FS.pvM:(FS.pvM=new Uint8Array(Wl*Hl));mask.fill(0,0,Wl*Hl);
+      for(var j=j0;j<=j1&&need<cap;j++){var y=oy+j*L*ky,ro=j*L*P.W;
+        for(var i=i0;i<=i1&&need<cap;i++){var v=P.nus[ro+i*L];if(v===v)continue;
+          if(gapNear(ox+i*L*r,y,h)){mask[j*Wl+i]=1;need++;}}}
+      if(!need)continue;
+      var job={re0:P.re0,im0:P.im0,sx:P.sx*L,sy:P.sy*L,W:Wl,H:Hl,maxIt:P.maxIt,p:P.p,mask:mask,rr:P.re0,ri:P.im0};
+      var out=new Float32Array(Wl*Hl),tk=fNow();mbKernel(job,j0,j1+1,out.subarray(j0*Wl));
+      rate=FS.pvRate=rate*0.5+0.5*Math.max(1e-4,(fNow()-tk)/need);
+      for(var jj=j0;jj<=j1;jj++)for(var ii=i0;ii<=i1;ii++){k=jj*Wl+ii;if(mask[k])P.nus[jj*L*P.W+ii*L]=out[k];}
+    }
+    // fill each gap from the finest level whose four surrounding points are all done
+    var pn=P.nus,PW=P.W,PH=P.H;
+    for(yy=0;yy<H;yy++){var gy=(yy-oy)/ky;
+      for(xx=0;xx<W;xx++){k=yy*W+xx;if(nus[k]!==UNK)continue;var gx=(xx-ox)/r,val=UNK;
+        for(var lj=PVL.length-1;lj>=0;lj--){var Lq=PVL[lj],i0=Math.floor(gx/Lq),j0=Math.floor(gy/Lq),i1=i0+1,j1=j0+1;
+          if(i0<0||j0<0)continue;if(i1*Lq>PW-1)i1=i0;if(j1*Lq>PH-1)j1=j0;
+          var p00=pn[j0*Lq*PW+i0*Lq],p10=pn[j0*Lq*PW+i1*Lq],p01=pn[j1*Lq*PW+i0*Lq],p11=pn[j1*Lq*PW+i1*Lq];
+          if(p00!==p00||p10!==p10||p01!==p01||p11!==p11)continue;
+          var tx=gx/Lq-i0,ty=gy/Lq-j0;
+          if(p00>=0&&p10>=0&&p01>=0&&p11>=0)val=(p00+(p10-p00)*tx)*(1-ty)+(p01+(p11-p01)*tx)*ty;
+          else val=ty<0.5?(tx<0.5?p00:p10):(tx<0.5?p01:p11);           // at the set's edge: nearest
+          break;}
+        nus[k]=val===UNK?-1:val;}}
+  }
+  function flatRender(st){
+    var a=fAnchor(st),s=fStep(st.Z,st.aspect),T=6.2831853,nus,old=null,fw=1;
+    if(!st.async||!FS.field){
+      // compute right here (terminal, or no background threads): every other/third column when slow
+      var job=flatJob(st);job.stride=st.async?1:FS.stride;nus=new Float32Array(W*H);
+      var t0=Date.now(),stats=mbKernel(job,0,H,nus),ms=Date.now()-t0;
+      if(!st.async)FS.stride=ms>60?3:ms>38?2:(ms<16&&FS.stride>1?FS.stride-1:FS.stride);
+      flatField(job,nus,stats);FS.old=null;
+    }else{
+      // the latest finished result, stretched/shifted to where the view is now (fluid while the next one computes)
+      var re0=a[2]+(0.5-a[0])*s[0],im0=a[3]+(a[1]-0.5)*s[1],xx,yy;
+      nus=FS.disp&&FS.disp.length===W*H?FS.disp:(FS.disp=new Float32Array(W*H));
+      var nUnk=fReproj(FS.field,re0,im0,s,nus);FS.nUnk=nUnk;
+      if(nUnk)flatPreview(nus,re0,im0,s);
+      // fading in: the result before, laid onto the view the same way
+      if(FS.old){fw=(fNow()-FS.fadeT)/FADE;
+        if(fw>=1){FS.old=null;fw=1;}
+        else{fw=fw*fw*(3-2*fw);old=FS.disp2&&FS.disp2.length===W*H?FS.disp2:(FS.disp2=new Float32Array(W*H));fReproj(FS.old,re0,im0,s,old);}}
+    }
+    // brightness: spread this view's escape counts (low ones dim, near the set bright), eased so it doesn't flicker
+    var smp=[];for(var k2=0;k2<W*H;k2+=Math.max(1,Math.floor(W*H/600)))if(nus[k2]>=0)smp.push(nus[k2]);
+    if(smp.length){smp.sort(function(u,v){return u-v;});var lo=smp[Math.floor(smp.length*0.02)],hi=smp[Math.floor(smp.length*0.97)];
+      if(FS.nmin==null){FS.nmin=lo;FS.nrng=Math.max(4,hi-lo);}else{FS.nmin+=(lo-FS.nmin)*0.15;FS.nrng+=(Math.max(4,hi-lo)-FS.nrng)*0.15;}}
+    var nmin=FS.nmin||0,nrng=FS.nrng||10,BND=FS.bands*0.035,SH=[0,0,0,0];
+    function shade(v){
+      if(v<0){SH[0]=SH[1]=SH[2]=SH[3]=0;return;}                    // inside the set: empty
+      var tt=Math.max(0,Math.min(1,(v-nmin)/nrng)),L=0.2+0.8*Math.pow(tt,0.45);
+      var u=BND*v+HUE,c1=0.55+0.42*Math.cos(T*u),c2=0.50+0.38*Math.cos(T*(u+0.33)),c3=0.58+0.40*Math.cos(T*(u+0.67));
+      var gy=(c1+c2+c3)/3;c1=Math.min(1,Math.max(0,gy+(c1-gy)*SAT+0.05));c2=Math.min(1,Math.max(0,gy+(c2-gy)*SAT+0.05));c3=Math.min(1,Math.max(0,gy+(c3-gy)*SAT+0.05));
+      var br=0.5+0.5*Math.sqrt(tt);SH[0]=L;SH[1]=c1*br;SH[2]=c2*br;SH[3]=c3*br;
+    }
+    for(var k=0;k<W*H;k++){var v=nus[k];shade(v);
+      if(old){var w0=old[k];
+        if(w0!==UNK&&w0!==v){var L1=SH[0],r1=SH[1],g1=SH[2],b1=SH[3];shade(w0);var e=1-fw;
+          SH[0]=L1+(SH[0]-L1)*e;SH[1]=r1+(SH[1]-r1)*e;SH[2]=g1+(SH[2]-g1)*e;SH[3]=b1+(SH[3]-b1)*e;}}
+      lum[k]=SH[0];rgb[k*3]=SH[1];rgb[k*3+1]=SH[2];rgb[k*3+2]=SH[3];
+    }
+    return {W:W,H:H,lum:lum,rgb:rgb};
+  }
   function render(st){
     if(!W)return null;
+    if(FLAT)return flatRender(st);
     zbuf.fill(1e9);lum.fill(-1);
     var Zk=mode==='pyramid'?st.Z:st.Z*Math.LN2/LOGK;                // st.Z is log2(magnification)
     var t=Zk-Math.floor(Zk),s=Math.pow(K,t),e=t*t*(3-2*t),g=1-e;
@@ -931,7 +1214,13 @@ function createPyramidAscii(opts){
     var k=Math.min(RAMP.length-1,Math.max(1,Math.round((L-0.03)/0.92*(RAMP.length-1))));
     return RAMP[k];
   }
-  return {resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,loopZ:LOGK/Math.LN2,rise:mode==='vortex'?rise:null};
+  var api={resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,loopZ:LOGK/Math.LN2,rise:mode==='vortex'?rise:null};
+  if(FLAT){api.anchorAt=flatAnchorAt;api.pan=flatPan;
+    api.centre=function(st){return W?fPoint(W/2,H/2,st):FS.home.slice();};
+    api.setCentre=function(re,im,st){if(!W)return;FS.a=[W/2,H/2,re,im];};
+    api.home=function(){FS.a=null;FS.nmin=null;FS.field=null;FS.pv=null;FS.old=null;};
+    api.flatJob=function(st){return W?flatJob(st):null;};api.flatRef=flatRef;api.flatP=function(){return FS.p;};api.flatField=flatField;api.flatUnk=function(){return FS.nUnk||0;};api.kernelSource=mbKernel.toString();}
+  return api;
 }
 if(typeof module!=='undefined')module.exports=createPyramidAscii;
 
@@ -1016,6 +1305,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['bands','colour bands',0,4,1,1,'Colour cycles per zoom step'],
     ['tilt','height tint',-1.5,1.5,0.01,0.12,'How much colour changes from top to bottom'],
     HUE_T,['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
+   mandelbrot:[['power','power',1.5,8,0.05,2,'z^power + c: 2 is the classic set, higher powers grow more arms'],
+    ['detail','detail',0.2,4,0.05,1,'How many steps each point gets before it counts as inside (more: sharper edges deep down, slower)'],
+    ['bands','colour bands',0,4,0.05,1,'How quickly colours cycle toward the edge of the set'],
+    HUE_T,['sat','saturation',0,3,0.05,1.5,'How vivid the colours are']],
    koch:[['rise','terrace rise',-1.5,1.5,0.01,0.8,'How much higher each spike sits than the slab it grows from (negative: steps down)'],
     ['spike','spike length',0.2,1.6,0.01,1,'How far the spikes reach out (1: the classic snowflake)'],
     ['depth','slab depth',0.1,5,0.05,0.45,'How thick each slab is'],
@@ -1070,11 +1363,13 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   /* ---- camera / zoom, same feel as the 3D version ---- */
   var yaw=0.7,pitch=0.28,vYaw=0,vPitch=0,Z=0,Zt=0,dist=10.7,time=0,pan=[0,0,0],vPan=[0,0,0],far=1;
   var camTouched=false;                          // has the viewer moved the camera since the last reset?
-  function resetCam(){yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=[0,0,0];vPan=[0,0,0];camTouched=false;}
+  function resetCam(){if(eng.home){eng.home();Z=Zt=0;}yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=[0,0,0];vPan=[0,0,0];camTouched=false;}
+  var hintDefault=null,hintFlat='drag: move \u00b7 scroll or pinch: zoom where you point \u00b7 auto-zoom dives toward the mouse \u00b7 arrows / WASD move \u00b7 R reset \u00b7 M fractal \u00b7 F fullscreen';
   function setMode(m){
     eng=getEngine(m);modeSel.value=m;resetCam();Z=Zt=0;
     document.getElementById('rotL').style.display=eng.view.noSpin?'none':'';
-    document.getElementById('tweak').style.display=TWEAKS[m]?'':'none';document.getElementById('fTw').style.display=TWEAKS[m]?'':'none';
+    document.getElementById('tweak').style.display=TWEAKS[m]?'':'none';
+    var hn=document.getElementById('hint');if(hn){if(hintDefault==null)hintDefault=hn.textContent;hn.textContent=eng.view.flat?hintFlat:hintDefault;}document.getElementById('fTw').style.display=TWEAKS[m]?'':'none';
     if(typeof twBuild==='function')twBuild();
     document.getElementById('twist').style.display=m==='stairs'?'':'none';
     if(cols)layout();
@@ -1082,7 +1377,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var twPending=false;
   function twApply(){                            // rebuild the current fractal with the new shape (at most once per frame)
     if(twPending)return;twPending=true;
-    requestAnimationFrame(function(){twPending=false;var m=eng.mode;engines[m]=null;eng=getEngine(m);if(cols)eng.resize(cols,rows);
+    requestAnimationFrame(function(){twPending=false;var m=eng.mode,cen=eng.centre&&cols?eng.centre({Z:Z,aspect:ch/cw}):null;
+      engines[m]=null;eng=getEngine(m);if(cols)eng.resize(cols,rows);
+      if(cen){eng.setCentre(cen[0],cen[1]);return;}                 // the flat Mandelbrot stays where you are
       if(!camTouched)resetCam();});            // re-frame for the new shape unless the viewer has placed the camera
   }
   function twFmt(t,v){return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
@@ -1164,6 +1461,14 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   var lastTouchEnd=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTouchEnd<300&&!scr.contains(e.target)&&!(e.target.closest&&e.target.closest('button,input,select'))&&e.cancelable)e.preventDefault();lastTouchEnd=n;},{passive:false});
+  /* flat Mandelbrot: the plane, not a camera. Zoom keeps the point under the cursor/fingers in place; drag moves the plane. */
+  var hover=null;
+  function fst(){return {Z:Z,aspect:ch/cw};}
+  function anchorHere(x,y){if(!eng.anchorAt||!cols)return;var r=cv.getBoundingClientRect();
+    eng.anchorAt((x-r.left)/r.width*cols,(y-r.top)/r.height*rows,fst());}
+  function flatPan(dx,dy){if(eng.pan&&cw)eng.pan(dx/cw,dy/ch,fst());}
+  scr.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')hover={x:e.clientX,y:e.clientY};});
+  scr.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hover=null;});
   var lastTap={t:0,x:0,y:0},tapTimer=null;
   scr.addEventListener('pointerdown',function(e){if(document.body.classList.contains('sheet'))sheet(false);
     scr.setPointerCapture(e.pointerId);
@@ -1178,8 +1483,13 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8)p.moved=true;
     if(n===1&&locked){                                                // locked: swipe up = zoom in, down = zoom out
+      if(eng.view.flat&&!p.fo){anchorHere(p.x0,p.y0);p.fo=true;}
       var dzl=swipeZoom(dx,dy,e.pointerType)*0.006,nowp=performance.now(),dtp=Math.max(8,nowp-(p.tz||nowp-16))/1000;p.tz=nowp;
       Zt+=dzl;zMom+=(dzl/dtp-zMom)*0.35;                // track the swipe speed for the glide
+    }
+    else if(n===1&&eng.view.flat){
+      if(p.dolly){if(p.moved){if(!p.fo){anchorHere(p.x0,p.y0);p.fo=true;}Zt-=dy*0.006;}}   // double-tap & drag: zoom there
+      else flatPan(dx,dy);
     }
     else if(n===1){
       if(p.dolly){if(p.moved)dolly(Math.exp(dy*0.006));}       // double-tap & drag: down = further, up = closer
@@ -1194,9 +1504,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
         var spread=Math.abs(d-two.d0),slide=Math.hypot(m.x-two.m0.x,m.y-two.m0.y);
         if(spread>10||slide>10)two.mode=spread>=slide*0.8?'zoom':locked?'orbit':'pan';   // locked: sliding two fingers orbits
       }
-      if(two.mode==='zoom'&&lastPinch&&d){var dz=Math.log(d/lastPinch)/Math.LN2;Zt+=dz;}
-      if(two.mode==='pan'&&lastMid)panBy((m.x-lastMid.x),(m.y-lastMid.y));
-      if(two.mode==='orbit'&&lastMid){yaw-=(m.x-lastMid.x)*0.007;pitch+=(m.y-lastMid.y)*0.007;homeIdle=0;}   // rotate around the same focal point
+      if(two.mode==='zoom'&&lastPinch&&d){var dz=Math.log(d/lastPinch)/Math.LN2;if(eng.view.flat){anchorHere(m.x,m.y);Z=Zt=Zt+dz;}else Zt+=dz;}
+      if(eng.view.flat&&two.mode&&two.mode!=='zoom'&&lastMid)flatPan(m.x-lastMid.x,m.y-lastMid.y);
+      else if(two.mode==='pan'&&lastMid)panBy((m.x-lastMid.x),(m.y-lastMid.y));
+      else if(two.mode==='orbit'&&lastMid){yaw-=(m.x-lastMid.x)*0.007;pitch+=(m.y-lastMid.y)*0.007;homeIdle=0;}   // rotate around the same focal point
       lastPinch=d;lastMid=m;
     }
   });
@@ -1217,12 +1528,14 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(!p||!single||p.moved||e.type==='pointercancel'||performance.now()-p.t0>350)return;
     if(p.dolly){lastTap.t=0;zinB.click();flash(autoZoom?'zoom on':'paused');return;}   // double-tap: pause / resume
     lastTap={t:performance.now(),x:e.clientX,y:e.clientY};
+    if(eng.view.flat&&e.pointerType!=='mouse')anchorHere(e.clientX,e.clientY);
     tapTimer=setTimeout(function(){tapTimer=null;if(document.body.classList.contains('imm'))showFloat(true);},300);
   }
   scr.addEventListener('pointerup',end);scr.addEventListener('pointercancel',end);
   function pinch(){var k=Object.keys(ptrs),a=ptrs[k[0]],b=ptrs[k[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
   scr.addEventListener('wheel',function(e){e.preventDefault();hideHint();
     var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-200,Math.min(200,dy));
+    if(eng.view.flat){anchorHere(e.clientX,e.clientY);Zt-=(dy||e.deltaX)*0.003;return;}   // zoom where the cursor points
     if((e.shiftKey||e.altKey)&&!locked)dolly(Math.exp((dy||e.deltaX)*0.0015));    // move the camera itself
     else Zt-=dy*0.003;},{passive:false});                                // fall deeper into the fractal
   var hintEl=document.getElementById('hint'),hintT=setTimeout(hideHint,6000);
@@ -1301,7 +1614,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&imm&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w;},function(){});});
   document.getElementById('fExit').addEventListener('click',exitImm);
-  document.getElementById('fMode').addEventListener('click',function(){setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'pyramid'}[eng.mode]);flash({vortex:'vortex bloom',jerusalem:'jerusalem cube',dodeca:'dodecahedron sponge',stairs:'impossible staircase',koch:'koch snowflake',pyramid:'pyramid'}[eng.mode]);showFloat(true);});
+  document.getElementById('fMode').addEventListener('click',function(){setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'mandelbrot',mandelbrot:'pyramid'}[eng.mode]);flash({vortex:'vortex bloom',jerusalem:'jerusalem cube',dodeca:'dodecahedron sponge',stairs:'impossible staircase',koch:'koch snowflake',mandelbrot:'mandelbrot',pyramid:'pyramid'}[eng.mode]);showFloat(true);});
   var fZoom=document.getElementById('fZoom');
   fZoom.addEventListener('click',function(){zinB.click();showFloat(true);});
   addEventListener('mousemove',function(){if(imm)showFloat(true);});
@@ -1311,7 +1624,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key===' '){e.preventDefault();zinB.click();}
     if(e.key==='f'||e.key==='F')toggleFs();
     if(e.key==='Escape'&&imm)exitImm();
-    if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'pyramid'}[eng.mode]);
+    if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'mandelbrot',mandelbrot:'pyramid'}[eng.mode]);
     if(e.key==='r'||e.key==='R')resetCam();
     if((e.key==='t'||e.key==='T')&&eng.mode==='stairs')document.getElementById('twist').click();
     if(e.key==='l'||e.key==='L')setLock(!locked);
@@ -1324,6 +1637,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.getElementById('rst').addEventListener('click',resetCam);
   function keyMove(dt){
     if(locked)return;
+    if(eng.view.flat){var pc=40*dt,fx=(held.arrowleft||held.a?1:0)-(held.arrowright||held.d?1:0),fy=(held.arrowup||held.q?1:0)-(held.arrowdown||held.e?1:0);
+      if(fx||fy)flatPan(fx*pc*cw,fy*pc*ch);if(held.w)Zt+=1.2*dt;if(held.s)Zt-=1.2*dt;return;}
     var a=1.4*dt,pp=dist*0.9*dt;
     if(held.arrowleft||held.arrowright||held.arrowup||held.arrowdown){camTouched=true;homeIdle=0;}
     if(held.arrowleft)yaw+=a;if(held.arrowright)yaw-=a;
@@ -1337,52 +1652,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
 
   /* ---- draw the character grid ---- */
   function hex(v){v=Math.max(0,Math.min(255,Math.round(v)));return v;}
-  /* ---- shooting stars: rare (every ~10-20 s), a bright head and a long twinkling rainbow tail ---- */
-  var ovG=[],ovR=new Uint8Array(0),ovN=0,meteor=null,nextMeteor=40+Math.random()*60,mTime=0;
-  function hsv(h,s,v){var i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);
-    switch(((i%6)+6)%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q];}}
-  function meteors(dt,W,H){
-    if(ovN!==W*H){ovN=W*H;ovG=new Array(ovN);ovR=new Uint8Array(ovN*3);}
-    for(var k=0;k<ovN;k++)ovG[k]=0;
-    if(reduce)return;
-    mTime+=dt;
-    if(!meteor&&mTime>nextMeteor){                     // launch: upper part of the sky, heading down-left or down-right
-      // enters from a side edge high in the sky and streaks across at a shallow angle
-      var right=Math.random()<0.5,ang=(10+Math.random()*14)*Math.PI/180,pw=W*cw,ph=H*ch;
-      meteor={x:right?-pw*0.05:pw*1.05,y:ph*(0.02+Math.random()*0.22),
-        dx:Math.cos(ang)*(right?1:-1),dy:Math.sin(ang),speed:pw*(0.75+Math.random()*0.25),
-        life:1.6+Math.random()*0.5,t:0,len:pw*(0.42+Math.random()*0.16),hue:Math.random(),seed:Math.random()*1000};
-    }
-    if(!meteor)return;
-    var m=meteor;m.t+=dt;
-    if(m.t>m.life){meteor=null;mTime=0;nextMeteor=100+Math.random()*100;return;}   // rare: about one every 2.5 minutes
-    var u=m.t/m.life,fade=Math.min(1,u/0.06)*Math.min(1,(1-u)/0.25);     // eases in, fades out at the end
-    var hx=m.x+m.dx*m.speed*m.t,hy=m.y+m.dy*m.speed*m.t;
-    var slant=(m.dx>0)===(m.dy>0)?'\\':'/';
-    var step=Math.min(cw,ch)*0.5,n=Math.ceil(m.len*Math.min(1,m.t*3)/step);  // tail grows out from the head at first
-    for(var i=n;i>=0;i--){                              // tail first, head last so it wins its cell
-      var px=hx-m.dx*i*step,py=hy-m.dy*i*step,cx=Math.floor(px/cw),cy=Math.floor(py/ch);
-      if(cx<0||cy<0||cx>=W||cy>=H)continue;
-      var k2=cy*W+cx,a=i/Math.max(1,n),g,r,gg,b;
-      if(i<3){g=i===0?'@':i===1?'*':'+';r=255;gg=248;b=232;var hf=fade*(1-i*0.12);b*=hf;r*=hf;gg*=hf;}   // head: warm white
-      else{
-        var tw=0.7+0.3*Math.sin(time*(11+7*((cx*13+cy*7+m.seed)%5))+cx*1.7+cy*2.3);   // each cell twinkles
-        var lvl=(0.35+0.65*Math.pow(1-a,1.0))*tw*fade*0.9;                              // soft glow, fading along the tail
-        if(lvl<0.08)continue;
-        var c3=hsv((m.hue+a*0.9)%1,0.7,1);                                            // rainbow along the tail
-        r=c3[0]*255*lvl;gg=c3[1]*255*lvl;b=c3[2]*255*lvl;
-        var sp=Math.sin(time*23+cx*3.1+cy*5.7+m.seed);                                // occasional sparkle character
-        g=sp>0.92?'*':lvl>0.55?'+':lvl>0.38?slant:lvl>0.22?':':'.';
-      }
-      ovG[k2]=g;ovR[k2*3]=Math.min(255,r);ovR[k2*3+1]=Math.min(255,gg);ovR[k2*3+2]=Math.min(255,b);
-    }
-  }
-  window.__meteorNow=function(){mTime=nextMeteor+1;};
   function drawGL(f){
     var L=f.lum,C=f.rgb,n=f.W*f.H,d=dataBuf,q=12;
     for(var k=0;k<n;k++){
       var l=L[k],c=eng.charAt(l),o=k*4;
-      if(ovG[k]&&(c===' '||l<=-2)){d[o]=ovR[k*3];d[o+1]=ovR[k*3+1];d[o+2]=ovR[k*3+2];d[o+3]=gIndex[ovG[k]];continue;}   // shooting star
       if(c===' '){d[o+3]=0;continue;}
       d[o+3]=gIndex[c];
       if(l<=-2){d[o]=0x8e;d[o+1]=0x97;d[o+2]=0xb8;}                                   // star
@@ -1401,7 +1674,6 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       var py=y*ch;
       for(var x=0;x<f.W;x++){
         var k=y*f.W+x,l=L[k],c=eng.charAt(l);
-        if(ovG[k]&&(c===' '||l<=-2)){var ms='rgb('+ovR[k*3]+','+ovR[k*3+1]+','+ovR[k*3+2]+')';if(ms!==lastStyle){ctx.fillStyle=ms;lastStyle=ms;}ctx.fillText(ovG[k],x*cw,py);continue;}
         if(c===' ')continue;
         var st;
         if(l<=-2)st='#8e97b8';                                        // star
@@ -1417,10 +1689,205 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var magEl=document.getElementById('mag'),last=performance.now(),magT=0,lod=1,rAvg=0;
   var homeIdle=0;
   function fmt(z){if(eng.view.stairs){var n=Math.floor(z*2.2);return (n>=0?'\u2191 ':'\u2193 ')+Math.abs(n).toLocaleString()+(Math.abs(n)===1?' step':' steps');}if(Math.abs(z)<30){var v=Math.pow(2,z);return '×'+(v>=100?Math.round(v).toLocaleString():v.toFixed(2));}return '×2^'+z.toFixed(1);}
+  /* flat Mandelbrot: the maths runs in background threads (all CPU cores) so the page never stalls; the screen shows
+     the newest finished result, stretched to the current view, until the next one lands. Falls back to computing
+     on the page if threads aren't available. */
+  var mbPool=null,mbJobId=0;
+  function poolInit(){
+    if(mbPool||!eng.kernelSource)return;
+    try{
+      var src='var K='+eng.kernelSource+';onmessage=function(e){var d=e.data,out=new Float32Array((d.y1-d.y0)*d.job.W),st=K(d.job,d.y0,d.y1,out);postMessage({id:d.id,y0:d.y0,out:out,st:st},[out.buffer]);};';
+      var url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),n=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1));
+      mbPool={w:[],busy:false,failed:false};
+      for(var i=0;i<n;i++){var w=new Worker(url);w.onmessage=poolDone;w.onerror=function(){mbPool.failed=true;mbPool.busy=false;};mbPool.w.push(w);}
+    }catch(e){mbPool={failed:true};}
+  }
+  function poolRun(job,view,kind){
+    var J=mbPool.job={id:++mbJobId,job:job,view:view||job,kind:kind||'move',eng:eng,nus:new Float32Array(job.W*job.H),left:0,hi:0,near:0,n:0,esc:0,queue:[],t0:performance.now()};
+    var rowsPer=Math.max(1,Math.ceil(job.H/(mbPool.w.length*4)));       // small bands so fast threads take more of them
+    for(var y=0;y<job.H;y+=rowsPer)J.queue.push([y,Math.min(job.H,y+rowsPer)]);
+    J.left=J.queue.length;mbPool.busy=true;
+    mbPool.w.forEach(function(w){poolNext(w,J);});
+  }
+  function poolNext(w,J){var b=J.queue.shift();if(b)w.postMessage({id:J.id,job:J.job,y0:b[0],y1:b[1]});}
+  function poolDone(e){
+    var d=e.data,J=mbPool.job;if(!J||d.id!==J.id)return;
+    J.nus.set(d.out,d.y0*J.job.W);J.hi=Math.max(J.hi,d.st.hi);J.near+=d.st.near;J.n+=d.st.n;J.esc+=d.st.esc;
+    poolNext(e.target,J);
+    // the threads' result is exact (direct method shallow, perturbation with an exact reference deep when still)
+    if(--J.left===0){mbPool.busy=false;flatDone(J,J.nus,J.kind==='margin'?null:{hi:J.hi,near:J.near,n:J.n,esc:J.esc},'cpu',J.job.exact||J.job.sx>=1e-9);}
+  }
+  /* Faster still, on the graphics card: every cell at once, by perturbation (the reference orbit comes exact from
+     the page; each cell follows only its small difference from it in single precision, after skipping the first
+     stretch of steps by series approximation). The work goes in strips of rows, sized so the card never stalls.
+     Single precision is a little less exact than the threads, so the card is only used while the view moves, and
+     only if it has measured faster here; once the view rests, the threads finish it exactly. (?cpu in the address
+     turns the card off, to compare.) */
+  var mbGpu=null;
+  function gpuInit(){
+    if(mbGpu)return;mbGpu={failed:true};
+    if(/[?&]cpu\b/.test(location.search))return;
+    try{
+      var cv=document.createElement('canvas');cv.width=cv.height=1;
+      var g=cv.getContext('webgl2',{antialias:false,depth:false,stencil:false,alpha:false,powerPreference:'high-performance'});
+      if(!g||!g.getExtension('EXT_color_buffer_float'))return;
+      var VS='#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}';
+      var FSs=['#version 300 es','precision highp float;precision highp int;precision highp sampler2D;',
+        'uniform sampler2D ref;uniform int refN,maxIt,bulb,skip;uniform vec2 refCell,cF,sA,sB,sC;uniform float sx,ay;out vec4 o;',
+        'vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}',
+        'void main(){vec2 cell=floor(gl_FragCoord.xy);',
+        ' vec2 u=vec2(cell.x-refCell.x,-(cell.y-refCell.y)*ay),dc=u*sx;',   // offset from the reference, in cell widths
+        ' if(bulb==1){vec2 c=cF+dc;float a=c.x-.25,q=a*a+c.y*c.y;',
+        '  if(q*(q+a)<.25*c.y*c.y||(c.x+1.)*(c.x+1.)+c.y*c.y<.0625){o=vec4(-1.,-1.,0.,1.);return;}}',
+        ' vec2 dz=vec2(0.),Zm=vec2(0.),z;int m=0,i=0;float r2=0.;',
+        ' if(skip>0){vec2 u2=cm(u,u);dz=cm(sA,u)+cm(sB,u2)+cm(sC,cm(u2,u));m=skip;i=skip;Zm=texelFetch(ref,ivec2(m&4095,m>>12),0).xy;}',
+        ' for(;i<maxIt;i++){',
+        '  dz=vec2(2.*(Zm.x*dz.x-Zm.y*dz.y)+dz.x*dz.x-dz.y*dz.y,2.*(Zm.x*dz.y+Zm.y*dz.x+dz.x*dz.y))+dc;',
+        '  m++;Zm=texelFetch(ref,ivec2(m&4095,m>>12),0).xy;z=Zm+dz;r2=dot(z,z);',
+        '  if(r2>1e6)break;',
+        '  if(r2<dot(dz,dz)||m>=refN){dz=z;m=0;Zm=vec2(0.);}}',
+        ' if(i>=maxIt){o=vec4(-1.,-1.,0.,1.);return;}',
+        ' o=vec4(float(i)+1.-log2(log(r2)*.5),float(i),0.,1.);}'].join('\n');
+      function sh(t,src){var x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x;}
+      var pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FSs));g.linkProgram(pr);
+      if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(pr));
+      g.useProgram(pr);var U={};['ref','refN','maxIt','bulb','skip','refCell','cF','sA','sB','sC','sx','ay'].forEach(function(n){U[n]=g.getUniformLocation(pr,n);});
+      g.uniform1i(U.ref,0);
+      var rt=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,rt);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+      g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+      cv.addEventListener('webglcontextlost',function(e){e.preventDefault();mbGpu.failed=true;mbGpu.job=null;});
+      mbGpu={g:g,U:U,cv:cv,fb:null,ot:null,W:0,H:0,job:null,budget:4e7,failed:false};
+    }catch(e){if(window.console)console.warn('Mandelbrot: no GPU path,',e.message);mbGpu={failed:true};}
+  }
+  // the card's result texture only ever grows; each job uses its top-left part
+  function gpuTarget(G,W,H){
+    var g=G.g;
+    if(W>G.W||H>G.H){
+      var TW=Math.max(W,G.W),TH=Math.max(H,G.H);
+      if(G.ot)g.deleteTexture(G.ot);if(G.fb)g.deleteFramebuffer(G.fb);
+      G.ot=g.createTexture();g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,G.ot);
+      g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,TW,TH);g.activeTexture(g.TEXTURE0);
+      G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,G.ot,0);
+      if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw new Error('float target not supported');
+      g.enable(g.SCISSOR_TEST);G.W=TW;G.H=TH;}
+    g.viewport(0,0,W,H);if(!G.buf||G.buf.length!==W*H*4)G.buf=new Float32Array(W*H*4);
+  }
+  function gpuStrip(G,J){
+    var g=G.g,rows=Math.max(1,Math.min(J.job.H-J.y,Math.round(G.budget/(J.job.W*Math.max(50,J.cost)))));
+    g.scissor(0,J.y,J.job.W,rows);g.drawArrays(g.TRIANGLES,0,3);J.y+=rows;J.sc=rows*J.job.W*Math.max(50,J.cost);J.st=performance.now();
+    J.sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();J.wait=0;
+  }
+  function gpuStart(job,view,kind){
+    var G=mbGpu,g=G.g,U=G.U;
+    try{
+      var R=eng.flatRef(job),f32=new Float32Array(Math.ceil((R.N+2)/4096)*4096*2);
+      for(var k=0;k<=R.N&&k<job.maxIt+1;k++){f32[2*k]=R.orb[2*k];f32[2*k+1]=R.orb[2*k+1];}
+      gpuTarget(G,job.W,job.H);
+      g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.RG32F,4096,f32.length/8192,0,g.RG,g.FLOAT,f32);
+      var s1=job.sx,s2=s1*s1,s3=s2*s1;
+      g.uniform1i(U.refN,R.N);g.uniform1i(U.maxIt,job.maxIt);g.uniform2f(U.refCell,R.rc,R.rw);g.uniform1f(U.sx,job.sx);g.uniform1f(U.ay,job.sy/job.sx);
+      g.uniform2f(U.cF,job.rr,job.ri);g.uniform1i(U.bulb,job.sx>1e-5?1:0);g.uniform1i(U.skip,R.skip);
+      g.uniform2f(U.sA,R.A[0]*s1,R.A[1]*s1);g.uniform2f(U.sB,R.B[0]*s2,R.B[1]*s2);g.uniform2f(U.sC,R.C[0]*s3,R.C[1]*s3);
+      // cost guess per cell for strip sizing: about the step limit near the set, far less out in the open
+      G.job={job:job,view:view||job,kind:kind||'move',eng:eng,y:0,wait:0,sync:null,cost:Math.min(job.maxIt,200+job.maxIt*0.35),t0:performance.now()};
+      gpuStrip(G,G.job);return true;
+    }catch(e){if(window.console)console.warn('Mandelbrot GPU path off:',e.message);G.failed=true;G.job=null;return false;}
+  }
+  function gpuPoll(){
+    var G=mbGpu,g=G.g,J=G.job;
+    try{
+      var s=g.clientWaitSync(J.sync,0,0);
+      if(s===g.TIMEOUT_EXPIRED){J.wait++;return;}
+      if(s===g.WAIT_FAILED)throw new Error('wait failed');
+      g.deleteSync(J.sync);J.sync=null;
+      // strip size: grow while each finishes within a frame, shrink when one takes several
+      // strip size from measured speed: aim for ~8 ms of card time per strip (a long strip would hold up the
+      // screen's own drawing). Measured to the frame, so it errs on the small side; it only grows gently.
+      var sms=Math.max(4,performance.now()-J.st),want=J.sc/sms*8;
+      G.budget=Math.max(2e5,Math.min(G.budget*1.5,want));
+      if(J.eng!==eng||J.drop){G.job=null;return;}
+      if(J.y<J.job.H){gpuStrip(G,J);return;}
+      G.job=null;var W=J.job.W,H=J.job.H,b=G.buf,nus=new Float32Array(W*H),hi=0,near=0,esc=0,cut=J.job.maxIt*0.7;
+      g.readPixels(0,0,W,H,g.RGBA,g.FLOAT,b);
+      for(var k=0;k<W*H;k++){nus[k]=b[k*4];var it=b[k*4+1];if(it>=0){esc++;if(it>hi)hi=it;if(it>cut)near++;}}
+      flatDone(J,nus,J.kind==='margin'?null:{hi:hi,near:near,n:W*H,esc:esc},'gpu',false);
+    }catch(e){if(window.console)console.warn('Mandelbrot GPU path off:',e.message);G.failed=true;G.job=null;}
+  }
+  /* who computes next. Speed is measured as escape steps delivered per millisecond on moving frames; the slower
+     side gets an occasional retry so a change (a busy machine, a cooled-down card) is noticed. */
+  var mbRate={gpu:0,cpu:0},mbLast=null,mbN=0,mbDone=0,mbDur=120,mbVel={x:0,y:0,z:0,re:0,im:0,sx:0,t:0};
+  function flatDone(J,nus,stats,who,exact){
+    if(J.eng!==eng)return;mbDone++;
+    var ms=Math.max(1,performance.now()-J.t0);
+    if(J.kind==='move'){var w=0,mi=J.job.maxIt;
+      for(var k=0;k<nus.length;k+=7)w+=nus[k]>=0?nus[k]:mi*0.5;
+      var r=w*7/ms;mbRate[who]=mbRate[who]?mbRate[who]*0.6+r*0.4:r;mbDur=mbDur*0.7+ms*0.3;}
+    // the exact version of a resting view goes into the margin already around it
+    var patched=eng.flatField(J.job,nus,stats,J.kind==='exact'&&!!(mbLast&&mbLast.margin));
+    mbLast={job:J.view,eng:J.eng,exact:exact,margin:J.kind==='margin'||patched};
+  }
+  window.__mbStat=function(){return {rate:mbRate,gpu:!!(mbGpu&&!mbGpu.failed),exact:!!(mbLast&&mbLast.exact),margin:!!(mbLast&&mbLast.margin),jobs:mbN,done:mbDone,poolBusy:!!(mbPool&&mbPool.busy),gpuBusy:!!(mbGpu&&mbGpu.job),dur:mbDur,unk:eng.flatUnk?eng.flatUnk()/(cols*rows||1):0};};
+  // same place on screen; a step limit that only wobbled (each result nudges it) doesn't count as a change,
+  // only one that rose clearly (detail was being cut off)
+  function sameView(a,b){return a.W===b.W&&a.H===b.H&&b.maxIt<=a.maxIt*1.3&&a.p===b.p&&Math.abs(a.sx/b.sx-1)<1e-3&&
+    Math.abs(a.re0-b.re0)<0.05*b.sx&&Math.abs(a.im0-b.im0)<0.05*b.sy;}
+  // a job grown by l/r/t/b cells on each side
+  function grow(job,l,r,t,b){l=Math.round(l);r=Math.round(r);t=Math.round(t);b=Math.round(b);   // whole cells only
+    return Object.assign({},job,{re0:job.re0-l*job.sx,im0:job.im0+t*job.sy,W:job.W+l+r,H:job.H+t+b});}
+  function fastest(gpuOk){
+    if(!gpuOk)return false;if(!mbPool||mbPool.failed)return true;
+    if(!mbRate.gpu)return true;if(!mbRate.cpu)return false;
+    var gFast=mbRate.gpu>=mbRate.cpu;return mbN%30===0?!gFast:gFast;}       // now and then, re-check the slower one
+  function run(job,view,kind,gpu){mbN++;if(gpu&&gpuStart(job,view,kind))return;if(mbPool&&!mbPool.failed){if(!gpu&&kind==='margin')job.exact=true;poolRun(job,view,kind);}}
+  function flatCompute(fst){
+    var gpuOk=!!(mbGpu&&!mbGpu.failed)&&Math.abs(eng.flatP()-2)<1e-9;
+    var job=eng.flatJob(fst);if(!job)return;
+    // how the view is moving (cells per second; zoom as log of the step), smoothed
+    var now=performance.now(),V=mbVel,dt=(now-V.t)/1000;
+    if(V.t&&dt>0&&dt<0.5&&V.sx){var e=Math.min(1,dt*8);
+      V.x+=((job.re0-V.re)/job.sx/dt-V.x)*e;V.y+=((V.im-job.im0)/job.sy/dt-V.y)*e;V.z+=(Math.log(job.sx/V.sx)/dt-V.z)*e;}
+    else if(dt>=0.5){V.x=V.y=V.z=0;}
+    if(!V.sx||Math.abs(job.sx/V.sx-1)>1e-4||Math.abs(job.re0-V.re)>0.02*job.sx||Math.abs(job.im0-V.im)>0.02*job.sy)V.moved=now;
+    V.re=job.re0;V.im=job.im0;V.sx=job.sx;V.t=now;
+    // zooming out with the wheel: the zoom is easing toward a known depth, so compute that destination view
+    // straight away (the way there shows part of it, enlarged, and arriving needs nothing new)
+    var dest=fst.Zt!=null&&fst.Zt<fst.Z-0.05?eng.flatJob({Z:fst.Zt,aspect:fst.aspect}):null,aim=dest||job;
+    // work the view has moved away from is dropped: margins/exact frames of a view that's gone, and anything a
+    // zoom-out has already left well behind (it would only cover the middle)
+    function stale(J){return (J.kind!=='move'&&!sameView(J.view,job))||(J.kind==='move'&&aim.sx>J.job.sx*1.4);}
+    if(gpuOk&&mbGpu.job){if(stale(mbGpu.job))mbGpu.job.drop=true;gpuPoll();if(mbGpu.job)return;}
+    if(mbPool&&mbPool.busy){
+      var PJ=mbPool.job;if(PJ&&stale(PJ)){PJ.queue=[];PJ.id=-1;mbPool.busy=false;}else return;}
+    if(mbLast&&mbLast.eng===eng&&sameView(mbLast.job,job)){
+      // resting: first half a screen of margin all round (fastest way), so panning or zooming out shows finished
+      // detail straight away; then, if that wasn't exact, the threads redo the visible part exactly
+      // (only after a moment of stillness: a short pause between scroll bursts shouldn't start the big margin job)
+      if(now-(V.moved||0)<300)return;
+      if(!mbLast.margin){var mx=Math.round(job.W/2),my=Math.round(job.H/2);run(grow(job,mx,mx,my,my),job,'margin',fastest(gpuOk));return;}
+      if(!mbLast.exact&&mbPool&&!mbPool.failed){job.exact=true;poolRun(job,job,'exact');}
+      return;}
+    // moving: compute a little ahead on the side the view is heading, by as far as it will travel while this
+    // computes; zooming out, a ring all round
+    // (zooming in reveals nothing new: the corner moving then is the zoom, not a pan, so no look-ahead at all)
+    if(V.z<-0.03){V.x=V.y=0;run(job,job,'move',fastest(gpuOk));return;}
+    if(dest){var rg=Math.round(dest.W*0.05);run(grow(dest,rg,rg,Math.round(rg*dest.H/dest.W),Math.round(rg*dest.H/dest.W)),job,'move',fastest(gpuOk));return;}
+    var lead=(mbDur+60)/1000,cap=function(v,m){return Math.max(0,Math.min(Math.floor(m),Math.ceil(v)));};
+    var ax=cap(Math.abs(V.x)*lead+1,job.W*0.6),ay=cap(Math.abs(V.y)*lead+1,job.H*0.6),ring=V.z>0.05?cap(job.W*(Math.exp(V.z*lead)-1)/2+1,job.W*0.4):0;
+    var l=ring+(V.x<-0.5?ax:0),r=ring+(V.x>0.5?ax:0),t=ring+(V.y<-0.5?ay:0),b=ring+(V.y>0.5?ay:0);
+    if(ring)t=Math.max(t,Math.ceil(ring*job.H/job.W)),b=Math.max(b,Math.ceil(ring*job.H/job.W));
+    run(l||r||t||b?grow(job,l,r,t,b):job,job,'move',fastest(gpuOk));
+  }
   function tick(now){
     requestAnimationFrame(tick);
     var dt=Math.min(0.05,(now-last)/1000);last=now;if(!reduce)time+=dt;
     if(autoZoom)Zt+=(eng.view.speed!=null?eng.view.speed:speed)*zMul*dt;
+    if(eng.view.flat){
+      if(autoZoom&&hover&&!dragging)anchorHere(hover.x,hover.y);       // auto-zoom dives toward the mouse
+      if(Zt<-1.5)Zt=-1.5;
+      if(Zt>eng.view.zMax){if(autoZoom){eng.home();Z=Zt=0;flash('as deep as the numbers go \u2014 back to the top');}else Zt=eng.view.zMax;}
+    }
     if(!dragging&&zMom){var dzm=zMom*dt;Zt+=dzm;zMom*=Math.exp(-dt*9);if(Math.abs(zMom)<0.02)zMom=0;}   // gentle glide
     Z+=(Zt-Z)*(1-Math.exp(-dt*7));
     if(!dragging&&!locked){var fr=Math.pow(0.95,dt*60);yaw+=vYaw*dt*60;pitch+=vPitch*dt*60;vYaw*=fr;vPitch*=fr;
@@ -1433,11 +1900,13 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     keyMove(dt);
     pitch=Math.max(eng.view.pmin,Math.min(eng.view.pmax,pitch));
     var t0=performance.now();
-    var f=eng.render({Z:Z,yaw:yaw,pitch:pitch,dist:dist,time:time,aspect:ch/cw,pan:pan,far:far,lod:lod,twist:twistOn});
+    var asyncFlat=false;if(eng.view.flat){gpuInit();poolInit();asyncFlat=!!(mbPool&&!mbPool.failed)||(!mbGpu.failed&&Math.abs(eng.flatP()-2)<1e-9);}
+    var f=eng.render({Z:Z,yaw:yaw,pitch:pitch,dist:dist,time:time,aspect:ch/cw,pan:pan,far:far,lod:lod,twist:twistOn,async:asyncFlat});
+    if(asyncFlat)flatCompute({Z:Z,aspect:ch/cw,Zt:Zt});
     // adaptive detail: in far view, coarsen distant detail when frames get slow, and bring it back when there's time
     var rt=performance.now()-t0;rAvg+=(rt-rAvg)*0.1;
     if(far>1.0001){if(rAvg>26)lod=Math.min(3,lod*1.04);else if(rAvg<13)lod=Math.max(1,lod/1.03);}else lod=1;
-    if(f){meteors(dt,f.W,f.H);draw(f);}
+    if(f)draw(f);
     magT+=dt;if(magT>0.1){magT=0;magEl.textContent=fmt(Z);}
   }
   /* ---- the address keeps the whole view (fractal, settings, camera angle/position, zoom depth),
@@ -1459,6 +1928,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(tl&&tl.some(function(t){return TP[eng.mode][t[0]]!==t[5];}))q.push('v='+tl.map(function(t){return TP[eng.mode][t[0]];}).join(','));
     if(twistOn)q.push('turn=1');
     if(locked)q.push('lock=1');
+    if(eng.centre&&cols)q.push('f='+eng.centre({Z:Z,aspect:ch/cw}).map(function(x){return x.toPrecision(17);}).join(','));
     return '#'+q.join('&');
   }
   function press(id,v){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v);}
@@ -1472,7 +1942,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       tl.forEach(function(t,i){var x=parseFloat(vals[i]);TP[tm][t[0]]=isFinite(x)&&o.v?Math.max(t[2],Math.min(t[3],x)):t[5];});
       if(tm==='vortex'&&!o.v&&(v=num('rise',-1.2,1.2))!==null)TP.vortex.rise=v;   // older links
       engines[tm]=null;}
-    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1,koch:1}[o.m])setMode(o.m);
+    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1,koch:1,mandelbrot:1}[o.m])setMode(o.m);
     autoZoom=o.zoom!=='0';press('zin',autoZoom);press('fZoom',autoZoom);
     autoSpin=o.spin!=='0';press('spin',autoSpin);
     colour=o.col!=='0';press('col',colour);
@@ -1484,6 +1954,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(o.c){var c=o.c.split(',').map(parseFloat);
       if(c.length===6&&c.every(isFinite)){yaw=c[0];pitch=c[1];dist=c[2];pan=[c[3],c[4],c[5]];vYaw=vPitch=0;camTouched=true;homeIdle=0;}}
     if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;}
+    if(o.f&&eng.setCentre){var fv=o.f.split(',').map(parseFloat);if(fv.length===2&&fv.every(isFinite))eng.setCentre(fv[0],fv[1]);}
     setLock(o.lock==='1');
     if(cols)layout();
     return true;
