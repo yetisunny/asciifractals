@@ -84,6 +84,48 @@ body.imm.calm .float{opacity:0;pointer-events:none}
 @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 #rot p{margin:0;color:var(--fg);font-size:14px;max-width:280px}
 #rot button{font:inherit;font-size:13px;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+#tw{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(44px + env(safe-area-inset-top));width:290px;max-width:calc(100% - 20px);
+  max-height:calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;box-sizing:border-box;display:none;z-index:3;
+  background:rgba(14,17,25,.9);border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:pan-y}
+body.tw #tw{display:block}
+body.imm #tw{top:calc(10px + env(safe-area-inset-top))}
+body.twmin #twRows{display:none}
+body.twmin #tw .twh button#twMin{transform:rotate(-90deg)}
+#tw,#tw label{transition:background .2s,opacity .2s}
+body.twdrag #tw{background:rgba(14,17,25,.35);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}
+body.twdrag #tw label:not(.on),body.twdrag #tw .twh,body.twdrag #tw .twb{opacity:.25}
+#tw .twh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#tw .twh b{font-weight:400;color:var(--mut);font-size:12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tw .twh span{display:flex;flex:none}
+#tw label span{overflow:hidden;text-overflow:ellipsis}
+#tw button{font:inherit;font-size:12px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+#tw button:hover{border-color:var(--acc)}
+#tw .twh button{border:0;padding:2px 6px;font-size:14px}
+#tw label{display:grid;grid-template-columns:96px 1fr 44px;white-space:nowrap;align-items:center;gap:8px;color:var(--mut);font-size:12px;min-height:28px}
+#tw input[type=range]{width:100%;margin:0;accent-color:var(--acc)}
+#tw output{color:var(--fg);text-align:right;font-variant-numeric:tabular-nums}
+#tw .twb{display:flex;gap:8px;margin-top:8px}
+#tw .twb button{flex:1}
+@media (pointer:coarse){
+  #tw{width:300px;padding:6px 14px 12px}
+  #tw label{min-height:42px;grid-template-columns:108px 1fr 48px;font-size:13px}
+  #tw input[type=range]{height:34px}
+  #tw button{padding:9px 12px;font-size:13px;border-radius:10px}
+  #tw .twh button{font-size:18px;padding:4px 12px;min-width:40px}
+}
+/* phone upright: a bottom sheet */
+@media (pointer:coarse) and (orientation:portrait){
+  #tw,body.imm #tw{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:46vh;border-radius:16px 16px 0 0;border-width:1px 0 0;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+}
+/* phone sideways: a slim full-height panel on the left */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  #tw{width:min(310px,44vw);top:calc(40px + env(safe-area-inset-top));bottom:calc(6px + env(safe-area-inset-bottom));max-height:none}
+  body.twmin #tw{bottom:auto}
+  body.imm #tw{top:calc(6px + env(safe-area-inset-top))}
+  #tw label{min-height:38px;grid-template-columns:100px 1fr 44px;font-size:12px}
+}
+body.tw .hint{display:none}
 #toast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(14,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:12px;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5;max-width:calc(100% - 40px);text-align:center}
 </style>
 <div class="bar">
@@ -100,12 +142,10 @@ body.imm.calm .float{opacity:0;pointer-events:none}
   <button id="zin" aria-pressed="true">auto-zoom</button>
   <button id="spin" aria-pressed="true">auto-spin</button>
   <button id="col" aria-pressed="true">colour</button>
-  <label id="riseL" title="Vortex: how steeply the spiral climbs. Left: starts high and funnels down into the eye" style="display:none"><span>rise</span><input id="rise" type="range" min="-1.2" max="1.2" step="0.05" value="-0.4"></label>
+  <button id="tweak" aria-pressed="false" title="Tweak the shape of this fractal" style="display:none">🎛 tweak</button>
   <label title="Auto-zoom speed (0.2x to 12x; double-click to reset)"><span>speed</span><input id="zsp" type="range" min="-1" max="1" step="0.01" value="0"><b id="zspv" style="font-weight:400;min-width:2.6em;color:var(--fg)">1×</b></label>
   <label title="How far out the big cubes stay visible before fading"><span>view</span><input id="far" type="range" min="1" max="5.1" step="0.05" value="1"></label>
   <label><span>size</span><input id="fsz" type="range" min="6" max="18" step="1" value="11"></label>
-  <button id="hap" aria-pressed="true" title="Light taps as you pinch-zoom" style="display:none">haptics</button>
-  <button id="snd" aria-pressed="false" title="Sound (N): rises as you zoom in, falls as you zoom out, faster = brighter">♪ sound</button>
   <button id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">↻ turn</button>
   <button id="lock" aria-pressed="false" title="Lock the camera where it is; scrolling and pinching still zoom (L)">🔒 lock</button>
   <button id="rst" title="Reset camera (R)">reset</button>
@@ -122,9 +162,15 @@ body.imm.calm .float{opacity:0;pointer-events:none}
   <button id="fMode" title="Next fractal">fractal ›</button>
   <button id="fLock" aria-pressed="false" title="Lock the view">🔒</button>
   <button id="fZoom" aria-pressed="true" title="Auto-zoom">zoom</button>
+  <button id="fTw" aria-pressed="false" title="Tweak" aria-label="Tweak" style="display:none">🎛</button>
   <button id="fExit" title="Leave fullscreen" aria-label="Leave fullscreen">✕</button>
 </div>
 <div id="rot"><div class="ph"></div><p>Turn your phone sideways for the full view</p><button id="rotOk">keep portrait</button></div>
+<div id="tw" role="dialog" aria-label="Tweak the fractal">
+  <div class="twh"><b id="twT">tweak</b><span><button id="twMin" aria-label="Fold" title="Fold / unfold">▾</button><button id="twX" aria-label="Close">✕</button></span></div>
+  <div id="twRows"></div>
+  <div class="twb"><button id="twRnd" title="Random shape">🎲 random</button><button id="twDef" title="Back to the original shape">defaults</button></div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -141,7 +187,10 @@ function createPyramidAscii(opts){
   // per-instance: centre C, own half-size OHb, parent centre P, parent half-size PHb,
   // ghost anchor offset AO (ghosts shrink toward centre+AO), ghost flag G
   var C=[],P=[],AO=[],G=[],OHb=[],PHb=[],SK=[];   // SK: a ghost followed by SK children of the same leaf
-  var K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null;
+  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null;
+  function onum(v,d,lo,hi){if(v==null||v==='')return d;v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;}
+  var HUE=onum(opts.hue,0,-1,2),LINE=onum(opts.lines,0.45,0,0.95),LIGHT=onum(opts.light,0,-180,180),
+      PB=Math.round(onum(opts.bands,1,0,6)),PTILT=onum(opts.tilt,0.12,-1.5,1.5),SAT=1;
   function mv(M,v){return [M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M[6]*v[0]+M[7]*v[1]+M[8]*v[2]];}
   function rot2(a,t){var l=Math.hypot(a[0],a[1],a[2]),x=a[0]/l,y=a[1]/l,z=a[2]/l,c=Math.cos(t),s=Math.sin(t),C=1-c;
     return [c+x*x*C,x*y*C-z*s,x*z*C+y*s, y*x*C+z*s,c+y*y*C,y*z*C-x*s, z*x*C-y*s,z*y*C+x*s,c+z*z*C];}
@@ -207,7 +256,7 @@ function createPyramidAscii(opts){
        get nearer the viewer one after another, so plain depth handles every overlap. */
     STAIRS=true;
     // mirrored so the stairs climb OUTWARD: the lap offset is (-3,-9,-3), the same line of sight as (3,9,3)
-    var KS=opts.ringScale||0.4,segs=[[-1,0,0,6],[0,0,-1,6],[1,0,0,3],[0,0,1,3]],h=0.5,base=[];
+    var KS=onum(opts.ring,opts.ringScale||0.4,0.2,0.75),SW=onum(opts.width,1,0.3,2.5),SD=onum(opts.depth,1.75,0.15,5),segs=[[-1,0,0,6],[0,0,-1,6],[1,0,0,3],[0,0,1,3]],h=0.5,base=[];
     segs.forEach(function(sg){for(var q=0;q<sg[3];q++)base.push([sg[0],0,sg[2]]);});
     var NS=base.length,P=[[0,0,0]];
     for(var i=0;i<NS;i++){var sc=Math.pow(KS,i/NS),d=base[i],pp=P[i];P.push([pp[0]+sc*d[0],pp[1]-sc*h,pp[2]+sc*d[2]]);}   // inward = down, outward = up
@@ -217,12 +266,12 @@ function createPyramidAscii(opts){
       var sc2=Math.pow(KS,i/NS),d2=base[i],c=[(P[i][0]+P[i+1][0])/2,P[i][1],(P[i][2]+P[i+1][2])/2];
       var ac=[-d2[2],0,d2[0]],out=(c[0]-star[0])*ac[0]+(c[2]-star[2])*ac[2];if(out<0)ac=[-ac[0],0,-ac[2]];
       steps.push({sc:sc2,top:c[1],d:d2,
-        box:{c:[c[0]+ac[0]*0.3*sc2,c[1]-1.75*sc2,c[2]+ac[2]*0.3*sc2],
-             hf:[(Math.abs(d2[0])*0.5+Math.abs(ac[0])*0.75)*sc2,1.75*sc2,(Math.abs(d2[2])*0.5+Math.abs(ac[2])*0.75)*sc2]},
+        box:{c:[c[0]+ac[0]*0.3*SW*sc2,c[1]-SD*sc2,c[2]+ac[2]*0.3*SW*sc2],
+             hf:[(Math.abs(d2[0])*0.5+Math.abs(ac[0])*0.75*SW)*sc2,SD*sc2,(Math.abs(d2[2])*0.5+Math.abs(ac[2])*0.75*SW)*sc2]},
         walk:[c[0]+ac[0]*0.2*sc2,c[2]+ac[2]*0.2*sc2],p0:P[i],p1:P[i+1]});
     }
     var DV=[3,9,3],dl=Math.hypot(3,9,3);
-    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5};
+    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,nw:Math.round(onum(opts.walkers,5,0,12)),pace:onum(opts.pace,2.4,0,8)};
     VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
     view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
   }else if(mode==='dodeca'){
@@ -232,7 +281,7 @@ function createPyramidAscii(opts){
        would be big enough, and the children grow out of it (starting as exact copies of the parent), so the
        loop is seamless with nothing to hide. */
     DODECA=true;VIVID=true;
-    var PHI=(1+Math.sqrt(5))/2,IP=1/PHI,rr=1/(2+PHI);
+    var PHI=(1+Math.sqrt(5))/2,IP=1/PHI,rr=onum(opts.ratio,1/(2+PHI),0.18,0.42);
     K=1/rr;LOGK=Math.log(K);R=opts.radius||9;
     var V=[];
     for(var a1=-1;a1<=1;a1+=2)for(var b1=-1;b1<=1;b1+=2)for(var c1=-1;c1<=1;c1+=2)V.push([a1,b1,c1]);
@@ -255,7 +304,7 @@ function createPyramidAscii(opts){
       return {n:n,ids:ids,c:c,en:en,apo:apo};
     });
     var v0=[1,1,1];                                    // zoom into the (1,1,1) corner
-    DD={V:V,F:faces,r:rr,v0:v0};
+    DD={V:V,F:faces,r:rr,v0:v0,nc:+opts.corners===8?8:20};   // copies at all 20 corners, or only the 8 cube corners
     N_OUT=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)];
     view={yaw:Math.PI/4,pitch:0.55,dist:R*1.15,pmin:0.12,pmax:1.45,speed:0.22};
   }else{
@@ -281,10 +330,20 @@ function createPyramidAscii(opts){
     VT=[0,(rise<0?1:-1)*0.42*R*steep,0];
     // a flat spiral reads best from above; a tall funnel from the side, so its height shows
     view={yaw:0.5,pitch:1.2-0.9*Math.min(1,Math.abs(rise)/0.4)*(rise<0?1:1.25),dist:11*(1+1.3*steep),pmin:-1.55,pmax:1.55,speed:0.12};   // slower: it turns ~217 deg per doubling
-    var VDEF=opts.vmaps||[[0.88,[0,1,0],40,[1,rise,0],1.04*Math.hypot(1,rise)],   // spine: x0.88, turn 40 deg, step out (and up/down)
-           [0.45,[0,1,0],-45,[0,0.15,1],0.76]];                       // bloom: x0.45, counter-turning, buds off the side
+    // tweakable shape (defaults = the original vortex bloom)
+    var num=function(v,d,lo,hi){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;};
+    var shrink=num(opts.shrink,0.88,0.6,0.96),turn=num(opts.turn,40,-150,150),spacing=num(opts.spacing,1,0.7,2.5),
+        bloom=num(opts.bloom,0.45,0,0.75),btwist=num(opts.btwist,-45,-180,180),btilt=num(opts.btilt,0.15,-1.5,1.5),
+        arms=Math.round(num(opts.arms,1,0,4));
+    VHUE=num(opts.hue,0,0,1);VBANDS=num(opts.bands,0.55,0,2.5);
+    var VDEF=opts.vmaps||[[shrink,[0,1,0],turn,[1,rise,0],spacing*(0.5+0.5*shrink)*(1.04/0.94)*Math.hypot(1,rise)]];   // spine: shrink, turn, step out (and up/down)
+    if(!opts.vmaps&&bloom>0.001)for(var ai=0;ai<arms;ai++){      // blooms: counter-turning buds off the sides, spread evenly around the spine
+      var aa=ai*2*Math.PI/arms,ca=Math.cos(aa),sa=Math.sin(aa);
+      VDEF.push([bloom,[0,1,0],btwist,[0,btilt*ca-sa,btilt*sa+ca],(0.5+0.5*bloom)*(0.76/0.725)]);
+    }
     VMAPS=VDEF.map(function(a){return mk(a[0],a[1],a[2],a[3],a[4]);});
     K=1/VMAPS[0].k;LOGK=Math.log(K);if(opts.vview)view=opts.vview;
+    view.speed=0.12*Math.log(1/0.88)/LOGK;          // same zoom rate whatever the shrink
     var f1=VMAPS[0],pp=[0,0,0];
     for(var it=0;it<400;it++)pp=mv(f1.M,pp).map(function(v,j){return v+f1.c[j];});
     VP=pp;
@@ -295,16 +354,17 @@ function createPyramidAscii(opts){
   }
 
   function pal(x,y,z,out,o){
-    var r=Math.sqrt(x*x+y*y+z*z)||1e-4,u=Math.log(r)/LOGK;u=u-Math.floor(u)+0.12*(y/r);
+    var r=Math.sqrt(x*x+y*y+z*z)||1e-4,u=PB*Math.log(r)/LOGK;u=u-Math.floor(u)+PTILT*(y/r)+HUE;   // whole bands per loop: seamless
     var T=6.2831853;
     out[o]  =Math.min(1,Math.max(0,0.55+0.42*Math.cos(T*(u))));
     out[o+1]=Math.min(1,Math.max(0,0.50+0.38*Math.cos(T*(u+0.33))));
     out[o+2]=Math.min(1,Math.max(0,0.58+0.40*Math.cos(T*(u+0.67))));
     if(VIVID){                                   // richer colours: push each channel away from the pixel's grey
       var gy=(out[o]+out[o+1]+out[o+2])/3;
-      for(var q=0;q<3;q++)out[o+q]=Math.min(1,Math.max(0,gy+(out[o+q]-gy)*1.6+0.06));
-    }
+      for(var q=0;q<3;q++)out[o+q]=Math.min(1,Math.max(0,gy+(out[o+q]-gy)*SAT+0.06));
+    }else if(SAT!==1){var gy2=(out[o]+out[o+1]+out[o+2])/3;for(var q2=0;q2<3;q2++)out[o+q2]=Math.min(1,Math.max(0,gy2+(out[o+q2]-gy2)*SAT));}
   }
+  SAT=onum(opts.sat,STAIRS?1.3:(VIVID||VORTEX)?1.6:1,0,3);
   var N=0,colP,colO,genR=0;
   function rebuild(Rg){                         // (re)generate the pieces out to radius Rg
     C=[];P=[];AO=[];G=[];OHb=[];PHb=[];SK=[];
@@ -353,6 +413,7 @@ function createPyramidAscii(opts){
 
   var LX=0.45,LY=0.8,LZ=0.35,LA=0.26,LD=0.62;
   if(mode==='jerusalem'){LX=0.42;LY=0.88;LZ=0.2;LA=0.24;LD=0.8;}   // three faces of a corner get clearly different brightness
+  if(LIGHT){var la=LIGHT*Math.PI/180,lc=Math.cos(la),ls=Math.sin(la),lx0=LX;LX=lc*lx0-ls*LZ;LZ=ls*lx0+lc*LZ;}   // swing the light around
   var ll=Math.hypot(LX,LY,LZ);LX/=ll;LY/=ll;LZ/=ll;
   var BG=[11,13,20];
 
@@ -428,7 +489,7 @@ function createPyramidAscii(opts){
               eP=(2*PH*kc>3&&((PH-Math.abs(p1-pc1))*kc<0.7||(PH-Math.abs(p2-pc2))*kc<0.7))?1:0;   // outline of the whole leaf cube
               eO=(MW>0&&2*OH*kc>3&&((OH-Math.abs(p1-oc1))*kc<0.7||(OH-Math.abs(p2-oc2))*kc<0.7))?1:0; // outline of this piece
             }
-            var o=1-0.45*(eP+(eO-eP)*MW);
+            var o=1-LINE*(eP+(eO-eP)*MW);
             if(OCC){var ti=(yy>>3)*TW+(xx>>3);if(zbuf[k]>=1e8)tileCnt[ti]++;if(z>tileMax[ti])tileMax[ti]=z;}  // tile: covered cells, furthest depth written
             zbuf[k]=z;lum[k]=L*o;rgb[k*3]=cr*o;rgb[k*3+1]=cg*o;rgb[k*3+2]=cb*o;}
         }}
@@ -468,8 +529,20 @@ function createPyramidAscii(opts){
       var Minv=R1T.map(function(v){return v/f1.k;}),binv=mv(Minv,[-f1.c[0],-f1.c[1],-f1.c[2]]);
       var M=Mw,b=bw,full=Kt,steps=Math.ceil(Math.log((3*Rv+VROOTR*2)/Math.max(0.5,Math.hypot(VP[0],VP[1],VP[2])))/LOGK)+2,cap=9000*far*far;
       for(var j=0;j<steps;j++){b=[b[0]+M[0]*binv[0]+M[1]*binv[1]+M[2]*binv[2],b[1]+M[3]*binv[0]+M[4]*binv[1]+M[5]*binv[2],b[2]+M[6]*binv[0]+M[7]*binv[1]+M[8]*binv[2]];M=mm(M,Minv);full*=K;}
-      var count=0;
-      (function visit(M,b,full,last,depth){
+      var count=0,visits=0,budget=40000+6000*far;
+      // pieces nearest the view first (a heap keyed on how close each branch can come), so if a wild shape
+      // runs past the budget it loses only far-off detail and never what you're looking at
+      var Q=[],QK=[];
+      function qpush(it,k){var i=Q.length;Q.push(it);QK.push(k);while(i>0){var p=(i-1)>>1;if(QK[p]<=k)break;Q[i]=Q[p];QK[i]=QK[p];i=p;}Q[i]=it;QK[i]=k;}
+      function qpop(){var top=Q[0],it=Q.pop(),k=QK.pop(),n=Q.length;if(n){var i=0;for(;;){var l=2*i+1,r=l+1,m=i,mk=k;
+        if(l<n&&QK[l]<mk){m=l;mk=QK[l];}if(r<n&&QK[r]<mk){m=r;mk=QK[r];}if(m===i)break;Q[i]=Q[m];QK[i]=QK[m];i=m;}Q[i]=it;QK[i]=k;}return top;}
+      function near(M,b){return Math.hypot(b[0],b[1],b[2])-VROOTR*Math.hypot(M[0],M[3],M[6]);}
+      qpush([M,b,full,0,0],near(M,b));
+      var tStart=Date.now();
+      while(Q.length){var it=qpop();visit(it[0],it[1],it[2],it[3],it[4]);if(visits>budget)break;
+        if(visits>2000&&(visits&63)===0&&Date.now()-tStart>60)break;}   // wild shapes: keep the frame rate, drop far detail
+      function visit(M,b,full,last,depth){
+        if(++visits>budget)return;
         var sc=Math.hypot(M[0],M[3],M[6]),dist=Math.hypot(b[0],b[1],b[2]);
         if(dist-VROOTR*sc>fadeB||depth>120||count>cap)return;
         var zc0=(b[0]-px)*fx+(b[1]-py)*fy+(b[2]-pz)*fz;
@@ -479,9 +552,9 @@ function createPyramidAscii(opts){
           var fd=Math.min(1,Math.max(0,(dist-fadeA)/(fadeB-fadeA)));fd=fd*fd*(3-2*fd);
           // colour is a fixed log-spiral field in space (any function of position is seamless here);
           // the cubes stream through it as they turn, and side blooms are offset in hue
-          var u=0.55*Math.log(Math.max(dist,1e-3))+Math.atan2(b[2],b[0])/6.2831853+0.22*last,T=6.2831853;
+          var u=VBANDS*Math.log(Math.max(dist,1e-3))+Math.atan2(b[2],b[0])/6.2831853+0.22*last+VHUE,T=6.2831853;
           var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
-          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*1.6+0.06));cg=Math.min(1,Math.max(0,gy+(cg-gy)*1.6+0.06));cb=Math.min(1,Math.max(0,gy+(cb-gy)*1.6+0.06));
+          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.06));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.06));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.06));
           cube(M,b,0,cr,cg,cb,fd);
         }
         for(var i=0;i<VMAPS.length;i++){
@@ -492,9 +565,9 @@ function createPyramidAscii(opts){
           var cl=[f.q[0]+gm*(f.c[0]-f.q[0]),f.q[1]+gm*(f.c[1]-f.q[1]),f.q[2]+gm*(f.c[2]-f.q[2])];
           var nb=[b[0]+M[0]*cl[0]+M[1]*cl[1]+M[2]*cl[2],b[1]+M[3]*cl[0]+M[4]*cl[1]+M[5]*cl[2],b[2]+M[6]*cl[0]+M[7]*cl[1]+M[8]*cl[2]];
           var nM=mm(M,f.M).map(function(v){return v*gm;});
-          visit(nM,nb,cf,i,depth+1);
+          qpush([nM,nb,cf,i,depth+1],near(nM,nb));
         }
-      })(M,b,full,0,0);
+      }
     }
     // which chunks can show anything? (far view: nearest first, so hidden pixels are rejected early)
     var vis=[],visZ=[],visB=[];
@@ -563,7 +636,7 @@ function createPyramidAscii(opts){
               var lx=(pxc-cx)/FX*z,ly=(cy-pyc)/FY*z;
               var qx=px+rx*lx+ux*ly+fx*z-fcx,qy=py+ry*lx+uy*ly+fy*z-fcy,qz=pz+rz*lx+uz*ly+fz*z-fcz,dm=-1e9;
               for(k=0;k<5;k++){var e=en[k],dd=qx*e[0]+qy*e[1]+qz*e[2];if(dd>dm)dm=dd;}
-              var kc=FY/z,o=(2*apo*kc>3&&(apo-dm)*kc<0.7)?0.55:1;
+              var kc=FY/z,o=(2*apo*kc>3&&(apo-dm)*kc<0.7)?1-LINE:1;
               zbuf[kk]=z;lum[kk]=L*o;rgb[kk*3]=cr*o;rgb[kk*3+1]=cg*o;rgb[kk*3+2]=cb*o;
             }
           }}
@@ -593,7 +666,7 @@ function createPyramidAscii(opts){
         }
         var gm=x>=1?1:x*x*(3-2*x);                                  // children grow out of the parent
         var Sc=S*(1-gm*(1-r));
-        for(var i=0;i<20;i++){
+        for(var i=0;i<DD.nc;i++){
           var v=V[i],cc=[C[0]+gm*S*(1-r)*v[0],C[1]+gm*S*(1-r)*v[1],C[2]+gm*S*(1-r)*v[2]];
           visit(cc,Sc,Sn*r,cr,cg,cb,gm);
         }
@@ -630,13 +703,13 @@ function createPyramidAscii(opts){
               if(!ins)continue;
               var dx=pxc-QX[0],dy=pyc-QY[0],u1=(dx*gy-dy*gx)/det,u2=(ex*dy-ey*dx)/det;
               var z=QZ[0]+u1*(QZ[1]-QZ[0])+u2*(QZ[3]-QZ[0]);
-              var o=(!glow&&outl&&(Math.min(u1,1-u1)*le<0.7||Math.min(u2,1-u2)*lg<0.7))?0.55:1;
+              var o=(!glow&&outl&&(Math.min(u1,1-u1)*le<0.7||Math.min(u2,1-u2)*lg<0.7))?1-LINE:1;
               put(yy*W+xx,z,L*o,R0*o,G0*o,B0*o);
             }}
         }
       }
       var BIG0=0.14*far,BIG1=0.22*far;                             // outer laps fade into the dark; the view slider pushes it further
-      var NW=5,prog=-st.time*2.4,T=6.2831853,unit=Math.min(kx,ky);   // walking outward (and up), ~2.4 steps a second
+      var NW=S.nw,prog=-st.time*S.pace,T=6.2831853,unit=Math.min(kx,ky);   // walking outward (and up), ~2.4 steps a second
       // laps from big (fading past the screen) to tiny; each lap is the base lap scaled by KS^j about the limit point
       var j0=Math.floor(Math.log(Kt*unit/(1.2*H))/Math.log(1/KS));     // start from a lap whose steps fill the screen
       for(var j=j0;j<j0+40;j++){
@@ -647,9 +720,9 @@ function createPyramidAscii(opts){
           if(px1<0.35)continue;
           var big=Math.min(1,Math.max(0,(px1-BIG0*H)/(BIG1*H))),small=1-Math.min(1,Math.max(0,(px1-0.35)/1.2));   // fades once very big on screen
           var fd=Math.max(big*big*(3-2*big),small);if(fd>0.995)continue;
-          var u=i/NS;
+          var u=PB*i/NS+HUE;                                          // whole bands per lap: seamless
           var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
-          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*1.3+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*1.3+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*1.3+0.05));
+          var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
           // near (outer, higher) steps thin from pillars into slabs as they grow, so they don't cover the spiral
           var th=Math.min(1,Math.max(0,(px1-0.06*H)/(0.16*H)));th=th*th*(3-2*th);
           var hh=stp.box.hf[1]*(1-0.85*th);
@@ -740,7 +813,7 @@ function createPyramidAscii(opts){
     var k=Math.min(RAMP.length-1,Math.max(1,Math.round((L-0.03)/0.92*(RAMP.length-1))));
     return RAMP[k];
   }
-  return {resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,rise:mode==='vortex'?rise:null};
+  return {resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,loopZ:LOGK/Math.LN2,rise:mode==='vortex'?rise:null};
 }
 if(typeof module!=='undefined')module.exports=createPyramidAscii;
 
@@ -798,8 +871,42 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     gl.uniform2f(GL.u.uAtlasSize,c.width,c.height);
   }
   var engines={},eng=null,modeSel=document.getElementById('mode');
-  var rise=-0.4;
-  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(m==='vortex'?{mode:m,rise:rise}:{mode:m}));}
+  /* tweakable shape parameters, per fractal: [key, label, min, max, step, default, hint] */
+  var HUE_T=['hue','hue',0,1,0.01,0,'Shift all colours around the colour wheel'],
+      LIGHT_T=['light','light angle',-180,180,1,0,'Swing the light around'],
+      LINES_T=['lines','outlines',0,0.9,0.01,0.45,'How dark the cube edges are'];
+  var TWEAKS={vortex:[
+    ['rise','climb',-1.2,1.2,0.05,-0.4,'How steeply the spiral climbs. Left: starts high and funnels down into the eye'],
+    ['turn','turn',-150,150,1,40,'Degrees the spiral turns per step (sign = direction)'],
+    ['shrink','shrink',0.6,0.94,0.005,0.88,'How much smaller each next cube is. Higher: more, finer steps per turn'],
+    ['spacing','spacing',0.8,2.5,0.01,1,'Gap between neighbouring cubes along the spiral'],
+    ['bloom','bloom size',0,0.75,0.01,0.45,'Size of the side blooms (0: plain spiral)'],
+    ['arms','blooms',0,4,1,1,'How many blooms sprout from each cube'],
+    ['btwist','bloom twist',-180,180,1,-45,'How the blooms turn relative to their cube'],
+    ['btilt','bloom tilt',-1.5,1.5,0.05,0.15,'Tip the blooms up or down'],
+    ['hue','hue',0,1,0.01,0,'Shift all colours around the colour wheel'],
+    ['bands','colour bands',0,2.5,0.05,0.55,'How quickly colours cycle with distance'],
+    ['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
+   pyramid:[['bands','colour bands',0,4,1,1,'Colour cycles per zoom step (0: colour by height only)'],
+    ['tilt','height tint',-1.5,1.5,0.01,0.12,'How much colour changes from top to bottom'],
+    HUE_T,['sat','saturation',0,3,0.05,1,'How vivid the colours are'],LIGHT_T,LINES_T],
+   jerusalem:[['bands','colour bands',0,4,1,1,'Colour cycles per zoom step (0: colour by height only)'],
+    ['tilt','height tint',-1.5,1.5,0.01,0.12,'How much colour changes from top to bottom'],
+    HUE_T,['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
+   dodeca:[['ratio','copy size',0.18,0.42,0.002,1/(2+(1+Math.sqrt(5))/2),'Size of each smaller copy. Smaller: airy lace; bigger: copies overlap into a dense crystal'],
+    ['corners','copies',8,20,12,20,'Copies at all 20 corners, or only at the 8 cube corners'],
+    ['bands','colour bands',0,4,1,1,'Colour cycles per zoom step'],
+    ['tilt','height tint',-1.5,1.5,0.01,0.12,'How much colour changes from top to bottom'],
+    HUE_T,['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
+   stairs:[['ring','lap shrink',0.2,0.75,0.005,0.4,'How much smaller each lap of the spiral is. Higher: more laps on screen'],
+    ['width','step width',0.3,2.5,0.01,1,'How far each step sticks out sideways'],
+    ['depth','pillar height',0.15,5,0.05,1.75,'How deep the pillars under the steps go'],
+    ['walkers','walkers',0,12,1,5,'How many figures walk the stairs'],
+    ['pace','walk speed',0,8,0.1,2.4,'Steps per second'],
+    ['bands','colour bands',0,4,1,1,'Colour cycles per lap (0: one colour)'],
+    HUE_T,['sat','saturation',0,3,0.05,1.3,'How vivid the colours are'],LIGHT_T,LINES_T]};
+  var TP={};Object.keys(TWEAKS).forEach(function(m){TP[m]={};TWEAKS[m].forEach(function(t){TP[m][t[0]]=t[5];});});
+  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(Object.assign({mode:m},TP[m]||{})));}
   var FONT='ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace';
   var fsz=11,cw=7,ch=13,cols=0,rows=0,dpr=1,colour=true;
   var TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -843,16 +950,61 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function resetCam(){yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=[0,0,0];vPan=[0,0,0];camTouched=false;}
   function setMode(m){
     eng=getEngine(m);modeSel.value=m;resetCam();Z=Zt=0;
-    document.getElementById('riseL').style.display=m==='vortex'?'':'none';
+    document.getElementById('tweak').style.display=TWEAKS[m]?'':'none';document.getElementById('fTw').style.display=TWEAKS[m]?'':'none';
+    if(typeof twBuild==='function')twBuild();
     document.getElementById('twist').style.display=m==='stairs'?'':'none';
     if(cols)layout();
   }
-  document.getElementById('rise').addEventListener('input',function(e){
-    rise=+e.target.value;engines.vortex=null;
-    if(eng.mode!=='vortex')return;
-    eng=getEngine('vortex');if(cols)eng.resize(cols,rows);
-    if(!camTouched)resetCam();                   // re-frame for the new shape unless the viewer has placed the camera
+  var twPending=false;
+  function twApply(){                            // rebuild the current fractal with the new shape (at most once per frame)
+    if(twPending)return;twPending=true;
+    requestAnimationFrame(function(){twPending=false;var m=eng.mode;engines[m]=null;eng=getEngine(m);if(cols)eng.resize(cols,rows);
+      if(!camTouched)resetCam();});            // re-frame for the new shape unless the viewer has placed the camera
+  }
+  function twFmt(t,v){return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
+  function twBuild(){                            // (re)make the slider rows for the current fractal
+    var rowsEl=document.getElementById('twRows'),list=TWEAKS[eng.mode];
+    document.getElementById('twT').textContent='🎛 '+(modeSel.options[modeSel.selectedIndex]||{}).text;
+    rowsEl.innerHTML='';if(!list){twOpen(false);return;}
+    list.forEach(function(t){
+      var L=document.createElement('label');L.title=t[6]+' (double-click: reset)';
+      L.innerHTML='<span></span><input type="range"><output></output>';
+      L.firstChild.textContent=t[1];
+      var inp=L.children[1],out=L.children[2];
+      inp.min=t[2];inp.max=t[3];inp.step=t[4];inp.value=TP[eng.mode][t[0]];out.textContent=twFmt(t,inp.value);
+      inp.addEventListener('input',function(){TP[eng.mode][t[0]]=+inp.value;out.textContent=twFmt(t,inp.value);twApply();});
+      inp.addEventListener('dblclick',function(){inp.value=t[5];inp.dispatchEvent(new Event('input'));});
+      rowsEl.appendChild(L);
+    });
+  }
+  function twOpen(on){document.body.classList.toggle('tw',!!on);document.getElementById('tweak').setAttribute('aria-pressed',!!on);document.getElementById('fTw').setAttribute('aria-pressed',!!on);}
+  document.getElementById('twMin').addEventListener('click',function(){document.body.classList.toggle('twmin');});
+  document.getElementById('fTw').addEventListener('click',function(){twOpen(!document.body.classList.contains('tw'));showFloat(true);});
+  // while a slider is held, the panel turns see-through so the fractal shows behind it
+  document.getElementById('twRows').addEventListener('pointerdown',function(e){if(e.target.type==='range'){e.target.parentNode.classList.add('on');document.body.classList.add('twdrag');}});
+  addEventListener('pointerup',twUndrag);addEventListener('pointercancel',twUndrag);
+  function twUndrag(){if(!document.body.classList.contains('twdrag'))return;document.body.classList.remove('twdrag');
+    var on=document.querySelectorAll('#twRows label.on');for(var i=0;i<on.length;i++)on[i].classList.remove('on');}
+  document.getElementById('tweak').addEventListener('click',function(){var on=!document.body.classList.contains('tw');if(on&&typeof sheet==='function')sheet(false);twOpen(on);});
+  document.getElementById('twX').addEventListener('click',function(){twOpen(false);});
+  document.getElementById('twDef').addEventListener('click',function(){var m=eng.mode;TWEAKS[m].forEach(function(t){TP[m][t[0]]=t[5];});twBuild();twApply();});
+  document.getElementById('twRnd').addEventListener('click',function(){
+    var m=eng.mode,P=TP[m],r=Math.random,sg=function(){return r()<0.5?-1:1;};
+    if(m==='vortex'){P.rise=Math.round((r()*1.8-0.9)*20)/20;P.turn=Math.round(sg()*(20+r()*100));P.shrink=Math.round((0.76+r()*0.16)*200)/200;
+      P.spacing=Math.round((0.9+r()*0.6)*100)/100;P.bloom=r()<0.15?0:Math.round((0.2+r()*0.45)*100)/100;P.arms=1+Math.floor(r()*3);
+      P.btwist=Math.round(r()*360-180);P.btilt=Math.round((r()*2-1)*20)/20;P.hue=Math.round(r()*100)/100;P.bands=Math.round((0.2+r()*1.3)*20)/20;
+      P.sat=Math.round((1.1+r()*1.1)*20)/20;P.light=Math.round(r()*360-180);}
+    else TWEAKS[m].forEach(function(t){            // others: anywhere in the middle of each range
+      if(t[0]==='walkers'||t[0]==='pace')return;   // keep the walkers as they are
+      var lo=t[2],hi=t[3];if(t[0]==='sat'){lo=0.6;hi=2.4;}if(t[0]==='lines'){lo=0.2;hi=0.75;}
+      var v=t[4]>=1&&t[0]!=='light'&&t[0]!=='corners'?lo+Math.floor(r()*(hi-lo+1)):lo+(hi-lo)*(0.1+0.8*r());
+      if(t[0]==='corners')v=r()<0.7?20:8;
+      if(t[0]==='bands'&&m!=='vortex')v=1+Math.floor(r()*3);
+      v=lo+Math.round((v-lo)/t[4])*t[4];P[t[0]]=+Math.max(t[2],Math.min(t[3],v)).toFixed(4);   // on the slider's steps
+    });
+    twBuild();twApply();
   });
+  ['tw'].forEach(function(id){var el=document.getElementById(id);['pointerdown','wheel'].forEach(function(ev){el.addEventListener(ev,function(e){e.stopPropagation();});});});
   // camera basis for panning: right and up as seen on screen
   function basis(){
     var cp=Math.cos(pitch),f=[-cp*Math.sin(yaw),-Math.sin(pitch),-cp*Math.cos(yaw)];
@@ -879,7 +1031,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     locked=on;vYaw=vPitch=0;zMom=0;
     ['lock','fLock'].forEach(function(id){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',on);});
     document.getElementById('lock').textContent=on?'🔒 locked':'🔒 lock';
-    if(typeof flash==='function')flash(on?'view locked \u2014 swipe up/down to zoom, two fingers to rotate':'view unlocked');
+    if(typeof flash==='function')flash(on?'view locked \u2014 swipe toward the top of your phone to zoom in, two fingers to rotate':'view unlocked');
   }
   document.getElementById('lock').addEventListener('click',function(){setLock(!locked);});
   document.getElementById('fLock').addEventListener('click',function(){setLock(!locked);showFloat(true);});
@@ -887,7 +1039,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   // no page zoom: block iOS pinch gestures and multi-finger page zooming outside the fractal view
   ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
-  var lastTouchEnd=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTouchEnd<300&&!scr.contains(e.target)&&e.cancelable)e.preventDefault();lastTouchEnd=n;},{passive:false});
+  var lastTouchEnd=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTouchEnd<300&&!scr.contains(e.target)&&!(e.target.closest&&e.target.closest('button,input,select'))&&e.cancelable)e.preventDefault();lastTouchEnd=n;},{passive:false});
   var lastTap={t:0,x:0,y:0},tapTimer=null;
   scr.addEventListener('pointerdown',function(e){if(document.body.classList.contains('sheet'))sheet(false);
     scr.setPointerCapture(e.pointerId);
@@ -902,8 +1054,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8)p.moved=true;
     if(n===1&&locked){                                                // locked: swipe up = zoom in, down = zoom out
-      var dzl=-dy*0.006,nowp=performance.now(),dtp=Math.max(8,nowp-(p.tz||nowp-16))/1000;p.tz=nowp;
-      Zt+=dzl;hapZoom(dzl);zMom+=(dzl/dtp-zMom)*0.35;                // track the swipe speed for the glide
+      var dzl=swipeZoom(dx,dy,e.pointerType)*0.006,nowp=performance.now(),dtp=Math.max(8,nowp-(p.tz||nowp-16))/1000;p.tz=nowp;
+      Zt+=dzl;zMom+=(dzl/dtp-zMom)*0.35;                // track the swipe speed for the glide
     }
     else if(n===1){
       if(p.dolly){if(p.moved)dolly(Math.exp(dy*0.006));}       // double-tap & drag: down = further, up = closer
@@ -918,12 +1070,20 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
         var spread=Math.abs(d-two.d0),slide=Math.hypot(m.x-two.m0.x,m.y-two.m0.y);
         if(spread>10||slide>10)two.mode=spread>=slide*0.8?'zoom':locked?'orbit':'pan';   // locked: sliding two fingers orbits
       }
-      if(two.mode==='zoom'&&lastPinch&&d){var dz=Math.log(d/lastPinch)/Math.LN2;Zt+=dz;hapZoom(dz);}
+      if(two.mode==='zoom'&&lastPinch&&d){var dz=Math.log(d/lastPinch)/Math.LN2;Zt+=dz;}
       if(two.mode==='pan'&&lastMid)panBy((m.x-lastMid.x),(m.y-lastMid.y));
       if(two.mode==='orbit'&&lastMid){yaw-=(m.x-lastMid.x)*0.007;pitch+=(m.y-lastMid.y)*0.007;homeIdle=0;}   // rotate around the same focal point
       lastPinch=d;lastMid=m;
     }
   });
+  /* locked swipe-to-zoom follows the phone's rotation: "toward the top of the phone" zooms in however it's held
+     (upright: swipe up; turned left: swipe left; turned right: swipe right) */
+  function swipeZoom(dx,dy,type){
+    if(type!=='touch')return -dy;                // mouse / pen: always up = in
+    var a=0;try{a=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0);}catch(e){}
+    a=((Math.round(a/90)*90)%360+360)%360;
+    return a===90?-dx:a===270?dx:a===180?dy:-dy;
+  }
   function mid(){var k=Object.keys(ptrs),a=ptrs[k[0]],b=ptrs[k[1]];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
   function end(e){
     var p=ptrs[e.pointerId],single=Object.keys(ptrs).length===1;
@@ -953,137 +1113,6 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var zinB=tog('zin',function(){return autoZoom;},function(v){autoZoom=v;var fz=document.getElementById('fZoom');if(fz)fz.setAttribute('aria-pressed',v);});
   var spinB=tog('spin',function(){return autoSpin;},function(v){autoSpin=v;});
 
-  /* ---- sound ----
-     Drone: an endless rising tone (Shepard tone). Seven sine voices an octave apart rise one octave per zoom
-     doubling; each fades in at the bottom of the range and out at the top, so pitch climbs forever when you
-     zoom in and falls forever when you zoom out.
-     Speed (how fast the zoom is changing) shapes it: louder, brighter filter, a breathy whoosh that sweeps up
-     when diving in and down when pulling out, a touch of shimmer; chimes ring as you pass each loop. */
-  var A=null,soundOn=false,vZ=0,lastZa=null,lastLoop=null;
-  function initAudio(){
-    var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
-    var master=ctx.createGain();master.gain.value=0;
-    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;
-    master.connect(comp);comp.connect(ctx.destination);
-    // soft room
-    var n=Math.floor(ctx.sampleRate*3),ir=ctx.createBuffer(2,n,ctx.sampleRate);
-    for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}
-    var verb=ctx.createConvolver();verb.buffer=ir;var wet=ctx.createGain();wet.gain.value=0.5;verb.connect(wet);wet.connect(master);
-    var bus=ctx.createGain();bus.connect(master);bus.connect(verb);
-    // drone
-    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=850;lp.Q.value=0.7;lp.connect(bus);
-    var droneG=ctx.createGain();droneG.gain.value=0.5;droneG.connect(lp);
-    var trem=ctx.createGain();trem.gain.value=1;trem.connect(droneG);
-    var lfo=ctx.createOscillator(),lfoG=ctx.createGain();lfo.frequency.value=5;lfoG.gain.value=0;lfo.connect(lfoG);lfoG.connect(trem.gain);lfo.start();
-    var voices=[];
-    for(var k=0;k<7;k++){
-      var g=ctx.createGain();g.gain.value=0;g.connect(trem);
-      var o=ctx.createOscillator();o.type='sine';o.connect(g);
-      var o2=ctx.createOscillator();o2.type='triangle';o2.detune.value=6;var g2=ctx.createGain();g2.gain.value=0.12;o2.connect(g2);g2.connect(g);
-      o.start();o2.start();voices.push({g:g,o:[o,o2],x:null});
-    }
-    // whoosh: looping noise through a moving band-pass
-    var nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-    var ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;
-    var bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=1.4;
-    var wg=ctx.createGain();wg.gain.value=0;ns.connect(bp);bp.connect(wg);wg.connect(bus);ns.start();
-    A={ctx:ctx,master:master,bus:bus,lp:lp,droneG:droneG,lfo:lfo,lfoG:lfoG,voices:voices,bp:bp,wg:wg,lastChime:0};
-  }
-  var PENTA=[0,2,4,7,9];
-  function chime(up,speed){
-    var ctx=A.ctx,t0=ctx.currentTime;if(t0-A.lastChime<0.35)return;A.lastChime=t0;
-    var step=Math.floor(Math.random()*5),n=speed>0.6?2:1;
-    for(var i=0;i<n;i++){
-      var st=up?step+i*2:step+(n-1-i)*2,semi=PENTA[st%5]+12*Math.floor(st/5)+(up?0:-5);
-      var f=392*Math.pow(2,semi/12),t=t0+i*0.11,v=0.022+0.014*speed;      // soft, low glass tones
-      [[1,v],[2.76,v*0.12]].forEach(function(pp){
-        var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*pp[0];
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pp[1],t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2/pp[0]+0.3);
-        o.connect(g);g.connect(A.bus);o.start(t);o.stop(t+2.8);
-      });
-    }
-  }
-  var sndB=document.getElementById('snd');
-  /* iPhone mutes Web Audio in silent mode unless the page is playing media. Declaring a playback session
-     (iOS 17+) and looping a silent audio element both move it onto the media channel. */
-  var unlockEl=null;
-  function iosUnlock(){
-    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
-    if(unlockEl)return;
-    try{
-      var n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=function(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
-      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-      v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
-      for(var i=0;i<n;i++)v.setUint8(44+i,128);                     // 0.5 s of 8-bit silence
-      unlockEl=document.createElement('audio');unlockEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
-      unlockEl.loop=true;unlockEl.setAttribute('playsinline','');unlockEl.preload='auto';
-      var pr=unlockEl.play();if(pr&&pr.catch)pr.catch(function(){});
-    }catch(e){}
-  }
-  function setSound(on){
-    try{
-      if(on)iosUnlock();
-      if(on&&!A)initAudio();
-      if(!A)return;
-      var t=A.ctx.currentTime;
-      if(on){A.ctx.resume();A.master.gain.cancelScheduledValues(t);A.master.gain.setTargetAtTime(0.21,t,0.8);}   // volume halved
-      else{A.master.gain.setTargetAtTime(0,t,0.2);if(unlockEl)unlockEl.pause();}
-      if(on&&unlockEl&&unlockEl.paused){var q=unlockEl.play();if(q&&q.catch)q.catch(function(){});}
-      soundOn=on;sndB.setAttribute('aria-pressed',on);
-    }catch(e){flash('Sound isn\u2019t available in this browser');}
-  }
-  sndB.addEventListener('click',function(){setSound(!soundOn);});
-  var IPHONE_SND=/iPhone|iPod/.test(navigator.userAgent);
-
-  /* ---- haptics: light ticks while pinch-zooming, a firmer one each loop ----
-     Android: navigator.vibrate. iPhone has no vibrate API; toggling a hidden switch-style checkbox makes
-     Safari (iOS 18+) play the system's light tap, which is the only haptic a web page can reach there. */
-  var hapOn=true,hapAcc=0,hapLast=0,hapLoop=null,hapSw=null;
-  var canVibrate=!!navigator.vibrate,isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  if(isIOS){
-    var hl=document.createElement('label');hl.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
-    hapSw=document.createElement('input');hapSw.type='checkbox';hapSw.setAttribute('switch','');hl.appendChild(hapSw);document.body.appendChild(hl);
-    hapSw.__label=hl;
-  }
-  var hapB=document.getElementById('hap');
-  if(TOUCH&&(canVibrate||isIOS))hapB.style.display='';
-  hapB.addEventListener('click',function(){hapOn=!hapOn;hapB.setAttribute('aria-pressed',hapOn);if(hapOn)buzz(2);});
-  function buzz(strength){
-    if(!hapOn)return;var now=performance.now();if(now-hapLast<55)return;hapLast=now;
-    try{
-      if(canVibrate)navigator.vibrate(strength>1?14:6);
-      else if(hapSw)hapSw.__label.click();
-    }catch(e){}
-  }
-  function hapZoom(dz){                       // called with each user zoom step (pinch / two-finger)
-    hapAcc+=dz;
-    if(Math.abs(hapAcc)>=0.18){hapAcc=0;buzz(1);}           // a tick every ~13% of zoom
-    var loop=Math.floor(Zt);if(hapLoop!==null&&loop!==hapLoop)buzz(2);hapLoop=loop;   // firmer at each loop
-  }
-  document.addEventListener('visibilitychange',function(){if(A){if(document.hidden)A.ctx.suspend();else if(soundOn)A.ctx.resume();}});
-  function audioUpdate(dt){
-    if(lastZa!==null&&dt>0){var inst=(Z-lastZa)/dt;vZ+=(inst-vZ)*(1-Math.exp(-dt*6));}
-    lastZa=Z;
-    if(!A||!soundOn)return;
-    var ctx=A.ctx,t=ctx.currentTime,V=A.voices.length;
-    var sp=Math.min(1,Math.abs(vZ)/2.5),dir=vZ>=0?1:-1;               // 0 = still, 1 = very fast (2.5 doublings/s)
-    for(var k=0;k<V;k++){
-      var v=A.voices[k],x=((k+Z)%V+V)%V,f=55*Math.pow(2,x);           // 55 Hz..7 kHz, loudest around 600 Hz
-      var amp=Math.pow(0.5-0.5*Math.cos(2*Math.PI*x/V),1.7)*0.16;
-      var jump=v.x!==null&&Math.abs(x-v.x)>V/2;                       // wrapped round: jump silently
-      for(var j=0;j<2;j++){if(jump)v.o[j].frequency.setValueAtTime(f,t);else v.o[j].frequency.setTargetAtTime(f,t,0.03);}
-      v.g.gain.setTargetAtTime(amp,t,0.05);v.x=x;
-    }
-    // gentle: speed opens the tone a little and adds a faint breath of air, nothing jumps out
-    A.lp.frequency.setTargetAtTime(850+1800*sp*sp+400*sp,t,0.25);      // a little brighter when fast
-    A.droneG.gain.setTargetAtTime(0.5+0.25*sp,t,0.3);                  // slight swell
-    A.lfo.frequency.setTargetAtTime(3+3*sp,t,0.4);A.lfoG.gain.setTargetAtTime(0.06*sp,t,0.4);   // faint shimmer
-    A.wg.gain.setTargetAtTime(0.07*sp*sp,t,0.2);                       // soft air
-    A.bp.frequency.setTargetAtTime(Math.max(300,900*Math.pow(2,dir*sp*1.4)),t,0.25);   // drifts up diving in, down pulling out
-    var loop=Math.floor(Z);
-    if(lastLoop!==null&&loop!==lastLoop)chime(loop>lastLoop,sp);
-    lastLoop=loop;
-  }
   tog('col',function(){return colour;},function(v){colour=v;});
   document.getElementById('fsz').addEventListener('input',function(e){fsz=+e.target.value;layout();});
   document.getElementById('far').addEventListener('input',function(e){far=+e.target.value;});
@@ -1157,7 +1186,6 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key==='r'||e.key==='R')resetCam();
     if((e.key==='t'||e.key==='T')&&eng.mode==='stairs')document.getElementById('twist').click();
     if(e.key==='l'||e.key==='L')setLock(!locked);
-    if(e.key==='n'||e.key==='N')document.getElementById('snd').click();
     if(e.target.tagName!=='SELECT'&&HELD.indexOf(e.key.toLowerCase())>=0){held[e.key.toLowerCase()]=true;if(e.key.indexOf('Arrow')===0)e.preventDefault();}
   });
   // held keys move the camera smoothly (applied every frame)
@@ -1181,7 +1209,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   /* ---- draw the character grid ---- */
   function hex(v){v=Math.max(0,Math.min(255,Math.round(v)));return v;}
   /* ---- shooting stars: rare (every ~10-20 s), a bright head and a long twinkling rainbow tail ---- */
-  var ovG=[],ovR=new Uint8Array(0),ovN=0,meteor=null,nextMeteor=4+Math.random()*6,mTime=0;
+  var ovG=[],ovR=new Uint8Array(0),ovN=0,meteor=null,nextMeteor=40+Math.random()*60,mTime=0;
   function hsv(h,s,v){var i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);
     switch(((i%6)+6)%6){case 0:return[v,t,p];case 1:return[q,v,p];case 2:return[p,v,t];case 3:return[p,q,v];case 4:return[t,p,v];default:return[v,p,q];}}
   function meteors(dt,W,H){
@@ -1198,7 +1226,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     }
     if(!meteor)return;
     var m=meteor;m.t+=dt;
-    if(m.t>m.life){meteor=null;mTime=0;nextMeteor=10+Math.random()*10;return;}
+    if(m.t>m.life){meteor=null;mTime=0;nextMeteor=100+Math.random()*100;return;}   // rare: about one every 2.5 minutes
     var u=m.t/m.life,fade=Math.min(1,u/0.06)*Math.min(1,(1-u)/0.25);     // eases in, fades out at the end
     var hx=m.x+m.dx*m.speed*m.t,hy=m.y+m.dy*m.speed*m.t;
     var slant=(m.dx>0)===(m.dy>0)?'\\':'/';
@@ -1264,9 +1292,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     requestAnimationFrame(tick);
     var dt=Math.min(0.05,(now-last)/1000);last=now;if(!reduce)time+=dt;
     if(autoZoom)Zt+=(eng.view.speed!=null?eng.view.speed:speed)*zMul*dt;
-    if(!dragging&&zMom){var dzm=zMom*dt;Zt+=dzm;hapZoom(dzm);zMom*=Math.exp(-dt*9);if(Math.abs(zMom)<0.02)zMom=0;}   // gentle glide
+    if(!dragging&&zMom){var dzm=zMom*dt;Zt+=dzm;zMom*=Math.exp(-dt*9);if(Math.abs(zMom)<0.02)zMom=0;}   // gentle glide
     Z+=(Zt-Z)*(1-Math.exp(-dt*7));
-    audioUpdate(dt);
     if(!dragging&&!locked){var fr=Math.pow(0.95,dt*60);yaw+=vYaw*dt*60;pitch+=vPitch*dt*60;vYaw*=fr;vPitch*=fr;
       if(autoSpin&&!eng.view.noSpin&&Math.abs(vYaw)<0.002)yaw+=0.2*dt;
       // staircase: the illusion only works from one angle, so after you let go the camera drifts back to it
@@ -1298,7 +1325,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(+zspEl.value)q.push('spd='+zspEl.value);
     if(far!==1)q.push('view='+far);
     if(fsz!==DEF_FSZ)q.push('size='+fsz);
-    if(rise!==-0.4)q.push('rise='+rise);
+    var tl=TWEAKS[eng.mode];
+    if(tl&&tl.some(function(t){return TP[eng.mode][t[0]]!==t[5];}))q.push('v='+tl.map(function(t){return TP[eng.mode][t[0]];}).join(','));
     if(twistOn)q.push('turn=1');
     if(locked)q.push('lock=1');
     return '#'+q.join('&');
@@ -1309,7 +1337,11 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(!o.m&&!o.c)return false;
     function num(k,lo,hi){var v=parseFloat(o[k]);return isFinite(v)?Math.max(lo,Math.min(hi,v)):null;}
     var v;
-    if((v=num('rise',-1.2,1.2))!==null){rise=v;document.getElementById('rise').value=v;engines.vortex=null;}
+    var tm=o.m&&TWEAKS[o.m]?o.m:null;
+    if(tm){var tl=TWEAKS[tm],vals=(o.v||'').split(',');
+      tl.forEach(function(t,i){var x=parseFloat(vals[i]);TP[tm][t[0]]=isFinite(x)&&o.v?Math.max(t[2],Math.min(t[3],x)):t[5];});
+      if(tm==='vortex'&&!o.v&&(v=num('rise',-1.2,1.2))!==null)TP.vortex.rise=v;   // older links
+      engines[tm]=null;}
     if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1}[o.m])setMode(o.m);
     autoZoom=o.zoom!=='0';press('zin',autoZoom);press('fZoom',autoZoom);
     autoSpin=o.spin!=='0';press('spin',autoSpin);
@@ -1320,7 +1352,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if((v=num('size',6,18))!==null){fsz=v;document.getElementById('fsz').value=v;}
     if(o.c){var c=o.c.split(',').map(parseFloat);
       if(c.length===6&&c.every(isFinite)){yaw=c[0];pitch=c[1];dist=c[2];pan=[c[3],c[4],c[5]];vYaw=vPitch=0;camTouched=true;homeIdle=0;}}
-    if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;lastLoop=null;}
+    if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;}
     setLock(o.lock==='1');
     if(cols)layout();
     return true;
