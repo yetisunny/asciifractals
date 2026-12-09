@@ -138,6 +138,7 @@ body.tw .hint{display:none}
     <option value="vortex">vortex bloom</option>
     <option value="dodeca">dodecahedron sponge</option>
     <option value="stairs">impossible staircase</option>
+    <option value="koch">koch snowflake</option>
   </select>
   <button id="zin" aria-pressed="true">auto-zoom</button>
   <button id="spin" aria-pressed="true">auto-spin</button>
@@ -183,12 +184,12 @@ body.tw .hint{display:none}
    shrink away and colours/outlines blend parent -> own, so the loop is seamless. */
 function createPyramidAscii(opts){
   opts=opts||{};
-  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs')?opts.mode:'pyramid';
+  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs'||opts.mode==='koch')?opts.mode:'pyramid';
   var RAMP=' .,:;-=+*#%@';
   // per-instance: centre C, own half-size OHb, parent centre P, parent half-size PHb,
   // ghost anchor offset AO (ghosts shrink toward centre+AO), ghost flag G
   var C=[],P=[],AO=[],G=[],OHb=[],PHb=[],SK=[];   // SK: a ghost followed by SK children of the same leaf
-  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null;
+  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null,KOCH=false,KC=null;
   function onum(v,d,lo,hi){if(v==null||v==='')return d;v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;}
   var HUE=onum(opts.hue,0,-1,2),LINE=onum(opts.lines,0.45,0,0.95),LIGHT=onum(opts.light,0,-180,180),
       PB=Math.round(onum(opts.bands,1,0,6)),PTILT=onum(opts.tilt,0.12,-1.5,1.5),SAT=1;
@@ -275,6 +276,17 @@ function createPyramidAscii(opts){
     ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,nw:Math.round(onum(opts.walkers,5,0,12)),pace:onum(opts.pace,2.4,0,8)};
     VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
     view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
+  }else if(mode==='koch'){
+    /* Koch snowflake terraces. The snowflake = a big triangle plus, on the middle third of every edge, a triangle a
+       third the size, forever. Each triangle is a slab: its top sits RISE*size above the one it grows from, and it
+       reaches DEPTH*size down. Near a corner of the big triangle the whole thing is exactly self-similar: the first
+       third of each edge carries the whole edge scaled by 1/3 (heights too, measured from the corner). So zooming x3
+       into that corner is a seamless loop. Like the vortex, every piece's look depends only on its size in the
+       world: a spike grows out of the coastline as it passes a size threshold, so nothing ever pops. */
+    KOCH=true;VIVID=true;K=3;LOGK=Math.log(3);R=opts.radius||14;N_OUT=[0,0.3,0.954];
+    KC={rise:onum(opts.rise,0.8,-1.5,1.5),depth:onum(opts.depth,0.45,0.1,5),spike:onum(opts.spike,1,0.2,1.6)};
+    VT=[0,0,-0.24*R];                                 // look a little into the snowflake, so the corner sits low on screen
+    view={yaw:0.3,pitch:0.82,dist:R*0.95,pmin:-0.35,pmax:1.52,speed:0.25};
   }else if(mode==='dodeca'){
     /* Dodecahedron sponge ("dodecaflake"): a dodecahedron = 20 copies scaled by r = 1/(2+phi), one at each corner,
        each scaled about its corner. Copy 0 fixes corner v0, so zooming by 1/r about v0 maps the shape onto itself.
@@ -444,7 +456,7 @@ function createPyramidAscii(opts){
     // view distance: st.far scales how far out cubes are kept before fading (1 = default)
     var far=st.far||1,Rv=R*far,LOD=far>1.0001;
     if(!VORTEX&&Rv>genR)rebuild(Rv*1.1);
-    var fadeA=Rv*0.45,fadeB=Rv*0.97,OCC=LOD&&!VORTEX&&!DODECA&&!STAIRS;
+    var fadeA=Rv*0.45,fadeB=Rv*0.97,OCC=LOD&&!VORTEX&&!DODECA&&!STAIRS&&!KOCH;
     // far-view detail: a leaf narrower than MERGE cells is drawn as one solid cube. Scales with the grid (finer grid =
     // smaller characters = same physical size) and with st.lod, which the page raises only when frames get slow.
     var MERGE=1.4*Math.max(1,W/220)*(st.lod||1);
@@ -745,6 +757,111 @@ function createPyramidAscii(opts){
         }
       }
     }
+    function kochDraw(){
+      var Kt=Math.pow(K,t),RISE=KC.rise,DEP=KC.depth,SPK=KC.spike*0.8660254;
+      var w0=R*0.0042,w1=w0*2.9,lw0=Math.log(w0),lw1=Math.log(w1),cap=24000*far,count=0;
+      var NEAR=0.05,T=6.2831853;
+      // camera-space and screen-space scratch for one polygon (a triangle or quad, plus up to 2 vertices from clipping)
+      var CXs=new Float64Array(8),CYs=new Float64Array(8),CZs=new Float64Array(8),RE=new Uint8Array(8);
+      var QX=new Float64Array(8),QY=new Float64Array(8),QZ=new Float64Array(8),QR=new Uint8Array(8);
+      var EL=new Float64Array(8);
+      function poly(n,wx,wy,wz,nx,ny,nz,cr,cg,cb){           // world-space convex polygon -> pixels
+        if(nx*(px-wx[0])+ny*(py-wy[0])+nz*(pz-wz[0])<=0)return;     // facing away
+        var m=0,i,k;
+        for(i=0;i<n;i++){var X=wx[i]-px,Y=wy[i]-py,Zz=wz[i]-pz;CXs[i]=X*rx+Y*ry+Zz*rz;CYs[i]=X*ux+Y*uy+Zz*uz;CZs[i]=X*fx+Y*fy+Zz*fz;}
+        // clip against the near plane (edges made by the clip get no outline)
+        for(i=0;i<n;i++){k=(i+1)%n;var ai=CZs[i]>=NEAR,bk=CZs[k]>=NEAR;
+          if(ai){QX[m]=CXs[i];QY[m]=CYs[i];QZ[m]=CZs[i];QR[m]=bk?1:0;m++;}
+          if(ai!==bk){var f=(NEAR-CZs[i])/(CZs[k]-CZs[i]);QX[m]=CXs[i]+f*(CXs[k]-CXs[i]);QY[m]=CYs[i]+f*(CYs[k]-CYs[i]);QZ[m]=NEAR;QR[m]=ai?0:1;m++;}}
+        if(m<3)return;
+        var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+        for(i=0;i<m;i++){var zc=QZ[i];QX[i]=cx+QX[i]/zc*FX;QY[i]=cy-QY[i]/zc*FY;
+          if(QX[i]<minX)minX=QX[i];if(QX[i]>maxX)maxX=QX[i];if(QY[i]<minY)minY=QY[i];if(QY[i]>maxY)maxY=QY[i];}
+        if(maxX<0||minX>W||maxY<0||minY>H)return;
+        if(LOD&&maxX-minX<0.3&&maxY-minY<0.3)return;
+        // 1/z is linear on screen: plane through the first non-degenerate triple
+        var a1=QX[1]-QX[0],a2=QY[1]-QY[0],b1=QX[m-1]-QX[0],b2=QY[m-1]-QY[0],det=a1*b2-a2*b1;if(Math.abs(det)<1e-9)return;
+        var i0=1/QZ[0],i1=1/QZ[1],i2=1/QZ[m-1],gA=((i1-i0)*b2-(i2-i0)*a2)/det,gB=((i2-i0)*a1-(i1-i0)*b1)/det,gC=i0-gA*QX[0]-gB*QY[0];
+        var sgn=det>0?1:-1;
+        for(i=0;i<m;i++){k=(i+1)%m;EL[i]=Math.hypot(QX[k]-QX[i],QY[k]-QY[i])||1e-9;}
+        var L=LA+LD*Math.max(0,nx*LX+ny*LY+nz*LZ)+0.16*Math.max(0,-(nx*fx+ny*fy+nz*fz));
+        var x0=Math.max(0,Math.floor(minX)),x1=Math.min(W-1,Math.ceil(maxX)),y0=Math.max(0,Math.floor(minY)),y1=Math.min(H-1,Math.ceil(maxY));
+        var bgr=BG[0]/255,bgg=BG[1]/255,bgb=BG[2]/255;
+        for(var yy=y0;yy<=y1;yy++){var pyc=yy+0.5;
+          for(var xx=x0;xx<=x1;xx++){var pxc=xx+0.5,inside=true,edge=1e9;
+            for(i=0;i<m;i++){k=(i+1)%m;var d=sgn*((QX[k]-QX[i])*(pyc-QY[i])-(QY[k]-QY[i])*(pxc-QX[i]));if(d<0){inside=false;break;}
+              if(QR[i]&&EL[i]>3){d/=EL[i];if(d<edge)edge=d;}}
+            if(!inside)continue;
+            var iz=gA*pxc+gB*pyc+gC;if(iz<=0)continue;var z=1/iz,kk=yy*W+xx;
+            if(z>=zbuf[kk])continue;
+            var lx=(pxc-cx)/FX*z,ly=(cy-pyc)/FY*z;                           // this pixel's point in the world
+            var qx=px+rx*lx+ux*ly+fx*z,qy=py+ry*lx+uy*ly+fy*z,qz=pz+rz*lx+uz*ly+fz*z,dd=Math.sqrt(qx*qx+qy*qy+qz*qz);
+            if(dd>=fadeB)continue;                                                // past the fade: leave the sky showing
+            var fd=Math.max(0,(dd-fadeA)/(fadeB-fadeA));fd=fd*fd*(3-2*fd);
+            var o=edge<0.7?1-LINE:1,Lf=L*(1-fd);
+            zbuf[kk]=z;lum[kk]=Lf*o;rgb[kk*3]=(cr*Lf+bgr*fd)*o;rgb[kk*3+1]=(cg*Lf+bgg*fd)*o;rgb[kk*3+2]=(cb*Lf+bgb*fd)*o;
+          }}
+      }
+      var WX=new Float64Array(4),WY=new Float64Array(4),WZ=new Float64Array(4);
+      function prism(ax,az,bx,bz,cx2,cz2,top,bot,sw,plate){          // triangular slab (local units; world = Kt * local)
+        count++;
+        // colour from the slab's place, in loop units (so it stays put while zooming): distance from the corner in
+        // whole bands per x3, plus the angle around the corner and its height -- all unchanged by the x3 loop, so seamless
+        var cxl=(ax+bx+cx2)/3,czl=(az+bz+cz2)/3,dl=Math.hypot(cxl,czl)||1e-9;
+        var u=PB*Math.log(dl)/LOGK+0.45*Math.atan2(cxl,-czl)/T+0.9*top/dl+HUE;
+        var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+        var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
+        var P=[[ax,az],[bx,bz],[cx2,cz2]],yt=top*Kt,yb=bot*Kt,mx=(ax+bx+cx2)/3,mz=(az+bz+cz2)/3;
+        for(var i=0;i<3;i++){WX[i]=P[i][0]*Kt;WY[i]=yt;WZ[i]=P[i][1]*Kt;}
+        poly(3,WX,WY,WZ,0,1,0,cr,cg,cb);                         // top
+        if(plate)return;                                         // the big base: just a flat plate
+        for(i=0;i<3;i++)WY[i]=yb;
+        poly(3,WX,WY,WZ,0,-1,0,cr,cg,cb);                        // underside
+        for(i=0;i<3;i++){var p0=P[i],p1=P[(i+1)%3],ex=p1[0]-p0[0],ez=p1[1]-p0[1],nx=ez,nz=-ex,nl=Math.hypot(nx,nz);nx/=nl;nz/=nl;
+          if(nx*((p0[0]+p1[0])/2-mx)+nz*((p0[1]+p1[1])/2-mz)<0){nx=-nx;nz=-nz;}
+          WX[0]=p0[0]*Kt;WZ[0]=p0[1]*Kt;WY[0]=yt;WX[1]=p1[0]*Kt;WZ[1]=p1[1]*Kt;WY[1]=yt;
+          WX[2]=p1[0]*Kt;WZ[2]=p1[1]*Kt;WY[2]=yb;WX[3]=p0[0]*Kt;WZ[3]=p0[1]*Kt;WY[3]=yb;
+          poly(4,WX,WY,WZ,nx,0,nz,cr,cg,cb);}
+      }
+      // one Koch edge p->q of a slab whose top is at ptop, outward normal (nx,nz): a spike on its middle third, recursively
+      function edge(p0,p1,q0,q1,ptop,nx,nz){
+        if(count>cap)return;
+        var L=Math.hypot(q0-p0,q1-p1),s=L/3,sw=s*Kt;
+        if(sw<w0)return;
+        var m0=(p0+q0)/2,m1=(p1+q1)/2,hy=(1.5*Math.abs(RISE)+DEP)*s,rad=Kt*Math.hypot(L*0.5+SPK*s*1.6,hy),
+            wx0=m0*Kt,wy0=(ptop+(RISE>0?RISE*s*0.75:0))*Kt,wz0=m1*Kt,dist=Math.sqrt(wx0*wx0+wy0*wy0+wz0*wz0);
+        if(dist-rad>fadeB)return;
+        var zc=(wx0-px)*fx+(wy0-py)*fy+(wz0-pz)*fz;if(zc+rad<NEAR)return;
+        if(zc-rad>NEAR){                                         // whole branch off-screen or under a character?
+          var z0=zc-rad,lx=(wx0-px)*rx+(wy0-py)*ry+(wz0-pz)*rz,ly=(wx0-px)*ux+(wy0-py)*uy+(wz0-pz)*uz;
+          if(LOD&&rad*FY/z0<0.22)return;
+          var smin=cx+((lx-rad)<0?(lx-rad)/z0:(lx-rad)/(zc+rad))*FX-2,smax=cx+((lx+rad)>0?(lx+rad)/z0:(lx+rad)/(zc+rad))*FX+2;
+          var tmin=cy-((ly+rad)>0?(ly+rad)/z0:(ly+rad)/(zc+rad))*FY-2,tmax=cy-((ly-rad)<0?(ly-rad)/z0:(ly-rad)/(zc+rad))*FY+2;
+          if(smax<0||smin>W||tmax<0||tmin>H)return;
+        }
+        var x=(Math.log(sw)-lw0)/(lw1-lw0),gm=x>=1?1:x*x*(3-2*x);  // grows out of the coastline as it gets bigger
+        var a0=p0+(q0-p0)/3,a1=p1+(q1-p1)/3,b0=p0+2*(q0-p0)/3,b1=p1+2*(q1-p1)/3;
+        var t0=m0+nx*SPK*s*gm,t1=m1+nz*SPK*s*gm,top=ptop+RISE*s*gm;
+        edge(p0,p1,a0,a1,ptop,nx,nz);edge(b0,b1,q0,q1,ptop,nx,nz);   // the rest of this edge, from the same slab
+        if(gm>0.002){
+          prism(a0,a1,t0,t1,b0,b1,top,top-DEP*s,sw);
+          // the spike's two outer edges (outward = away from the spike's middle)
+          var sm0=(a0+b0+t0)/3,sm1=(a1+b1+t1)/3;
+          var e1x=t1-a1,e1z=-(t0-a0),l1=Math.hypot(e1x,e1z);e1x/=l1;e1z/=l1;if(e1x*((a0+t0)/2-sm0)+e1z*((a1+t1)/2-sm1)<0){e1x=-e1x;e1z=-e1z;}
+          var e2x=b1-t1,e2z=-(b0-t0),l2=Math.hypot(e2x,e2z);e2x/=l2;e2z/=l2;if(e2x*((t0+b0)/2-sm0)+e2z*((t1+b1)/2-sm1)<0){e2x=-e2x;e2z=-e2z;}
+          edge(a0,a1,t0,t1,top,e1x,e1z);edge(t0,t1,b0,b1,top,e2x,e2z);
+        }
+      }
+      // the big triangle: corner at the zoom point, big enough to reach past the fade
+      var j=Math.max(1,Math.ceil(Math.log(3*Rv/Kt)/LOGK)+1),S0=Math.pow(3,j),h3=0.8660254;
+      var A0=0,A1=0,B0=-0.5*S0,B1=-h3*S0,C0=0.5*S0,C1=-h3*S0,gx=(A0+B0+C0)/3,gz=(A1+B1+C1)/3;
+      prism(A0,A1,B0,B1,C0,C1,0,0,S0*Kt,true);   // maps onto itself under the zoom, so it can stay a plate
+      [[A0,A1,B0,B1],[B0,B1,C0,C1],[C0,C1,A0,A1]].forEach(function(e){
+        var nx=e[3]-e[1],nz=-(e[2]-e[0]),nl=Math.hypot(nx,nz);nx/=nl;nz/=nl;
+        if(nx*((e[0]+e[2])/2-gx)+nz*((e[1]+e[3])/2-gz)<0){nx=-nx;nz=-nz;}
+        edge(e[0],e[1],e[2],e[3],0,nx,nz);});
+    }
+    if(KOCH)kochDraw();else
     if(STAIRS)stairsDraw();else
     if(DODECA)dodecaDraw();else
     if(VORTEX)vortexDraw();else
@@ -898,6 +1015,11 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['corners','copies',8,20,12,20,'Copies at all 20 corners, or only at the 8 cube corners'],
     ['bands','colour bands',0,4,1,1,'Colour cycles per zoom step'],
     ['tilt','height tint',-1.5,1.5,0.01,0.12,'How much colour changes from top to bottom'],
+    HUE_T,['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
+   koch:[['rise','terrace rise',-1.5,1.5,0.01,0.8,'How much higher each spike sits than the slab it grows from (negative: steps down)'],
+    ['spike','spike length',0.2,1.6,0.01,1,'How far the spikes reach out (1: the classic snowflake)'],
+    ['depth','slab depth',0.1,5,0.05,0.45,'How thick each slab is'],
+    ['bands','colour bands',0,4,1,1,'Colour cycles per zoom step (x3)'],
     HUE_T,['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
    stairs:[['ring','lap shrink',0.2,0.75,0.005,0.4,'How much smaller each lap of the spiral is. Higher: more laps on screen'],
     ['width','step width',0.3,2.5,0.01,1,'How far each step sticks out sideways'],
@@ -1179,7 +1301,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&imm&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w;},function(){});});
   document.getElementById('fExit').addEventListener('click',exitImm);
-  document.getElementById('fMode').addEventListener('click',function(){setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'pyramid'}[eng.mode]);flash({vortex:'vortex bloom',jerusalem:'jerusalem cube',dodeca:'dodecahedron sponge',stairs:'impossible staircase',pyramid:'pyramid'}[eng.mode]);showFloat(true);});
+  document.getElementById('fMode').addEventListener('click',function(){setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'pyramid'}[eng.mode]);flash({vortex:'vortex bloom',jerusalem:'jerusalem cube',dodeca:'dodecahedron sponge',stairs:'impossible staircase',koch:'koch snowflake',pyramid:'pyramid'}[eng.mode]);showFloat(true);});
   var fZoom=document.getElementById('fZoom');
   fZoom.addEventListener('click',function(){zinB.click();showFloat(true);});
   addEventListener('mousemove',function(){if(imm)showFloat(true);});
@@ -1189,7 +1311,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key===' '){e.preventDefault();zinB.click();}
     if(e.key==='f'||e.key==='F')toggleFs();
     if(e.key==='Escape'&&imm)exitImm();
-    if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'pyramid'}[eng.mode]);
+    if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode({pyramid:'jerusalem',jerusalem:'vortex',vortex:'dodeca',dodeca:'stairs',stairs:'koch',koch:'pyramid'}[eng.mode]);
     if(e.key==='r'||e.key==='R')resetCam();
     if((e.key==='t'||e.key==='T')&&eng.mode==='stairs')document.getElementById('twist').click();
     if(e.key==='l'||e.key==='L')setLock(!locked);
@@ -1350,7 +1472,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       tl.forEach(function(t,i){var x=parseFloat(vals[i]);TP[tm][t[0]]=isFinite(x)&&o.v?Math.max(t[2],Math.min(t[3],x)):t[5];});
       if(tm==='vortex'&&!o.v&&(v=num('rise',-1.2,1.2))!==null)TP.vortex.rise=v;   // older links
       engines[tm]=null;}
-    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1}[o.m])setMode(o.m);
+    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1,koch:1}[o.m])setMode(o.m);
     autoZoom=o.zoom!=='0';press('zin',autoZoom);press('fZoom',autoZoom);
     autoSpin=o.spin!=='0';press('spin',autoSpin);
     colour=o.col!=='0';press('col',colour);
