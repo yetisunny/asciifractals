@@ -1628,6 +1628,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key==='r'||e.key==='R')resetCam();
     if((e.key==='t'||e.key==='T')&&eng.mode==='stairs')document.getElementById('twist').click();
     if(e.key==='l'||e.key==='L')setLock(!locked);
+    if(e.key==='i'||e.key==='I')showStats(!statsOn);                 // speed stats (also ?stats in the address)
     if(e.target.tagName!=='SELECT'&&HELD.indexOf(e.key.toLowerCase())>=0){held[e.key.toLowerCase()]=true;if(e.key.indexOf('Arrow')===0)e.preventDefault();}
   });
   // held keys move the camera smoothly (applied every frame)
@@ -1733,33 +1734,39 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(!g||!g.getExtension('EXT_color_buffer_float'))return;
       var VS='#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}';
       var FSs=['#version 300 es','precision highp float;precision highp int;precision highp sampler2D;',
-        'uniform sampler2D ref;uniform int refN,maxIt,bulb,skip;uniform vec2 refCell,cF,sA,sB,sC;uniform float sx,ay;out vec4 o;',
+        'uniform sampler2D ref;uniform int refN,maxIt,bulb,skip,cyc;uniform vec2 refCell,cF,sA,sB,sC;uniform float sx,ay;out vec4 o;',
         'vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}',
         'void main(){vec2 cell=floor(gl_FragCoord.xy);',
         ' vec2 u=vec2(cell.x-refCell.x,-(cell.y-refCell.y)*ay),dc=u*sx;',   // offset from the reference, in cell widths
         ' if(bulb==1){vec2 c=cF+dc;float a=c.x-.25,q=a*a+c.y*c.y;',
         '  if(q*(q+a)<.25*c.y*c.y||(c.x+1.)*(c.x+1.)+c.y*c.y<.0625){o=vec4(-1.,-1.,0.,1.);return;}}',
-        ' vec2 dz=vec2(0.),Zm=vec2(0.),z;int m=0,i=0;float r2=0.;',
-        ' if(skip>0){vec2 u2=cm(u,u);dz=cm(sA,u)+cm(sB,u2)+cm(sC,cm(u2,u));m=skip;i=skip;Zm=texelFetch(ref,ivec2(m&4095,m>>12),0).xy;}',
+        ' vec2 dz=vec2(0.),Zm=vec2(0.),z,ws=vec2(1e30);int m=0,i=0,per=8,len=8;float r2=0.;',
+        ' if(skip>0){vec2 u2=cm(u,u);dz=cm(sA,u)+cm(sB,u2)+cm(sC,cm(u2,u));m=skip;i=skip;per=skip+8;Zm=texelFetch(ref,ivec2(m&4095,m>>12),0).xy;}',
         ' for(;i<maxIt;i++){',
         '  dz=vec2(2.*(Zm.x*dz.x-Zm.y*dz.y)+dz.x*dz.x-dz.y*dz.y,2.*(Zm.x*dz.y+Zm.y*dz.x+dz.x*dz.y))+dc;',
         '  m++;Zm=texelFetch(ref,ivec2(m&4095,m>>12),0).xy;z=Zm+dz;r2=dot(z,z);',
         '  if(r2>1e6)break;',
-        '  if(r2<dot(dz,dz)||m>=refN){dz=z;m=0;Zm=vec2(0.);}}',
+        '  if(r2<dot(dz,dz)||m>=refN){dz=z;m=0;Zm=vec2(0.);}',
+        // caught in a cycle (back where it was): inside the set, no need to run the whole limit. Only while
+        // shallow: deeper, a cell's offset from the reference is below single precision and every cell would
+        // seem to repeat the reference's own cycle
+        '  if(cyc==1){vec2 e=z-ws;if(dot(e,e)<1e-10*max(r2,1e-6)){i=maxIt;break;}}',
+        '  if(i==per){ws=z;len*=2;per=i+len;}}',
         ' if(i>=maxIt){o=vec4(-1.,-1.,0.,1.);return;}',
         ' o=vec4(float(i)+1.-log2(log(r2)*.5),float(i),0.,1.);}'].join('\n');
       function sh(t,src){var x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x;}
       var pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FSs));g.linkProgram(pr);
       if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(pr));
-      g.useProgram(pr);var U={};['ref','refN','maxIt','bulb','skip','refCell','cF','sA','sB','sC','sx','ay'].forEach(function(n){U[n]=g.getUniformLocation(pr,n);});
+      g.useProgram(pr);var U={};['ref','refN','maxIt','bulb','skip','cyc','refCell','cF','sA','sB','sC','sx','ay'].forEach(function(n){U[n]=g.getUniformLocation(pr,n);});
       g.uniform1i(U.ref,0);
       var rt=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,rt);
       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
       g.pixelStorei(g.UNPACK_ALIGNMENT,1);
       cv.addEventListener('webglcontextlost',function(e){e.preventDefault();mbGpu.failed=true;mbGpu.job=null;});
-      mbGpu={g:g,U:U,cv:cv,fb:null,ot:null,W:0,H:0,job:null,budget:4e7,failed:false};
-    }catch(e){if(window.console)console.warn('Mandelbrot: no GPU path,',e.message);mbGpu={failed:true};}
+      var ri=g.getExtension('WEBGL_debug_renderer_info'),rn=ri?g.getParameter(ri.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);
+      mbGpu={g:g,U:U,cv:cv,fb:null,ot:null,W:0,H:0,job:null,budget:4e7,failed:false,renderer:String(rn)};
+    }catch(e){if(window.console)console.warn('Mandelbrot: no GPU path,',e.message);mbGpu={failed:true,why:e.message};}
   }
   // the card's result texture only ever grows; each job uses its top-left part
   function gpuTarget(G,W,H){
@@ -1774,11 +1781,15 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       g.enable(g.SCISSOR_TEST);G.W=TW;G.H=TH;}
     g.viewport(0,0,W,H);if(!G.buf||G.buf.length!==W*H*4)G.buf=new Float32Array(W*H*4);
   }
+  // One strip of rows. Two are always kept queued, so the card never sits waiting for the page to notice that
+  // one finished (it only looks once a frame); each is sized from the card's measured speed to ~6 ms, short
+  // enough that the screen's own drawing still gets through in between.
   function gpuStrip(G,J){
-    var g=G.g,rows=Math.max(1,Math.min(J.job.H-J.y,Math.round(G.budget/(J.job.W*Math.max(50,J.cost)))));
-    g.scissor(0,J.y,J.job.W,rows);g.drawArrays(g.TRIANGLES,0,3);J.y+=rows;J.sc=rows*J.job.W*Math.max(50,J.cost);J.st=performance.now();
-    J.sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();J.wait=0;
+    var g=G.g,per=J.job.W*Math.max(50,J.cost),rows=Math.max(1,Math.min(J.job.H-J.y,Math.round(G.budget/per)));
+    g.scissor(0,J.y,J.job.W,rows);g.drawArrays(g.TRIANGLES,0,3);J.y+=rows;
+    J.q.push({sync:g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),sc:rows*per});g.flush();
   }
+  function gpuFill(G,J){while(J.q.length<2&&J.y<J.job.H)gpuStrip(G,J);}
   function gpuStart(job,view,kind){
     var G=mbGpu,g=G.g,U=G.U;
     try{
@@ -1788,27 +1799,24 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.RG32F,4096,f32.length/8192,0,g.RG,g.FLOAT,f32);
       var s1=job.sx,s2=s1*s1,s3=s2*s1;
       g.uniform1i(U.refN,R.N);g.uniform1i(U.maxIt,job.maxIt);g.uniform2f(U.refCell,R.rc,R.rw);g.uniform1f(U.sx,job.sx);g.uniform1f(U.ay,job.sy/job.sx);
-      g.uniform2f(U.cF,job.rr,job.ri);g.uniform1i(U.bulb,job.sx>1e-5?1:0);g.uniform1i(U.skip,R.skip);
+      g.uniform2f(U.cF,job.rr,job.ri);g.uniform1i(U.bulb,job.sx>1e-5?1:0);g.uniform1i(U.cyc,job.sx>1e-6?1:0);g.uniform1i(U.skip,R.skip);
       g.uniform2f(U.sA,R.A[0]*s1,R.A[1]*s1);g.uniform2f(U.sB,R.B[0]*s2,R.B[1]*s2);g.uniform2f(U.sC,R.C[0]*s3,R.C[1]*s3);
       // cost guess per cell for strip sizing: about the step limit near the set, far less out in the open
-      G.job={job:job,view:view||job,kind:kind||'move',eng:eng,y:0,wait:0,sync:null,cost:Math.min(job.maxIt,200+job.maxIt*0.35),t0:performance.now()};
-      gpuStrip(G,G.job);return true;
+      G.job={job:job,view:view||job,kind:kind||'move',eng:eng,y:0,q:[],work:0,cost:Math.min(job.maxIt,200+job.maxIt*0.35),t0:performance.now()};
+      gpuFill(G,G.job);return true;
     }catch(e){if(window.console)console.warn('Mandelbrot GPU path off:',e.message);G.failed=true;G.job=null;return false;}
   }
   function gpuPoll(){
     var G=mbGpu,g=G.g,J=G.job;
     try{
-      var s=g.clientWaitSync(J.sync,0,0);
-      if(s===g.TIMEOUT_EXPIRED){J.wait++;return;}
-      if(s===g.WAIT_FAILED)throw new Error('wait failed');
-      g.deleteSync(J.sync);J.sync=null;
-      // strip size: grow while each finishes within a frame, shrink when one takes several
-      // strip size from measured speed: aim for ~8 ms of card time per strip (a long strip would hold up the
-      // screen's own drawing). Measured to the frame, so it errs on the small side; it only grows gently.
-      var sms=Math.max(4,performance.now()-J.st),want=J.sc/sms*8;
-      G.budget=Math.max(2e5,Math.min(G.budget*1.5,want));
-      if(J.eng!==eng||J.drop){G.job=null;return;}
-      if(J.y<J.job.H){gpuStrip(G,J);return;}
+      while(J.q.length){var s=g.clientWaitSync(J.q[0].sync,0,0);
+        if(s===g.TIMEOUT_EXPIRED)break;if(s===g.WAIT_FAILED)throw new Error('wait failed');
+        g.deleteSync(J.q[0].sync);J.work+=J.q.shift().sc;}
+      // the card's speed over this job so far (kept busy, so elapsed time is its working time)
+      var el=performance.now()-J.t0;if(J.work>0&&el>20){G.rate=J.work/el;G.budget=Math.max(2e5,Math.min(G.rate*6,G.budget*2));}
+      if(J.eng!==eng||J.drop){J.q.forEach(function(f){g.deleteSync(f.sync);});G.job=null;return;}
+      gpuFill(G,J);
+      if(J.q.length)return;
       G.job=null;var W=J.job.W,H=J.job.H,b=G.buf,nus=new Float32Array(W*H),hi=0,near=0,esc=0,cut=J.job.maxIt*0.7;
       g.readPixels(0,0,W,H,g.RGBA,g.FLOAT,b);
       for(var k=0;k<W*H;k++){nus[k]=b[k*4];var it=b[k*4+1];if(it>=0){esc++;if(it>hi)hi=it;if(it>cut)near++;}}
@@ -1817,10 +1825,11 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
   /* who computes next. Speed is measured as escape steps delivered per millisecond on moving frames; the slower
      side gets an occasional retry so a change (a busy machine, a cooled-down card) is noticed. */
-  var mbRate={gpu:0,cpu:0},mbLast=null,mbN=0,mbDone=0,mbDur=120,mbVel={x:0,y:0,z:0,re:0,im:0,sx:0,t:0};
+  var mbWho='',mbMs={},mbCells=0,mbRate={gpu:0,cpu:0},mbLast=null,mbN=0,mbDone=0,mbDur=120,mbVel={x:0,y:0,z:0,re:0,im:0,sx:0,t:0};
   function flatDone(J,nus,stats,who,exact){
     if(J.eng!==eng)return;mbDone++;
     var ms=Math.max(1,performance.now()-J.t0);
+    mbWho=who;mbMs[who]=mbMs[who]?mbMs[who]*0.7+ms*0.3:ms;mbCells=J.job.W*J.job.H;
     if(J.kind==='move'){var w=0,mi=J.job.maxIt;
       for(var k=0;k<nus.length;k+=7)w+=nus[k]>=0?nus[k]:mi*0.5;
       var r=w*7/ms;mbRate[who]=mbRate[who]?mbRate[who]*0.6+r*0.4:r;mbDur=mbDur*0.7+ms*0.3;}
@@ -1831,6 +1840,23 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   window.__mbStat=function(){return {rate:mbRate,gpu:!!(mbGpu&&!mbGpu.failed),exact:!!(mbLast&&mbLast.exact),margin:!!(mbLast&&mbLast.margin),jobs:mbN,done:mbDone,poolBusy:!!(mbPool&&mbPool.busy),gpuBusy:!!(mbGpu&&mbGpu.job),dur:mbDur,unk:eng.flatUnk?eng.flatUnk()/(cols*rows||1):0};};
   // same place on screen; a step limit that only wobbled (each result nudges it) doesn't count as a change,
   // only one that rose clearly (detail was being cut off)
+  /* ?stats in the address: what is computing the Mandelbrot here and how fast, to see whether the graphics card
+     is really used (a browser can quietly fall back to drawing in software) */
+  var statsOn=/[?&]stats\b/.test(location.search),statsEl=null;
+  function showStats(on){statsOn=on;if(on&&!statsEl)statsInit();if(statsEl)statsEl.style.display=on?'':'none';}
+  function statsInit(){
+    var d=statsEl=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:50;font:11px/1.45 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.78);padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(d);var fr=0,t0=performance.now(),fps=0;
+    (function loop(){fr++;var now=performance.now();if(now-t0>=500){fps=fr*1000/(now-t0);fr=0;t0=now;
+      var G=mbGpu||{},M=function(v){return v?(v/1000).toFixed(1)+'M':'-';};
+      d.textContent='graphics: '+(G.failed?'not used'+(G.why?' ('+G.why+')':(mbGpu?' (no WebGL2 float support)':'')):G.renderer||'?')+
+        '\nthreads: '+(mbPool&&!mbPool.failed?mbPool.w.length:'none')+'   last result by: '+(mbWho||'-')+
+        '\nspeed (steps/s)   gpu '+M(mbRate.gpu)+'  cpu '+M(mbRate.cpu)+
+        '\nms per result     gpu '+(mbMs.gpu?Math.round(mbMs.gpu):'-')+'  cpu '+(mbMs.cpu?Math.round(mbMs.cpu):'-')+
+        '\ngrid '+cols+'x'+rows+'  cells/result '+mbCells+'  fps '+fps.toFixed(0);}
+      requestAnimationFrame(loop);})();
+  }
+  if(statsOn)statsInit();
   function sameView(a,b){return a.W===b.W&&a.H===b.H&&b.maxIt<=a.maxIt*1.3&&a.p===b.p&&Math.abs(a.sx/b.sx-1)<1e-3&&
     Math.abs(a.re0-b.re0)<0.05*b.sx&&Math.abs(a.im0-b.im0)<0.05*b.sy;}
   // a job grown by l/r/t/b cells on each side
