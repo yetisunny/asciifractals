@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* moved: the old address sends you on, keeping the view in the link */if(location.hostname==='notes.yetisunny.nl')location.replace('https://asciifractals.yetisunny.nl/'+location.search+location.hash);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fractal Pyramid · ASCII</title>
@@ -370,10 +371,10 @@ function createPyramidAscii(opts){
        into that corner is a seamless loop. Like the vortex, every piece's look depends only on its size in the
        world: a spike grows out of the coastline as it passes a size threshold, so nothing ever pops. */
     KOCH=true;VIVID=true;K=3;LOGK=Math.log(3);R=opts.radius||14;N_OUT=[0,0.3,0.954];
-    KC={rise:onum(opts.rise,0.89,-1.5,1.5),depth:onum(opts.depth,0.55,0.1,5),spike:onum(opts.spike,1.6,0.2,1.6)};
+    KC={rise:onum(opts.rise,1.38,-1.5,1.5),depth:onum(opts.depth,1,0.1,5),spike:onum(opts.spike,1.6,0.2,3.2)};
     if(opts.bands==null)PB=2;if(opts.hue==null)HUE=0.33;   // its own colour defaults
     VT=[0,0,-0.24*R];                                 // look a little into the snowflake, so the corner sits low on screen
-    view={yaw:-0.011,pitch:0.726,dist:R*0.95,pmin:-0.35,pmax:1.52,speed:0.25};   // nearly face-on to the corner it dives into
+    view={yaw:-0.015,pitch:1.52,dist:R*0.95,pmin:-0.35,pmax:1.52,speed:0.25,pan:[-0.035,2.409,-2.943]};   // from almost straight above, looking a little off the corner
   }else if(mode==='dodeca'){
     /* Dodecahedron sponge ("dodecaflake"): a dodecahedron = 20 copies scaled by r = 1/(2+phi), one at each corner,
        each scaled about its corner. Copy 0 fixes corner v0, so zooming by 1/r about v0 maps the shape onto itself.
@@ -1390,9 +1391,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['detail','detail',0.2,4,0.05,1,'How many steps each point gets before it counts as inside (more: sharper edges deep down, slower)'],
     ['bands','colour bands',0,4,0.05,1,'How quickly colours cycle toward the edge of the set'],
     HUE_T,['sat','saturation',0,3,0.05,1.5,'How vivid the colours are']],
-   koch:[['rise','terrace rise',-1.5,1.5,0.01,0.89,'How much higher each spike sits than the slab it grows from (negative: steps down)'],
-    ['spike','spike length',0.2,1.6,0.01,1.6,'How far the spikes reach out (1: the classic snowflake)'],
-    ['depth','slab depth',0.1,5,0.05,0.55,'How thick each slab is'],
+   koch:[['rise','terrace rise',-1.5,1.5,0.01,1.38,'How much higher each spike sits than the slab it grows from (negative: steps down)'],
+    ['spike','spike length',0.2,3.2,0.01,1.6,'How far the spikes reach out (1: the classic snowflake)'],
+    ['depth','slab depth',0.1,5,0.05,1,'How thick each slab is'],
     ['bands','colour bands',0,4,1,2,'Colour cycles per zoom step (x3)'],
     ['hue','hue',0,1,0.01,0.33,'Shift all colours around the colour wheel'],['sat','saturation',0,3,0.05,1.6,'How vivid the colours are'],LIGHT_T,LINES_T],
    stairs:[['ring','lap shrink',0.2,0.75,0.005,0.355,'How much smaller each lap of the spiral is. Higher: more laps on screen'],
@@ -1407,7 +1408,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   /* Stored values are checked on the way in (clamped to today's ranges; unknown ones ignored, missing ones
      default). SVER guards against an update that changes what a fractal's settings mean or should start as:
      bump that fractal's number and anything stored under an older one is dropped, for that fractal only. */
-  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:4,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin
+  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:5,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin; koch 5: new view
   var STORE='asciifractals.settings',SET={},settingsReady=false;
   try{var sv=JSON.parse(localStorage.getItem(STORE)||'null'),sver=sv&&sv.ver||{};
     if(sv&&typeof sv==='object')Object.keys(SVER).forEach(function(m){
@@ -1459,7 +1460,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var yaw=0.7,pitch=0.28,vYaw=0,vPitch=0,Z=0,Zt=0,dist=10.7,time=0,pan=[0,0,0],vPan=[0,0,0],far=4.1;
   var DEF_FAR=4.1;                               // view distance to start with: three-quarters along its slider (1x to 5.1x)
   var camTouched=false;                          // has the viewer moved the camera since the last reset?
-  function resetCam(){fStop();if(eng.home){eng.home();Z=Zt=0;}yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=[0,0,0];vPan=[0,0,0];camTouched=false;}
+  function resetCam(){fStop();if(eng.home){eng.home();Z=Zt=0;}yaw=eng.view.yaw;pitch=eng.view.pitch;dist=eng.view.dist;vYaw=vPitch=0;pan=(eng.view.pan||[0,0,0]).slice();vPan=[0,0,0];camTouched=false;}
   var hintDefault=null,hintFlat=TOUCH?'drag: move \u00b7 pinch: zoom where you point \u00b7 double-tap: zoom here':'drag: move \u00b7 scroll: zoom where you point \u00b7 ? keys';
   function setMode(m){
     if(settingsReady&&eng&&eng.mode!==m)SET[eng.mode]=collectSettings();
@@ -1750,9 +1751,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function setRot(v){spinMul=+v;rotV.textContent=(Math.abs(spinMul)<0.005?'0':(+spinMul.toFixed(2)))+'\u00d7';}
   rotEl.addEventListener('input',function(e){setRot(e.target.value);vMarks();});
   resetOn(document.getElementById('rotL'),function(){rotEl.value=1;setRot(1);vMarks();});
-  resetOn(document.getElementById('zspL'),function(){zspEl.value=0;setZsp(0);vMarks();});
-  resetOn(document.getElementById('farL'),function(){far=DEF_FAR;document.getElementById('far').value=DEF_FAR;vMarks();});
-  resetOn(document.getElementById('fszL'),function(){fsz=DEF_FSZ;document.getElementById('fsz').value=fsz;layout();vMarks();});
+  // (each back to this fractal's own starting value)
+  resetOn(document.getElementById('zspL'),function(){var d=defaultSettings(eng.mode).spd;zspEl.value=d;setZsp(d);vMarks();});
+  resetOn(document.getElementById('farL'),function(){far=defaultSettings(eng.mode).view;document.getElementById('far').value=far;vMarks();});
+  resetOn(document.getElementById('fszL'),function(){fsz=defaultSettings(eng.mode).size;document.getElementById('fsz').value=fsz;layout();vMarks();});
   function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
   /* ---- fullscreen: real fullscreen + landscape lock where the browser allows it; otherwise the picture
      still fills the page (iPhone Safari and embedded views don't allow real fullscreen) ---- */
@@ -1848,7 +1850,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   // a fresh fractal's settings: the flat Mandelbrot holds still until asked (you pick where to dive); with
   // reduced motion asked for, nothing moves on its own
   function defaultSettings(m){
-    return {zoom:!reduce&&m!=='mandelbrot',spin:!reduce&&m!=='koch'&&m!=='jerusalem',col:true,turn:false,spd:0,rot:1,view:DEF_FAR,size:DEF_FSZ,lock:m==='stairs'};}   // the staircase is meant to be seen from its one magic angle
+    var K=m==='koch';                              // the snowflake: a faster zoom, everything in view, the finest text
+    return {zoom:!reduce&&m!=='mandelbrot',spin:!reduce&&m!=='koch'&&m!=='jerusalem',col:true,turn:false,spd:K?0.41:0,rot:1,view:K?5.1:DEF_FAR,size:K?3:DEF_FSZ,lock:m==='stairs'};}   // the staircase is meant to be seen from its one magic angle
   function collectSettings(){
     return {zoom:autoZoom,spin:autoSpin,col:colour,turn:twistOn,spd:+zspEl.value||0,rot:spinMul,view:far,size:fsz,lock:locked};}
   function applySettings(o){
@@ -2164,7 +2167,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
   /* ---- the address keeps the whole view (fractal, settings, camera angle/position, zoom depth),
      so a copied link opens exactly what you see ---- */
-  var SHARE_BASE='https://notes.yetisunny.nl/asciifractals/';
+  var SHARE_BASE='https://asciifractals.yetisunny.nl/';
   function r3(x){return Math.round(x*1000)/1000;}
   function viewHash(){
     var q=['m='+eng.mode,
@@ -2175,9 +2178,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(autoSpin!==dS.spin)q.push('spin='+(autoSpin?1:0));
     if(spinMul!==1)q.push('rot='+spinMul);
     if(!colour)q.push('col=0');
-    if(+zspEl.value)q.push('spd='+zspEl.value);
-    if(far!==DEF_FAR)q.push('view='+far);
-    if(fsz!==DEF_FSZ)q.push('size='+fsz);
+    if((+zspEl.value||0)!==dS.spd)q.push('spd='+zspEl.value);
+    if(far!==dS.view)q.push('view='+far);
+    if(fsz!==dS.size)q.push('size='+fsz);
     var tl=TWEAKS[eng.mode];
     if(tl&&tl.some(function(t){return TP[eng.mode][t[0]]!==t[5];}))q.push('v='+tl.map(function(t){return TP[eng.mode][t[0]];}).join(','));
     if(twistOn)q.push('turn=1');
@@ -2200,7 +2203,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     // a link holds everything that differs from the fractal's defaults; anything it leaves out is the default
     var dS=defaultSettings(eng.mode);
     applySettings({zoom:o.zoom!=null?o.zoom!=='0':dS.zoom,spin:o.spin!=null?o.spin!=='0':dS.spin,col:o.col!=='0',turn:o.turn==='1',
-      spd:num('spd',-1,1)||0,rot:(v=num('rot',-3,3))===null?1:v,view:(v=num('view',1,5.1))===null?DEF_FAR:v,size:(v=num('size',3,18))===null?DEF_FSZ:v});
+      spd:(v=num('spd',-1,1))===null?dS.spd:v,rot:(v=num('rot',-3,3))===null?1:v,view:(v=num('view',1,5.1))===null?dS.view:v,size:(v=num('size',3,18))===null?dS.size:v});
     if(o.c){var c=o.c.split(',').map(parseFloat);
       if(c.length===6&&c.every(isFinite)){yaw=c[0];pitch=c[1];dist=c[2];pan=[c[3],c[4],c[5]];vYaw=vPitch=0;camTouched=true;homeIdle=0;}}
     if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;}
