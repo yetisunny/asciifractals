@@ -2824,7 +2824,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
         yaw+=dy*e;pitch+=(eng.view.pitch-pitch)*e;vYaw*=0.8;vPitch*=0.8;}}
     }else{homeIdle=0;
       // locked: you can't move the camera, but auto-spin still turns it (not the staircase, whose lock holds its one angle)
-      if(locked&&!dragging&&autoSpin&&!eng.view.noSpin&&!eng.view.home)yaw+=0.2*spinMul*dt;}
+      if(locked&&autoSpin&&!eng.view.noSpin&&!eng.view.home)yaw+=0.2*spinMul*dt;}   // (even while you pinch or scroll to zoom)
     keyMove(dt);
     pitch=Math.max(eng.view.pmin,Math.min(eng.view.pmax,pitch));
     var t0=performance.now();
