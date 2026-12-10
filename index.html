@@ -210,7 +210,7 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
   <div class="quick" id="quick">
     <select id="qMode" aria-label="Fractal" title="Fractal (M)"></select>
     <button data-for="zin" aria-pressed="true" title="Keep zooming in (space: pause or play everything)">auto-zoom</button>
-    <button data-for="lock" aria-pressed="false" title="Lock the camera where it is; scrolling still zooms (L)">lock</button>
+    <button data-for="lock" aria-pressed="false" title="Lock the camera: dragging and keys no longer move it; scrolling still zooms and auto-spin still turns (L)">lock</button>
   </div>
   <button id="gear" aria-expanded="false" title="Settings (,)">settings</button>
   <button id="fs" title="Fullscreen (F)">fullscreen</button>
@@ -241,7 +241,7 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
         <option value="mandelbrot">mandelbrot</option>
       </select>
       <h4>display</h4>
-      <div class="row"><button class="t" id="col" aria-pressed="true">colour</button><button class="t" id="lock" aria-pressed="false" title="Lock the camera where it is; scrolling and pinching still zoom (L)">lock</button></div>
+      <div class="row"><button class="t" id="col" aria-pressed="true">colour</button><button class="t" id="lock" aria-pressed="false" title="Lock the camera: dragging and keys no longer move it (auto-spin still turns); scrolling and pinching still zoom (L)">lock</button></div>
       <label class="s" id="farL" title="How far out the big shapes stay visible before fading (double-click the name: reset)"><span>view distance</span><input id="far" type="range" min="1" max="5.1" step="0.05" value="4.1"><output id="farv">1×</output></label>
       <h4>motion</h4>
       <div class="row"><button class="t" id="zin" aria-pressed="true" title="Keep zooming in (space: pause or play everything)">auto-zoom</button><button class="t" id="spin" aria-pressed="true" title="Slowly turn around">auto-spin</button><button class="t" id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">turn</button></div>
@@ -1984,7 +1984,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   /* Stored values are checked on the way in (clamped to today's ranges; unknown ones ignored, missing ones
      default). SVER guards against an update that changes what a fractal's settings mean or should start as:
      bump that fractal's number and anything stored under an older one is dropped, for that fractal only. */
-  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:5,tree:8,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin; koch 5: new view
+  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:5,tree:10,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin; koch 5: new view
   var STORE='asciifractals.settings',SET={},settingsReady=false;
   try{var sv=JSON.parse(localStorage.getItem(STORE)||'null'),sver=sv&&sv.ver||{};
     if(sv&&typeof sv==='object')Object.keys(SVER).forEach(function(m){
@@ -2497,7 +2497,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   // reduced motion asked for, nothing moves on its own
   function defaultSettings(m){
     var K=m==='koch',TR=m==='tree';                // the snowflake: a faster zoom, everything in view, the finest text
-    if(TR)return {zoom:!reduce,spin:!reduce,col:true,turn:false,spd:-0.27,rot:1.35,view:3.75,size:8,lock:false};   // the tree: slowly turning, zooming out
+    if(TR)return {zoom:!reduce,spin:!reduce,col:true,turn:false,spd:-0.27,rot:1.35,view:3.75,size:DEF_FSZ<7?5:8,lock:true};   // (locked: the camera holds still, the star turns; phones: 5px text)   // the tree: slowly turning, zooming out
     return {zoom:!reduce&&m!=='mandelbrot',spin:!reduce&&m!=='koch'&&m!=='jerusalem'&&m!=='tree',col:true,turn:false,spd:K?0.41:0,rot:1,view:K?5.1:DEF_FAR,size:K?3:DEF_FSZ,lock:m==='stairs'};}   // the staircase is meant to be seen from its one magic angle
   function collectSettings(){
     return {zoom:autoZoom,spin:autoSpin,col:colour,turn:twistOn,spd:+zspEl.value||0,rot:spinMul,view:far,size:fsz,lock:locked};}
@@ -2822,7 +2822,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(eng.view.home){homeIdle+=dt;if(homeIdle>2.5&&!Object.keys(held).some(function(k){return held[k];})){
         var e=1-Math.exp(-dt*1.4),dy=Math.atan2(Math.sin(eng.view.yaw-yaw),Math.cos(eng.view.yaw-yaw));
         yaw+=dy*e;pitch+=(eng.view.pitch-pitch)*e;vYaw*=0.8;vPitch*=0.8;}}
-    }else homeIdle=0;
+    }else{homeIdle=0;
+      // locked: you can't move the camera, but auto-spin still turns it (not the staircase, whose lock holds its one angle)
+      if(locked&&!dragging&&autoSpin&&!eng.view.noSpin&&!eng.view.home)yaw+=0.2*spinMul*dt;}
     keyMove(dt);
     pitch=Math.max(eng.view.pmin,Math.min(eng.view.pmax,pitch));
     var t0=performance.now();
