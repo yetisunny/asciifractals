@@ -13,7 +13,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-
 <style>
 /* The interface font: Departure Mono by Helena Zhang (helenazhang.com), SIL Open Font License 1.1
    (https://openfontlicense.org), embedded so it also works offline. The fractal itself keeps the system monospace. */
@@ -78,6 +77,7 @@ body.panel #panel{visibility:visible;opacity:1;transition:transform .3s cubic-be
 #panel .tabs button[aria-selected=true]{color:var(--fg)}
 #panel .px{font-size:14px;padding:3px 9px}
 #panel .px:hover,#panel .tabs button:hover{color:var(--fg)}
+#panel .pin{flex:none;padding:0 14px 4px;border-bottom:1px solid var(--line)}
 #panel .pb{flex:1 1 auto;overflow-y:auto;padding:2px 14px 10px;overscroll-behavior:contain}
 #panel section{display:none}#panel section.on{display:block}
 #panel h4{margin:14px 0 6px;font-weight:400;font-size:11px;color:var(--mut);display:flex;gap:1ch;white-space:nowrap;overflow:hidden}
@@ -99,6 +99,16 @@ body.panel #panel{visibility:visible;opacity:1;transition:transform .3s cubic-be
 @media (pointer:coarse){#panel input[type=range]{pointer-events:none}#panel label.s{touch-action:pan-y}}
 #panel output{color:var(--fg);text-align:right;font-variant-numeric:tabular-nums}
 #panel .twb{display:flex;gap:6px;margin-top:12px}#panel .twb button{flex:1}
+/* look tab: rows with a picker (menu, colours, text) instead of a slider */
+#panel .lk{display:grid;grid-template-columns:13.5ch 1fr;align-items:center;gap:8px;min-height:30px;color:var(--mut);font-size:11px;white-space:nowrap}
+#panel .lk>span:first-child{overflow:hidden;text-overflow:ellipsis}
+#panel .lk select,#panel .lk input[type=text]{font:inherit;font-size:11px;color:var(--fg);background:#0e1119;border:1px solid var(--line);height:26px;padding:0 6px;min-width:0;width:100%;box-sizing:border-box}
+#panel .lk .sw{display:flex;gap:6px}
+#panel .lk input[type=color]{width:34px;height:24px;padding:0;border:1px solid var(--line);background:transparent;cursor:pointer}
+#panel .lk input[type=color]::-webkit-color-swatch-wrapper{padding:2px}#panel .lk input[type=color]::-webkit-color-swatch{border:0}
+#panel .lk input[type=color]::-moz-color-swatch{border:0}
+#lkPre button[aria-pressed=true]::before,#lkThm button[aria-pressed=true]::before{content:'(*) ';color:var(--acc)}
+@media (pointer:coarse){#panel .lk{min-height:40px;font-size:13px}#panel .lk select,#panel .lk input[type=text]{height:34px;font-size:13px}#panel .lk input[type=color]{width:44px;height:32px}}
 #panel .pf{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);flex:none}
 #panel .pf button{flex:1 1 auto;white-space:nowrap;padding:6px 8px}
 #mode{display:none}
@@ -107,8 +117,9 @@ body:not(.dock) #picker{display:none}
 body:not(.dock) #mode{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;height:44px;padding:0 10px;color:var(--fg);background:#0e1119;border:1px solid var(--line);border-radius:10px}
 /* while a slider is held, the panel turns see-through so the picture shows behind it (not when docked aside) */
 body.pdrag:not(.dock) #panel{background:transparent;border-color:transparent;box-shadow:none}
+body.pdrag:not(.dock) #panel .pin{border-color:transparent}
 body.pdrag:not(.dock) #panel .ph,body.pdrag:not(.dock) #panel .pf,body.pdrag:not(.dock) #panel h4,body.pdrag:not(.dock) #panel .chips,
-body.pdrag:not(.dock) #panel #mode,body.pdrag:not(.dock) #panel .row,body.pdrag:not(.dock) #panel .twb,
+body.pdrag:not(.dock) #panel #mode,body.pdrag:not(.dock) #panel .row,body.pdrag:not(.dock) #panel .twb,body.pdrag:not(.dock) #panel .lk,
 body.pdrag:not(.dock) #panel label.s:not(.on){opacity:0}
 body.pdrag:not(.dock) #panel label.s.on{text-shadow:0 0 4px #000,0 0 8px #000}   /* name and value stay readable over the picture */
 /* desk: docked on the right */
@@ -198,7 +209,7 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
   <span class="name" id="dims">pyramid.ascii</span>
   <div class="quick" id="quick">
     <select id="qMode" aria-label="Fractal" title="Fractal (M)"></select>
-    <button data-for="zin" aria-pressed="true" title="Keep zooming in (space)">auto-zoom</button>
+    <button data-for="zin" aria-pressed="true" title="Keep zooming in (space: pause or play everything)">auto-zoom</button>
     <button data-for="lock" aria-pressed="false" title="Lock the camera where it is; scrolling still zooms (L)">lock</button>
   </div>
   <button id="gear" aria-expanded="false" title="Settings (,)">settings</button>
@@ -210,8 +221,11 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
 <div class="mag" id="mag">×1</div>
 <aside id="panel" role="dialog" aria-label="Settings">
   <div class="ph"><i class="grip"></i>
-    <div class="tabs" role="tablist"><button id="tabView" role="tab" aria-selected="true">view</button><button id="tabShape" role="tab" aria-selected="false">shape</button></div>
+    <div class="tabs" role="tablist"><button id="tabView" role="tab" aria-selected="true">view</button><button id="tabShape" role="tab" aria-selected="false">shape</button><button id="tabLook" role="tab" aria-selected="false">look</button></div>
     <button class="px" id="pX" aria-label="Close settings" title="Close (Esc)">×</button></div>
+  <div class="pin">                                          <!-- always in reach, whichever tab is open -->
+    <label class="s" id="fszL" title="Character size (double-click the name: reset)"><span>text size</span><input id="fsz" type="range" min="3" max="18" step="1" value="7"><output id="fszv">11px</output></label>
+  </div>
   <div class="pb">
     <section id="pView" class="on">
       <h4>fractal</h4>
@@ -223,20 +237,40 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
         <option value="dodeca">dodecahedron sponge</option>
         <option value="stairs">impossible staircase</option>
         <option value="koch">koch snowflake</option>
+        <option value="tree">fractal christmas</option>
         <option value="mandelbrot">mandelbrot</option>
       </select>
       <h4>display</h4>
       <div class="row"><button class="t" id="col" aria-pressed="true">colour</button><button class="t" id="lock" aria-pressed="false" title="Lock the camera where it is; scrolling and pinching still zoom (L)">lock</button></div>
       <label class="s" id="farL" title="How far out the big shapes stay visible before fading (double-click the name: reset)"><span>view distance</span><input id="far" type="range" min="1" max="5.1" step="0.05" value="4.1"><output id="farv">1×</output></label>
-      <label class="s" id="fszL" title="Character size (double-click the name: reset)"><span>text size</span><input id="fsz" type="range" min="3" max="18" step="1" value="7"><output id="fszv">11px</output></label>
       <h4>motion</h4>
-      <div class="row"><button class="t" id="zin" aria-pressed="true" title="Keep zooming in (space)">auto-zoom</button><button class="t" id="spin" aria-pressed="true" title="Slowly turn around">auto-spin</button><button class="t" id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">turn</button></div>
+      <div class="row"><button class="t" id="zin" aria-pressed="true" title="Keep zooming in (space: pause or play everything)">auto-zoom</button><button class="t" id="spin" aria-pressed="true" title="Slowly turn around">auto-spin</button><button class="t" id="twist" aria-pressed="false" title="Staircase: slowly turn the view as you zoom (T)" style="display:none">turn</button></div>
       <label class="s" id="zspL" title="Auto-zoom speed, 0.2x to 12x (double-click the name: reset)"><span>zoom speed</span><input id="zsp" type="range" min="-1" max="1" step="0.01" value="0"><output id="zspv">1×</output></label>
       <label class="s" id="rotL" title="Auto-spin speed, negative: the other way (double-click the name: reset)"><span>spin speed</span><input id="spinr" type="range" min="-3" max="3" step="0.05" value="1"><output id="rotv">1×</output></label>
     </section>
     <section id="pShape">
       <div id="twRows"></div>
       <div class="twb"><button id="twRnd" title="A random shape">random</button></div>
+    </section>
+    <section id="pLook">
+      <h4>presets</h4>
+      <div class="chips" id="lkPre"></div>
+      <h4>themes</h4>
+      <div class="chips" id="lkThm"></div>
+      <h4>colours</h4>
+      <div class="lk"><span>palette</span><select id="lkPal" aria-label="Palette"></select></div>
+      <div class="lk" title="Your own palette: the colours blend into each other in a loop"><span>colours</span><span class="sw"><input type="color" id="lkC0" aria-label="Colour 1"><input type="color" id="lkC1" aria-label="Colour 2"><input type="color" id="lkC2" aria-label="Colour 3"></span></div>
+      <div class="lk"><span>background</span><span class="sw"><input type="color" id="lkBg" aria-label="Background colour"></span></div>
+      <h4>characters</h4>
+      <div class="lk"><span>characters</span><select id="lkCh" aria-label="Characters"></select></div>
+      <div class="lk" id="lkChtL" title="Type your own characters, from faint to bold"><span>your own</span><input id="lkCht" type="text" maxlength="24" spellcheck="false" autocomplete="off" placeholder="faint to bold, e.g. .oO@" aria-label="Your own characters"></div>
+      <h4>stars</h4>
+      <div id="lkStars"></div>
+      <div class="lk"><span>star colour</span><span class="sw"><input type="color" id="lkSc" aria-label="Star colour"></span></div>
+      <div class="lk"><span>star style</span><select id="lkSs" aria-label="Star style"></select></div>
+      <h4>tone</h4>
+      <div id="lkTone"></div>
+      <div class="twb"><button id="lkRst" title="Back to the original look">reset look</button></div>
     </section>
   </div>
   <div class="pf"><button id="rst" title="Camera back to the start (R)">reset view</button><button id="rstS" title="This fractal's settings and shape back to how it starts">reset settings</button><button id="share" title="Copy a link to exactly this view and these settings">share</button></div>
@@ -261,12 +295,22 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
    shrink away and colours/outlines blend parent -> own, so the loop is seamless. */
 function createPyramidAscii(opts){
   opts=opts||{};
-  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs'||opts.mode==='koch'||opts.mode==='mandelbrot')?opts.mode:'pyramid';
+  var mode=(opts.mode==='jerusalem'||opts.mode==='vortex'||opts.mode==='dodeca'||opts.mode==='stairs'||opts.mode==='koch'||opts.mode==='tree'||opts.mode==='mandelbrot')?opts.mode:'pyramid';
   var RAMP=' .,:;-=+*#%@';
+  /* the look (shared by every fractal, changed live by the page): lut = a colour gradient that replaces the built-in
+     colour wheel, bg = background colour, ramp = the characters from dim to bright, stars = how many (1: the usual),
+     twinkle = twinkle speed, starRamp = the star characters from faint to bright */
+  var LK=opts.look||{},CP=[0,0,0];
+  function cpal(u){                             // colour at a place u on the colour wheel (whole numbers: same colour)
+    var L=LK.lut;
+    if(!L){var T=6.2831853;CP[0]=0.55+0.42*Math.cos(T*u);CP[1]=0.50+0.38*Math.cos(T*(u+0.33));CP[2]=0.58+0.40*Math.cos(T*(u+0.67));return;}
+    var n=L.length/3,x=(u-Math.floor(u))*n,i=Math.floor(x),f=x-i,j=(i+1)%n;i=i%n;
+    CP[0]=L[i*3]+(L[j*3]-L[i*3])*f;CP[1]=L[i*3+1]+(L[j*3+1]-L[i*3+1])*f;CP[2]=L[i*3+2]+(L[j*3+2]-L[i*3+2])*f;
+  }
   // per-instance: centre C, own half-size OHb, parent centre P, parent half-size PHb,
   // ghost anchor offset AO (ghosts shrink toward centre+AO), ghost flag G
   var C=[],P=[],AO=[],G=[],OHb=[],PHb=[],SK=[];   // SK: a ghost followed by SK children of the same leaf
-  var VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null,KOCH=false,KC=null,FLAT=false,FS=null;
+  var TREE=false,TC=null,VHUE=0,VBANDS=0.55,K,LOGK,R,view,N_OUT,VIVID=false,VORTEX=false,VMAPS,VP,VQ,VROOTR,BUILD=null,VT=null,DODECA=false,DD=null,STAIRS=false,ST=null,KOCH=false,KC=null,FLAT=false,FS=null;
   function onum(v,d,lo,hi){if(v==null||v==='')return d;v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;}
   var HUE=onum(opts.hue,0,-1,2),LINE=onum(opts.lines,0.45,0,0.95),LIGHT=onum(opts.light,0,-180,180),
       PB=Math.round(onum(opts.bands,1,0,6)),PTILT=onum(opts.tilt,0.12,-1.5,1.5),SAT=1;
@@ -374,7 +418,20 @@ function createPyramidAscii(opts){
     KC={rise:onum(opts.rise,1.38,-1.5,1.5),depth:onum(opts.depth,1,0.1,5),spike:onum(opts.spike,1.6,0.2,3.2)};
     if(opts.bands==null)PB=2;if(opts.hue==null)HUE=0.33;   // its own colour defaults
     VT=[0,0,-0.24*R];                                 // look a little into the snowflake, so the corner sits low on screen
-    view={yaw:-0.015,pitch:1.52,dist:R*0.95,pmin:-0.35,pmax:1.52,speed:0.25,pan:[-0.035,2.409,-2.943]};   // from almost straight above, looking a little off the corner
+    view={yaw:-Math.PI,pitch:1.52,dist:R*0.95,pmin:-0.35,pmax:1.52,speed:0.25,pan:[0,2.663,3.121]};   // from almost straight above, looking a little off the corner
+  }else if(mode==='tree'){
+    /* Fractal tree: a three-sided pyramid (tetrahedron) made of four half-size pyramids, forever (the Sierpinski
+       tetrahedron), with a Koch snowflake star on top, standing on a Menger sponge pot. The three stay put; zooming
+       magnifies the fractal inside each one (see treeDraw). As a pyramid grows on screen its four children slide out of it (from all four overlapping it to
+       their own corners), so detail grows in instead of popping. */
+    TREE=true;VIVID=true;K=2;LOGK=Math.LN2;R=opts.radius||14;N_OUT=[0,0,0];
+    TC={star:onum(opts.star,0.15,0,0.6),pot:Math.round(onum(opts.pot,1,0,3)),tw:onum(opts.tw,0.5,0.15,1.2),th:onum(opts.th,1,0.4,3),tin:onum(opts.tin,0,0,2),snow:onum(opts.snow,1,0,6),fall:onum(opts.fall,1,0,4),wind:onum(opts.wind,0,-3,3),sway:onum(opts.sway,1,0,4),flake:onum(opts.flake,1,0.3,5),fine:onum(opts.fine,0,0,2),xmas:onum(opts.xmas,1,0,1)>=0.5,baub:onum(opts.baub,1.4,0,2),drop:onum(opts.drop,0.19,-0.5,1.5),sspin:onum(opts.sspin,-0.5,-3,3),sray:onum(opts.sray,1.02,0.3,2.5),sthk:onum(opts.sthk,1.06,0.3,2),score:onum(opts.score,1.24,0.4,2.5),szoom:onum(opts.szoom,1,0,4),sdet:onum(opts.sdet,3,0.3,3),rug:onum(opts.rug,1,0,2),rpat:onum(opts.rpat,1,0,2),rfr:onum(opts.rfr,1,0,3),rgold:onum(opts.rgold,1,0,1.5),flakes:[]};
+    // snow: flakes scattered through a tall box around the tree (their own fixed random sequence), falling and drifting
+    (function(){var s=12345;function rnd(){s=(s*16807)%2147483647;return s/2147483647;}
+      for(var i=0;i<20000;i++)TC.flakes.push([rnd(),rnd(),rnd(),rnd(),rnd()]);})();
+    if(opts.bands==null)PB=1;if(opts.hue==null)HUE=0.64;          // green, with a little colour variation per size
+    VT=[0,-R*0.43,0];                                             // look a little below the top, so the star sits high
+    view={yaw:0.3,pitch:0.24,dist:R*2.2,pmin:-0.3,pmax:1.45,speed:0.3};
   }else if(mode==='dodeca'){
     /* Dodecahedron sponge ("dodecaflake"): a dodecahedron = 20 copies scaled by r = 1/(2+phi), one at each corner,
        each scaled about its corner. Copy 0 fixes corner v0, so zooming by 1/r about v0 maps the shape onto itself.
@@ -456,16 +513,16 @@ function createPyramidAscii(opts){
 
   function pal(x,y,z,out,o){
     var r=Math.sqrt(x*x+y*y+z*z)||1e-4,u=PB*Math.log(r)/LOGK;u=u-Math.floor(u)+PTILT*(y/r)+HUE;   // whole bands per loop: seamless
-    var T=6.2831853;
-    out[o]  =Math.min(1,Math.max(0,0.55+0.42*Math.cos(T*(u))));
-    out[o+1]=Math.min(1,Math.max(0,0.50+0.38*Math.cos(T*(u+0.33))));
-    out[o+2]=Math.min(1,Math.max(0,0.58+0.40*Math.cos(T*(u+0.67))));
+    cpal(u);
+    out[o]  =Math.min(1,Math.max(0,CP[0]));
+    out[o+1]=Math.min(1,Math.max(0,CP[1]));
+    out[o+2]=Math.min(1,Math.max(0,CP[2]));
     if(VIVID){                                   // richer colours: push each channel away from the pixel's grey
       var gy=(out[o]+out[o+1]+out[o+2])/3;
       for(var q=0;q<3;q++)out[o+q]=Math.min(1,Math.max(0,gy+(out[o+q]-gy)*SAT+0.06));
     }else if(SAT!==1){var gy2=(out[o]+out[o+1]+out[o+2])/3;for(var q2=0;q2<3;q2++)out[o+q2]=Math.min(1,Math.max(0,gy2+(out[o+q2]-gy2)*SAT));}
   }
-  SAT=onum(opts.sat,STAIRS?1.3:FLAT?1.5:(VIVID||VORTEX)?1.6:1,0,3);
+  SAT=onum(opts.sat,(STAIRS||TREE)?1.3:FLAT?1.5:(VIVID||VORTEX)?1.6:1,0,3);
   var N=0,colP,colO,genR=0;
   function rebuild(Rg){                         // (re)generate the pieces out to radius Rg
     C=[];P=[];AO=[];G=[];OHb=[];PHb=[];SK=[];
@@ -475,8 +532,9 @@ function createPyramidAscii(opts){
     C=Float64Array.from(C);P=Float64Array.from(P);AO=Float64Array.from(AO);G=Uint8Array.from(G);OHb=Float64Array.from(OHb);PHb=Float64Array.from(PHb);SK=Uint8Array.from(SK);
     N=G.length;colP=new Float32Array(N*3);colO=new Float32Array(N*3);
     buildChunks();
-    for(var i=0;i<N;i++){pal(P[i*3],P[i*3+1],P[i*3+2],colP,i*3);pal(C[i*3],C[i*3+1],C[i*3+2],colO,i*3);}
+    recolor();
   }
+  function recolor(){if(colP)for(var i=0;i<N;i++){pal(P[i*3],P[i*3+1],P[i*3+2],colP,i*3);pal(C[i*3],C[i*3+1],C[i*3+2],colO,i*3);}}
   /* Chunks: runs of ~160 consecutive pieces (whole leaf groups, which are spatially close because they come
      from a depth-first build) with a bounding sphere. A chunk that is entirely off-screen or past the fade is
      skipped in one test. The test is conservative, so the picture is exactly the same, just faster. */
@@ -516,7 +574,7 @@ function createPyramidAscii(opts){
   if(mode==='jerusalem'){LX=0.42;LY=0.88;LZ=0.2;LA=0.24;LD=0.8;}   // three faces of a corner get clearly different brightness
   if(LIGHT){var la=LIGHT*Math.PI/180,lc=Math.cos(la),ls=Math.sin(la),lx0=LX;LX=lc*lx0-ls*LZ;LZ=ls*lx0+lc*LZ;}   // swing the light around
   var ll=Math.hypot(LX,LY,LZ);LX/=ll;LY/=ll;LZ/=ll;
-  var BG=[11,13,20];
+  var BG=LK.bg||[11,13,20];
 
   /* state: {Z, yaw, pitch, dist, time}. Returns {W,H,lum,rgb} */
   /* ---- flat Mandelbrot ---- */
@@ -778,7 +836,7 @@ function createPyramidAscii(opts){
     function shade(v){
       if(v<0){SH[0]=SH[1]=SH[2]=SH[3]=0;return;}                    // inside the set: empty
       var tt=Math.max(0,Math.min(1,(v-nmin)/nrng)),L=0.2+0.8*Math.pow(tt,0.45);
-      var u=BND*v+HUE,c1=0.55+0.42*Math.cos(T*u),c2=0.50+0.38*Math.cos(T*(u+0.33)),c3=0.58+0.40*Math.cos(T*(u+0.67));
+      var u=BND*v+HUE;cpal(u);var c1=CP[0],c2=CP[1],c3=CP[2];
       var gy=(c1+c2+c3)/3;c1=Math.min(1,Math.max(0,gy+(c1-gy)*SAT+0.05));c2=Math.min(1,Math.max(0,gy+(c2-gy)*SAT+0.05));c3=Math.min(1,Math.max(0,gy+(c3-gy)*SAT+0.05));
       var br=0.5+0.5*Math.sqrt(tt);SH[0]=L;SH[1]=c1*br;SH[2]=c2*br;SH[3]=c3*br;
     }
@@ -926,7 +984,7 @@ function createPyramidAscii(opts){
           // colour is a fixed log-spiral field in space (any function of position is seamless here);
           // the cubes stream through it as they turn, and side blooms are offset in hue
           var u=VBANDS*Math.log(Math.max(dist,1e-3))+Math.atan2(b[2],b[0])/6.2831853+0.22*last+VHUE,T=6.2831853;
-          var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+          cpal(u);var cr=CP[0],cg=CP[1],cb=CP[2];
           var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.06));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.06));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.06));
           cube(M,b,0,cr,cg,cb,fd);
         }
@@ -1094,7 +1152,7 @@ function createPyramidAscii(opts){
           var big=Math.min(1,Math.max(0,(px1-BIG0*H)/(BIG1*H))),small=1-Math.min(1,Math.max(0,(px1-0.35)/1.2));   // fades once very big on screen
           var fd=Math.max(big*big*(3-2*big),small);if(fd>0.995)continue;
           var u=PB*i/NS+HUE;                                          // whole bands per lap: seamless
-          var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+          cpal(u);var cr=CP[0],cg=CP[1],cb=CP[2];
           var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
           // near (outer, higher) steps thin from pillars into slabs as they grow, so they don't cover the spiral
           var th=Math.min(1,Math.max(0,(px1-0.06*H)/(0.16*H)));th=th*th*(3-2*th);
@@ -1169,7 +1227,7 @@ function createPyramidAscii(opts){
         // whole bands per x3, plus the angle around the corner and its height -- all unchanged by the x3 loop, so seamless
         var cxl=(ax+bx+cx2)/3,czl=(az+bz+cz2)/3,dl=Math.hypot(cxl,czl)||1e-9;
         var u=PB*Math.log(dl)/LOGK+0.45*Math.atan2(cxl,-czl)/T+0.9*top/dl+HUE;
-        var cr=0.55+0.42*Math.cos(T*u),cg=0.50+0.38*Math.cos(T*(u+0.33)),cb=0.58+0.40*Math.cos(T*(u+0.67));
+        cpal(u);var cr=CP[0],cg=CP[1],cb=CP[2];
         var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
         var P=[[ax,az],[bx,bz],[cx2,cz2]],yt=top*Kt,yb=bot*Kt,mx=(ax+bx+cx2)/3,mz=(az+bz+cz2)/3;
         for(var i=0;i<3;i++){WX[i]=P[i][0]*Kt;WY[i]=yt;WZ[i]=P[i][1]*Kt;}
@@ -1221,6 +1279,386 @@ function createPyramidAscii(opts){
         if(nx*((e[0]+e[2])/2-gx)+nz*((e[1]+e[3])/2-gz)<0){nx=-nx;nz=-nz;}
         edge(e[0],e[1],e[2],e[3],0,nx,nz);});
     }
+    function treeDraw(){
+      var Kt=Math.pow(K,t),WS=R*0.5,SC=Kt*WS,T=6.2831853,STAR=TC.star;
+      // detail down to pyramids about 4 rows tall where the camera looks: finer reads as thin lace in characters
+      var w0=Math.max(R*0.004,4*D/FY*(st.lod||1)),w1=w0*2.5,lw0=Math.log(w0),lw1=Math.log(w1),cap=20000*far,count=0;
+      var POT=TC.pot>0,WOOD=false,VSY=1,CPN=[0,1,0],CPD=-1e9,TOFF=0,DZ=0,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(function(v){return (v+0.5)/16;});
+      var NEAR=0.05;
+      var CXs=new Float64Array(8),CYs=new Float64Array(8),CZs=new Float64Array(8);
+      var QX=new Float64Array(8),QY=new Float64Array(8),QZ=new Float64Array(8),QR=new Uint8Array(8),EL=new Float64Array(8);
+      function poly(n,wx,wy,wz,nx,ny,nz,cr,cg,cb,Lfix,noLine){       // world-space convex polygon -> pixels
+        if(nx*(px-wx[0])+ny*(py-wy[0])+nz*(pz-wz[0])<=0)return;     // facing away
+        var m=0,i,k;
+        for(i=0;i<n;i++){var X=wx[i]-px,Y=wy[i]-py,Zz=wz[i]-pz;CXs[i]=X*rx+Y*ry+Zz*rz;CYs[i]=X*ux+Y*uy+Zz*uz;CZs[i]=X*fx+Y*fy+Zz*fz;}
+        for(i=0;i<n;i++){k=(i+1)%n;var ai=CZs[i]>=NEAR,bk=CZs[k]>=NEAR;
+          if(ai){QX[m]=CXs[i];QY[m]=CYs[i];QZ[m]=CZs[i];QR[m]=bk&&!noLine?1:0;m++;}
+          if(ai!==bk){var f=(NEAR-CZs[i])/(CZs[k]-CZs[i]);QX[m]=CXs[i]+f*(CXs[k]-CXs[i]);QY[m]=CYs[i]+f*(CYs[k]-CYs[i]);QZ[m]=NEAR;QR[m]=ai&&!noLine?0:(noLine?0:1);m++;}}
+        if(m<3)return;
+        var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+        for(i=0;i<m;i++){var zc=QZ[i];QX[i]=cx+QX[i]/zc*FX;QY[i]=cy-QY[i]/zc*FY;
+          if(QX[i]<minX)minX=QX[i];if(QX[i]>maxX)maxX=QX[i];if(QY[i]<minY)minY=QY[i];if(QY[i]>maxY)maxY=QY[i];}
+        if(maxX<0||minX>W||maxY<0||minY>H)return;
+        if(LOD&&maxX-minX<0.3&&maxY-minY<0.3)return;
+        var a1=QX[1]-QX[0],a2=QY[1]-QY[0],b1=QX[m-1]-QX[0],b2=QY[m-1]-QY[0],det=a1*b2-a2*b1;if(Math.abs(det)<1e-9)return;
+        var i0=1/QZ[0],i1=1/QZ[1],i2=1/QZ[m-1],gA=((i1-i0)*b2-(i2-i0)*a2)/det,gB=((i2-i0)*a1-(i1-i0)*b1)/det,gC=i0-gA*QX[0]-gB*QY[0];
+        var sgn=det>0?1:-1;
+        for(i=0;i<m;i++){k=(i+1)%m;EL[i]=Math.hypot(QX[k]-QX[i],QY[k]-QY[i])||1e-9;}
+        var L=Lfix||(LA+LD*Math.max(0,nx*LX+ny*LY+nz*LZ)+0.16*Math.max(0,-(nx*fx+ny*fy+nz*fz)));
+        L=0.42+0.62*L;                                                // lit brighter than the other fractals: bold characters, not thin ones
+        var x0=Math.max(0,Math.floor(minX)),x1=Math.min(W-1,Math.ceil(maxX)),y0=Math.max(0,Math.floor(minY)),y1=Math.min(H-1,Math.ceil(maxY));
+        var bgr=BG[0]/255,bgg=BG[1]/255,bgb=BG[2]/255;
+        for(var yy=y0;yy<=y1;yy++){var pyc=yy+0.5;
+          for(var xx=x0;xx<=x1;xx++){var pxc=xx+0.5,inside=true,edge=1e9;
+            for(i=0;i<m;i++){k=(i+1)%m;var d=sgn*((QX[k]-QX[i])*(pyc-QY[i])-(QY[k]-QY[i])*(pxc-QX[i]));if(d<0){inside=false;break;}
+              if(QR[i]&&EL[i]>3){d/=EL[i];if(d<edge)edge=d;}}
+            if(!inside)continue;
+            if(DZ>0&&DZ>BAY[(yy&3)*4+(xx&3)])continue;                     // dissolving (screen-door)
+            var iz=gA*pxc+gB*pyc+gC;if(iz<=0)continue;var z=1/iz,kk=yy*W+xx;
+            if(z>=zbuf[kk])continue;
+            var lx=(pxc-cx)/FX*z,ly=(cy-pyc)/FY*z;
+            var qx=px+rx*lx+ux*ly+fx*z,qy=py+ry*lx+uy*ly+fy*z,qz=pz+rz*lx+uz*ly+fz*z,dd=Math.sqrt(qx*qx+qy*qy+qz*qz);
+            if(qx*CPN[0]+qy*CPN[1]+qz*CPN[2]<CPD)continue;                  // cut off: past the base of a magnified pyramid
+            if(dd>=fadeB)continue;
+            var fd=Math.max(0,(dd-fadeA)/(fadeB-fadeA));fd=fd*fd*(3-2*fd);
+            var o=edge<0.7?1-LINE:1,Lf=L*(1-fd);
+            zbuf[kk]=z;lum[kk]=Lf*o;rgb[kk*3]=(cr*Lf+bgr*fd)*o;rgb[kk*3+1]=(cg*Lf+bgg*fd)*o;rgb[kk*3+2]=(cb*Lf+bgb*fd)*o;
+          }}
+      }
+      var WX=new Float64Array(4),WY=new Float64Array(4),WZ=new Float64Array(4),CL=[0,0,0];
+      // christmas colours (instead of the palette): a pine-green tree, a gold star, a red pot, red/white/green/blue presents
+      var XM=TC.xmas,XG1=[0.06,0.36,0.16],XG2=[0.25,0.78,0.36],XMAP={0.2:[1,0.78,0.22],0.31:[0.78,0.1,0.13],0.36:[0.92,0.16,0.18],
+        0.69:[0.93,0.93,0.97],0.56:[0.14,0.62,0.3],0.86:[0.2,0.36,0.9],0.06:[0.72,0.1,0.32]};
+      function colour(sw,off){                                   // by size only (whole cycles per x2), so the loop is seamless
+        var u=HUE+off+(off?0.015:0.05)*PB*Math.sin(T*Math.log(sw/WS)/LOGK);
+        if(XM){if(off){CP[0]=1;CP[1]=0.8;CP[2]=0.25;}
+          else{var t5=0.5+0.5*Math.min(1,0.6*PB)*Math.sin(T*Math.log(sw/WS)/LOGK);for(var q5=0;q5<3;q5++)CP[q5]=XG1[q5]+(XG2[q5]-XG1[q5])*t5;}}
+        else cpal(u);   // a little by size: whole cycles per x2, so seamless (the star: barely)
+        var cr=CP[0],cg=CP[1],cb=CP[2],gy=(cr+cg+cb)/3;
+        CL[0]=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));CL[1]=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));CL[2]=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
+      }
+      function face(V,a,b,c2,gx,gy,gz){                            // one side of a solid pyramid (world corners in V)
+        WX[0]=V[a*3];WY[0]=V[a*3+1];WZ[0]=V[a*3+2];WX[1]=V[b*3];WY[1]=V[b*3+1];WZ[1]=V[b*3+2];WX[2]=V[c2*3];WY[2]=V[c2*3+1];WZ[2]=V[c2*3+2];
+        var e1x=WX[1]-WX[0],e1y=WY[1]-WY[0],e1z=WZ[1]-WZ[0],e2x=WX[2]-WX[0],e2y=WY[2]-WY[0],e2z=WZ[2]-WZ[0];
+        var nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x,nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+        if(nx*(WX[0]-gx)+ny*(WY[0]-gy)+nz*(WZ[0]-gz)<0){nx=-nx;ny=-ny;nz=-nz;}
+        poly(3,WX,WY,WZ,nx,ny,nz,CL[0],CL[1],CL[2]);
+      }
+      var SV=new Float64Array(12);
+      function solid(V,sw){
+        count++;colour(sw,TOFF);
+        var gx=(V[0]+V[3]+V[6]+V[9])/4,gy=(V[1]+V[4]+V[7]+V[10])/4,gz=(V[2]+V[5]+V[8]+V[11])/4;
+        face(V,0,1,2,gx,gy,gz);face(V,0,2,3,gx,gy,gz);face(V,0,3,1,gx,gy,gz);face(V,1,3,2,gx,gy,gz);
+      }
+      var SPX=0;
+      var PCOFF=0.31;
+      function potColour(lev){                                       // warm red-brown: further round the palette from the tree's green;
+        if(WOOD){CP[0]=0.68;CP[1]=0.44;CP[2]=0.22;}else{            // wood: brown whatever the palette
+        var u=HUE+PCOFF,xc=XM&&XMAP[PCOFF];if(xc){CP[0]=xc[0];CP[1]=xc[1];CP[2]=xc[2];}else cpal(u);}   // (one colour: depth shading tells the copies apart)
+        var cr=CP[0],cg=CP[1],cb=CP[2],gy=(cr+cg+cb)/3;
+        CL[0]=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));CL[1]=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));CL[2]=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
+      }
+      // a box at brightness BK; faces sunk into the pot (hole walls, the sponge inside) are darker the deeper they sit
+      var BK=1,PO=[0,0,0,0,0,0],PD=1,PD2=0,PLN=false;
+      function bf(n,nx,ny,nz,pl){
+        var dp=nx>0?PO[3]-pl:nx<0?pl-PO[0]:ny>0?PO[4]-pl:ny<0?pl-PO[1]:nz>0?PO[5]-pl:pl-PO[2];
+        var k=BK*(1-0.62*Math.min(1,Math.max(0,dp)/PD));
+        if(PD2){var d2=nx>0?PB0[3]-pl:nx<0?pl-PB0[0]:ny>0?PB0[4]-pl:ny<0?pl-PB0[1]:nz>0?PB0[5]-pl:pl-PB0[2];   // and sunk into its little cube
+          k*=1-0.78*Math.min(1,Math.max(0,d2)/PD2);}
+        if(ROT){for(var q=0;q<n;q++){var dx=WX[q]-RCX,dz=WZ[q]-RCZ;RX[q]=RCX+dx*RCA-dz*RSA;RZ[q]=RCZ+dx*RSA+dz*RCA;}   // a turned present
+          poly(n,RX,WY,RZ,nx*RCA-nz*RSA,ny,nx*RSA+nz*RCA,CL[0]*k,CL[1]*k,CL[2]*k,0,PLN);return;}
+        poly(n,WX,WY,WZ,nx,ny,nz,CL[0]*k,CL[1]*k,CL[2]*k,0,PLN);}
+      var ROT=false,RCX=0,RCZ=0,RCA=1,RSA=0,RX=new Float64Array(8),RZ=new Float64Array(8);
+      function boxd(x0,y0,z0,x1,y1,z1){
+        if(x1<=x0||y1<=y0||z1<=z0)return;
+        WX[0]=x0;WY[0]=y1;WZ[0]=z0;WX[1]=x1;WY[1]=y1;WZ[1]=z0;WX[2]=x1;WY[2]=y1;WZ[2]=z1;WX[3]=x0;WY[3]=y1;WZ[3]=z1;bf(4,0,1,0,y1);
+        WY[0]=WY[1]=WY[2]=WY[3]=y0;bf(4,0,-1,0,y0);
+        WX[0]=x0;WY[0]=y0;WZ[0]=z1;WX[1]=x1;WY[1]=y0;WZ[1]=z1;WX[2]=x1;WY[2]=y1;WZ[2]=z1;WX[3]=x0;WY[3]=y1;WZ[3]=z1;bf(4,0,0,1,z1);
+        WZ[0]=WZ[1]=WZ[2]=WZ[3]=z0;bf(4,0,0,-1,z0);
+        WX[0]=x1;WY[0]=y0;WZ[0]=z0;WX[1]=x1;WY[1]=y0;WZ[1]=z1;WX[2]=x1;WY[2]=y1;WZ[2]=z1;WX[3]=x1;WY[3]=y1;WZ[3]=z0;bf(4,1,0,0,x1);
+        WX[0]=WX[1]=WX[2]=WX[3]=x0;bf(4,-1,0,0,x0);
+      }
+      /* the pot: a Menger sponge (a cube made of the 20 of its 27 thirds that aren't a face middle or the centre, and
+         so on, with real holes right through). */
+      var PCX=0,PCY=0,PCZ=0;
+      function sponge(x0,y0,z0,s,dep){                               // a plain Menger sponge cube, cut to PB0
+        if(count>cap)return;
+        if(x0>=PB0[3]||y0>=PB0[4]||z0>=PB0[5]||x0+s<=PB0[0]||y0+s<=PB0[1]||z0+s<=PB0[2])return;
+        var X=x0+s/2-px,Y=y0+s/2-py,Zz=z0+s/2-pz,zc=X*fx+Y*fy+Zz*fz,pix=zc>s?s/zc*FY:1e9;
+        // detail by size on screen only (so the zoom stays seamless), and the holes open gradually: between 4 and 10
+        // characters a cube's seven hole cells shrink away instead of vanishing at once
+        var x=(Math.log(pix)-1.386)/0.916;
+        PLN=pix<12;                                                   // small boxes: no outlines (they only add flicker)
+        if(x<=0||dep>=8){count++;
+          boxd(Math.max(x0,PB0[0]),Math.max(y0,PB0[1]),Math.max(z0,PB0[2]),Math.min(x0+s,PB0[3]),Math.min(y0+s,PB0[4]),Math.min(z0+s,PB0[5]));return;}
+        var t3=s/3,g=x>=1?0:1-x*x*(3-2*x);
+        for(var i=0;i<3;i++)for(var j=0;j<3;j++)for(var k=0;k<3;k++){
+          if((i===1)+(j===1)+(k===1)>=2){if(g>0.002){var hs=t3*g,cx3=x0+i*t3+t3/2,cy3=y0+j*t3+t3/2,cz3=z0+k*t3+t3/2;PLN=true;count++;   // a closing hole cell
+            boxd(Math.max(cx3-hs/2,PB0[0]),Math.max(cy3-hs/2,PB0[1]),Math.max(cz3-hs/2,PB0[2]),Math.min(cx3+hs/2,PB0[3]),Math.min(cy3+hs/2,PB0[4]),Math.min(cz3+hs/2,PB0[5]));}continue;}
+          sponge(x0+i*t3,y0+j*t3,z0+k*t3,t3,dep+1);}
+      }
+      function inner(cx4,cy4,cz4,s,lev,dep){                         // a framed cube of size s centred there, cut to PB0, with its copy inside
+        if(count>cap||dep>7)return;
+        var X=cx4-px,Y=cy4-py,Zz=cz4-pz,zc=X*fx+Y*fy+Zz*fz;if(zc<=0||s/zc*FY<1.5)return;
+        var t3=s/3;PLN=t3/zc*FY<12;potColour(lev);
+        for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++)for(var l=-1;l<=1;l++){if((i===0)+(j===0)+(l===0)>=2)continue;
+          var x0=cx4+i*t3-t3/2,y0=cy4+(j*t3-t3/2)*VSY,z0=cz4+l*t3-t3/2;count++;   // (VSY: a stretched cube, for the trunk)
+          boxd(Math.max(x0,PB0[0]),Math.max(y0,PB0[1]),Math.max(z0,PB0[2]),Math.min(x0+t3,PB0[3]),Math.min(y0+t3*VSY,PB0[4]),Math.min(z0+t3,PB0[5]));}
+        inner(cx4,cy4,cz4,t3,lev+1,dep+1);
+      }
+      // one snowflake layer: circumradius r, turned phi, half-thickness h, in the plane (U, up) through (0,oy,0)
+      var FG=[1,1,1,1,1,1,1];                                       // how far each size of spike has grown (0..1)
+      function flake(r,phi,h,Ux,Uz,Wx,Wz,oy,ppx){
+        if(count>cap)return;count++;
+        var tri=[],segs=[];
+        var A=[r*Math.cos(phi+1.5708),r*Math.sin(phi+1.5708)],B=[r*Math.cos(phi+3.6652),r*Math.sin(phi+3.6652)],C3=[r*Math.cos(phi+5.7596),r*Math.sin(phi+5.7596)];
+        tri.push([A,B,C3]);
+        function ke(p,q2,dep){                                         // Koch edge p->q2 (counter-clockwise: outside is to the right)
+          var dx=q2[0]-p[0],dy=q2[1]-p[1],l=Math.hypot(dx,dy);
+          var gk=FG[dep]||0;
+          if(dep>5||l*ppx<2.6||gk<0.01){segs.push([p,q2]);return;}
+          var a=[p[0]+dx/3,p[1]+dy/3],b=[p[0]+2*dx/3,p[1]+2*dy/3],t=[(p[0]+q2[0])/2+dy*0.2887*gk,(p[1]+q2[1])/2-dx*0.2887*gk];
+          tri.push([a,t,b]);ke(p,a,dep+1);ke(a,t,dep+1);ke(t,b,dep+1);ke(b,q2,dep+1);
+        }
+        ke(A,B,0);ke(B,C3,0);ke(C3,A,0);
+        function W3(u,v,w,i){WX[i]=u*Ux+w*Wx;WY[i]=oy+v;WZ[i]=u*Uz+w*Wz;}
+        for(var i=0;i<tri.length;i++){var T=tri[i];
+          W3(T[0][0],T[0][1],h,0);W3(T[1][0],T[1][1],h,1);W3(T[2][0],T[2][1],h,2);poly(3,WX,WY,WZ,Wx,0,Wz,CL[0],CL[1],CL[2],0,true);
+          W3(T[0][0],T[0][1],-h,0);W3(T[1][0],T[1][1],-h,1);W3(T[2][0],T[2][1],-h,2);poly(3,WX,WY,WZ,-Wx,0,-Wz,CL[0],CL[1],CL[2],0,true);}
+        for(i=0;i<segs.length;i++){var p=segs[i][0],q3=segs[i][1],dx=q3[0]-p[0],dy=q3[1]-p[1],l=Math.hypot(dx,dy)||1,nu=dy/l,nv=-dx/l;
+          W3(p[0],p[1],h,0);W3(q3[0],q3[1],h,1);W3(q3[0],q3[1],-h,2);W3(p[0],p[1],-h,3);
+          poly(4,WX,WY,WZ,nu*Ux,nv,nu*Uz,CL[0],CL[1],CL[2],0,true);}
+      }
+      var SPPX=0;                                                     // pixels per world unit at the star
+      function boxc(x0,y0,z0,hs,ca,sa){boxr(x0,y0,z0,-hs,-hs,-hs,hs,hs,hs,ca,sa);}
+      function boxr(x0,y0,z0,ax0,ay0,az0,ax1,ay1,az1,ca,sa){          // a box given in local coordinates around (x0,y0,z0), turned about y
+        if(ax1<=ax0||ay1<=ay0||az1<=az0)return;
+        var P=[];for(var i=0;i<8;i++){var lx=i&1?ax1:ax0,ly=i&2?ay1:ay0,lz=i&4?az1:az0;P.push([x0+ca*lx+sa*lz,y0+ly,z0-sa*lx+ca*lz]);}
+        var F=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+        for(var f=0;f<6;f++){var q=F[f];for(var k=0;k<4;k++){WX[k]=P[q[k]][0];WY[k]=P[q[k]][1];WZ[k]=P[q[k]][2];}
+          var e1x=WX[1]-WX[0],e1y=WY[1]-WY[0],e1z=WZ[1]-WZ[0],e2x=WX[2]-WX[0],e2y=WY[2]-WY[0],e2z=WZ[2]-WZ[0];
+          var nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x,nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+          if(nx*(WX[0]-x0)+ny*(WY[0]-y0)+nz*(WZ[0]-z0)<0){nx=-nx;ny=-ny;nz=-nz;}
+          poly(4,WX,WY,WZ,nx,ny,nz,CL[0],CL[1],CL[2],0.62+0.4*Math.max(0,nx*LX+ny*LY+nz*LZ));}
+      }
+      /* the star's middle: a 3D cross made of crosses (the Vicsek fractal: of a cube's 27 thirds keep the centre and
+         the six touching its faces, forever), magnified x3 per loop about the centre and cut to the cube -- new crosses
+         keep growing out of the middle and flowing out along the arms, into the rays. */
+      function vicsek(x0,y0,z0,lx,ly,lz,s,hc,ca,sa,dep){             // the cross of size s centred at local (lx,ly,lz)
+        if(count>cap)return;
+        var h=s/2;if(lx-h>=hc||ly-h>=hc||lz-h>=hc||lx+h<=-hc||ly+h<=-hc||lz+h<=-hc)return;   // wholly outside the core
+        if(dep>7||s*SPPX<2.5/TC.sdet){count++;
+          boxr(x0,y0,z0,Math.max(lx-h,-hc),Math.max(ly-h,-hc),Math.max(lz-h,-hc),Math.min(lx+h,hc),Math.min(ly+h,hc),Math.min(lz+h,hc),ca,sa);return;}
+        var t3=s/3,D6=[[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        for(var i=0;i<7;i++)vicsek(x0,y0,z0,lx+D6[i][0]*t3,ly+D6[i][1]*t3,lz+D6[i][2]*t3,t3,hc,ca,sa,dep+1);
+      }
+      // a square pyramid of pyramids (a ray of the star): V = apex then the four base corners (in order round); like
+      // tet(), its five half-size copies (at its five corners) slide out of it as it grows on screen
+      var CQ=new Float64Array(15);
+      function sqp(V,sw){
+        if(count>cap)return;
+        var ds=[0,1,2,3,4].map(function(i){return V[i*3]*CPN[0]+V[i*3+1]*CPN[1]+V[i*3+2]*CPN[2];});
+        if(Math.max.apply(null,ds)<CPD)return;                          // all past the ray's base: cut away
+        var gx=0,gy=0,gz=0;for(var i=0;i<5;i++){gx+=V[i*3]/5;gy+=V[i*3+1]/5;gz+=V[i*3+2]/5;}
+        var ew=Math.hypot(V[3]-V[0],V[4]-V[1],V[5]-V[2]),rad=0.7*ew;
+        var X=gx-px,Y=gy-py,Zz=gz-pz,zc=X*fx+Y*fy+Zz*fz;if(zc<-rad)return;
+        if(zc>rad+NEAR){var sx=(X*rx+Y*ry+Zz*rz)/zc*FX+cx,sy=cy-(X*ux+Y*uy+Zz*uz)/zc*FY,sr=rad/(zc-rad)*FY;
+          if(sx+sr*2<0||sx-sr*2>W||sy+sr<0||sy-sr>H)return;}
+        var x=(Math.log(sw/(2.2/TC.sdet))-lw0)/(lw1-lw0);              // coarser than the tree: the rays stay bold (sdet: finer)
+        if(x<=0){count++;colour(sw,TOFF);
+          for(i=0;i<4;i++){var j=(i+1)%4;WX[0]=V[0];WY[0]=V[1];WZ[0]=V[2];WX[1]=V[3+i*3];WY[1]=V[4+i*3];WZ[1]=V[5+i*3];WX[2]=V[3+j*3];WY[2]=V[4+j*3];WZ[2]=V[5+j*3];
+            var e1x=WX[1]-WX[0],e1y=WY[1]-WY[0],e1z=WZ[1]-WZ[0],e2x=WX[2]-WX[0],e2y=WY[2]-WY[0],e2z=WZ[2]-WZ[0];
+            var nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x,nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+            if(nx*(WX[0]-gx)+ny*(WY[0]-gy)+nz*(WZ[0]-gz)<0){nx=-nx;ny=-ny;nz=-nz;}
+            poly(3,WX,WY,WZ,nx,ny,nz,CL[0],CL[1],CL[2],0.62+0.4*Math.max(0,nx*LX+ny*LY+nz*LZ));}   // the star glows a little: lit from inside too
+          return;}
+        var e=x>=1?1:x*x*(3-2*x),h=1-e/2;
+        for(var c5=0;c5<5;c5++){var o=c5*3;
+          for(var j2=0;j2<5;j2++){var q=j2*3;CQ[q]=V[o]+(V[q]-V[o])*h;CQ[q+1]=V[o+1]+(V[q+1]-V[o+1])*h;CQ[q+2]=V[o+2]+(V[q+2]-V[o+2])*h;}
+          sqp(CQ.slice(),sw/2);}
+      }
+      var CH=new Float64Array(12);
+      // a pyramid: V = world corners (apex, then the three base corners); sw = its edge in world units once it has
+      // fully slid out of its parent (its size class: halves each level, so the depth stays bounded)
+      var BL=[],BSEL=[-1,0,-1,1,2,-1,3,-1,4,1,-1,2,0,-1,3,4];   // which pyramids get one (by their last two steps), and its colour
+      function tet(V,sw,pc){
+        if(count>cap)return;
+        var d0=V[0]*CPN[0]+V[1]*CPN[1]+V[2]*CPN[2],d1=V[3]*CPN[0]+V[4]*CPN[1]+V[5]*CPN[2],d2=V[6]*CPN[0]+V[7]*CPN[1]+V[8]*CPN[2],d3=V[9]*CPN[0]+V[10]*CPN[1]+V[11]*CPN[2];
+        if(Math.max(d0,d1,d2,d3)<CPD)return;                          // all past the cutting plane: cut away
+        var gx=(V[0]+V[3]+V[6]+V[9])/4,gy=(V[1]+V[4]+V[7]+V[10])/4,gz=(V[2]+V[5]+V[8]+V[11])/4,ew=Math.hypot(V[3]-V[6],V[4]-V[7],V[5]-V[8]),rad=0.62*ew;
+        if(Math.sqrt(gx*gx+gy*gy+gz*gz)-rad>fadeB)return;
+        var X=gx-px,Y=gy-py,Zz=gz-pz,zc=X*fx+Y*fy+Zz*fz;if(zc<-rad)return;
+        if(zc>rad+NEAR){var sx=(X*rx+Y*ry+Zz*rz)/zc*FX+cx,sy=cy-(X*ux+Y*uy+Zz*uz)/zc*FY,sr=rad/(zc-rad)*FY;
+          if(sx+sr*2<0||sx-sr*2>W||sy+sr<0||sy-sr>H)return;}
+        // a bauble: some pyramids hang one under the middle of a bottom edge (a point that is an edge middle for this
+        // pyramid only, so no two share it). Chosen by its last two steps in the family tree, so they loop seamlessly;
+        // it zooms along with its pyramid, growing in from a dot and shrinking away again once it gets big on screen.
+        if(TC.baub>0&&zc>0&&BSEL[pc]>=0){var be=pc%3,ia=3+be*3,ib=3+((be+1)%3)*3,rB=ew*0.07*TC.baub,
+            mx=(V[ia]+V[ib])/2,my=(V[ia+1]+V[ib+1])/2,mz=(V[ia+2]+V[ib+2])/2,ox=mx-gx,oz=mz-gz,ol=Math.hypot(ox,oz)||1,
+            bx=mx+ox/ol*rB*0.45,by=my-rB*1.1,bz=mz+oz/ol*rB*0.45,bzc=(bx-px)*fx+(by-py)*fy+(bz-pz)*fz;
+          if(bzc>rB&&by>CPD+rB*0.3){var pr=rB/bzc*FY;
+            if(pr>=0.35&&pr<3.2){var sh=pr<1.6?1:1-(pr-1.6)/1.6;BL.push(bx,by,bz,rB*sh*sh*(3-2*sh),BSEL[pc]);}}}
+        var x=(Math.log(sw)-lw0)/(lw1-lw0);
+        if(x<=0){solid(V,sw);return;}
+        var e=x>=1?1:x*x*(3-2*x),h=1-e/2;                          // children reach h of the way across (1: all overlap the parent)
+        for(var c4=0;c4<4;c4++){
+          var o=c4*3;
+          for(var j=0;j<4;j++){var q=j*3;CH[q]=V[o]+(V[q]-V[o])*h;CH[q+1]=V[o+1]+(V[q+1]-V[o+1])*h;CH[q+2]=V[o+2]+(V[q+2]-V[o+2])*h;}
+          // (that keeps each child's apex first: a base child's apex is its corner towards the parent's apex)
+          tet(CH.slice(),sw/2,((pc||0)*4+c4)%16);
+        }
+      }
+      /* One pot, one tree, one star, each keeping its place and size.
+         - the tree: the pyramid of pyramids, magnified about its tip and cut off at the tree's fixed base (the
+           magnified pyramid shares the tip and the three slopes, so only the base needs cutting), x2 per loop;
+         - the pot: a Menger sponge's 20 cubes, each a framed cube with a copy inside, magnified about its centre, x3;
+         - the star: a 3D cross of crosses (magnified about its centre, x3) with six rays, each a square pyramid of
+           pyramids magnified about its tip, x2. */
+      var E0=R*0.85,hh=0.8164966,baseY=-hh*E0;
+      var TY=-TC.drop*0.38*E0;                                        // the tree and star lowered together (onto the base)
+      CPN=[0,1,0];CPD=baseY+TY;                                      // the tree, cut at its base
+      var S0=E0*Kt,V0=new Float64Array([0,TY,0, -0.5*S0,TY-hh*S0,0.2886751*S0, 0.5*S0,TY-hh*S0,0.2886751*S0, 0,TY-hh*S0,-0.5773503*S0]);
+      BL.length=0;tet(V0,S0,0);
+      CPD=-1e9;
+      // the pot, under the base: magnified about its centre (x3 per loop); copies are numbered so colours stay with them
+      var TRK=TC.pot===3,FLOOR=baseY-0.38*E0*(TRK?TC.th:1),HW0=0.38*E0*(TRK?TC.tw:1)/2;   // the floor (the rug's top) and the base's half-width
+      if(POT){var ps=0.38*E0,Zs=st.Z*Math.LN2/Math.log(3),q=ps/3,QS=q*Math.pow(3,Zs-Math.floor(Zs));
+        // the pot keeps its 20 cubes (a Menger sponge's first step), and each little cube is itself a cube with a hole
+        // in the middle of each face and a smaller copy of that cube inside, forever. Each zooms on its own: magnified
+        // x3 per loop about its own centre, so the copy inside grows out to become the cube -- and every cube, every
+        // outside face and every hole edge keeps its exact shape.
+        var nzs=Math.floor(Zs),k3=Math.pow(3,Zs-nzs);
+        function block(bx,by,bz,S,sd,Sy){                               // one such sponge cube, side S (height Sy), centred there
+          Sy=Sy||S;VSY=Sy/S;var qb=S/3,qy=Sy/3;PO=[bx-S/2,by-Sy/2,bz-S/2,bx+S/2,by+Sy/2,bz+S/2];PD=0.4*S;PD2=qb*0.3;BK=1;   // (holes darken quickly with depth)
+          for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++)for(var l=-1;l<=1;l++){if((i===0)+(j===0)+(l===0)>=2)continue;
+            var cx4=bx+i*qb,cy4=by+j*qy,cz4=bz+l*qb;PB0=[cx4-qb/2,cy4-qy/2,cz4-qb/2,cx4+qb/2,cy4+qy/2,cz4+qb/2];
+            if(WOOD){var hw=Math.sin((i*7+j*13+l*29+sd*31)*12.9898)*43758.5;BK=0.78+0.22*(hw-Math.floor(hw));}   // planks of slightly different wood
+            inner(cx4,cy4,cz4,qb*k3,-nzs,0);}
+          BK=1;VSY=1;}
+        WOOD=TC.pot>=2;potColour(0);
+        if(TC.pot<=2)block(0,baseY-ps/2,0,ps,0);                        // 1: the sponge pot; 2: the same in wood
+        else{var tw=ps*TC.tw,TT=baseY+ps*TC.tin,TH=TT-FLOOR,nb=Math.max(1,Math.round(TH/tw)),sy=TH/nb;   // 3: a trunk, wooden sponge cubes stacked
+          for(var bq=0;bq<nb;bq++)block(0,TT-sy*(bq+0.5),0,tw,bq+1,sy);}   // (up from the floor, and on into the tree by tin)   // (stretched a little so they fill its height)
+        WOOD=false;
+        BK=1;PLN=false;PD2=0;
+        /* presents round the pot: a big one at each corner, two smaller ones beside each (further out, turned a little
+           away), two smaller still beside those, and so on -- a cascade of ever smaller presents spreading over the
+           floor. Each is built like the pot (20 little cubes, each zooming on its own) with a gold ribbon. */
+        var floor=FLOOR,PRC=[0.36,0.69,0.56,0.86,0.06];             // red, blue, purple, teal, orange (round the palette)
+        function present(x5,z5,P,ci,y5,rt){var floor=y5;ROT=true;RCX=x5;RCZ=z5;RCA=Math.cos(rt);RSA=Math.sin(rt);
+          var X=x5-px,Y=floor+P/2-py,Zz=z5-pz,zc=X*fx+Y*fy+Zz*fz;if(zc<=0)return;var pix=P/zc*FY;if(pix<1.5)return;
+          PCOFF=PRC[ci%PRC.length];PO=[x5-P/2,floor,z5-P/2,x5+P/2,floor+P,z5+P/2];PD=0.4*P;BK=1;
+          if(pix<16){potColour(0);PLN=true;PD2=0;count++;boxd(PO[0],PO[1],PO[2],PO[3],PO[4],PO[5]);}   // small: a plain box
+          else{var qq=P/3,pcy=floor+P/2;PD2=qq*0.3;
+            for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++)for(var l=-1;l<=1;l++){if((i===0)+(j===0)+(l===0)>=2)continue;
+              var a=x5+i*qq,b=pcy+j*qq,cz6=z5+l*qq;PB0=[a-qq/2,b-qq/2,cz6-qq/2,a+qq/2,b+qq/2,cz6+qq/2];inner(a,b,cz6,qq*k3,-nzs,0);}}
+          // the ribbon: two gold bands crossing over the top
+          PCOFF=0.2;potColour(0);PLN=true;PD2=0;var rb=P*0.09,ov=P*0.012;
+          boxd(x5-P/2-ov,floor,z5-rb,x5+P/2+ov,floor+P+ov,z5+rb);boxd(x5-rb,floor,z5-P/2-ov,x5+rb,floor+P+ov,z5+P/2+ov);
+          ROT=false;
+        }
+        // placed by hand, as it were: a fixed scatter of a few presents at odd angles and spots round the pot, some
+        // with a smaller one stacked on top, each trailing a few ever smaller ones outwards. The layout is worked out
+        // once (not per frame, so nothing shifts as you zoom or turn): x, z, size, colour, base y, turn per present.
+        if(!TC.gifts||TC.gps!==ps+'/'+HW0+'/'+floor){
+          var hr=function(n){n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n);};
+          var G=[],GF=[];
+          var free=function(x,z,r){if(Math.max(Math.abs(x),Math.abs(z))<HW0+r*1.15)return false;   // clear of the pot (a square)
+            for(var g=0;g<GF.length;g+=3)if(Math.hypot(x-GF[g],z-GF[g+1])<r+GF[g+2])return false;return true;};
+          var grow=function(x5,z5,P,ci,sd,dep,dir){
+            G.push(x5,z5,P,ci,floor,(hr(sd+1)-0.5)*1.6);
+            if(dep<2&&P>ps*0.25&&hr(sd+2)<0.5){var Q=P*(0.5+0.15*hr(sd+3)),oa=hr(sd+4)*6.283,od=(P-Q)*0.3*hr(sd+5);
+              G.push(x5+Math.cos(oa)*od,z5+Math.sin(oa)*od,Q,ci+3,floor+P*1.012,(hr(sd+6)-0.5)*1.8);}
+            if(dep>=7)return;
+            var nk=hr(sd+7)<0.3?1:2;
+            for(var kk=0;kk<nk;kk++){var s2=sd*3.7+kk*13.1+5,c2=P*(0.45+0.2*hr(s2)),
+                an=dir+(nk===1?0:kk?0.75:-0.75)+(hr(s2+1)-0.5)*0.9,dd=(P+c2)*(0.68+0.2*hr(s2+2)),
+                nx5=x5+Math.cos(an)*dd,nz5=z5+Math.sin(an)*dd,fr=c2*0.62;
+              if(!free(nx5,nz5,fr))continue;GF.push(nx5,nz5,fr);
+              grow(nx5,nz5,c2,ci+1+kk+Math.floor(hr(s2+3)*3),s2,dep+1,an);}
+          };
+          var roots=[];
+          for(var tr=0;tr<200;tr++){if(roots.length>=5*(Math.floor(tr/40)+1))continue;var t5=tr*9.13+1,P5=ps*(0.28+0.3*hr(t5)),an5=(Math.floor(tr/40)+0.5+(hr(t5+1)-0.5)*0.8)*1.2566+0.4,
+              r5=HW0+P5*0.72+ps*0.12*hr(t5+2),x6=Math.cos(an5)*r5,z6=Math.sin(an5)*r5,fr=P5*0.62;
+            if(!free(x6,z6,fr))continue;GF.push(x6,z6,fr);roots.push(x6,z6,P5,an5,t5);}
+          for(var rq=0;rq<roots.length;rq+=5)
+            grow(roots[rq],roots[rq+1],roots[rq+2],rq/5,roots[rq+4],0,roots[rq+3]+(hr(roots[rq+4]+9)-0.5)*0.8);
+          TC.gifts=G;TC.gps=ps+'/'+HW0+'/'+floor;}
+        var G=TC.gifts;
+        for(var gi=0;gi<G.length&&count<=cap;gi+=6){var gx=G[gi]-px,gy=G[gi+4]-py,gz=G[gi+1]-pz,gc=gx*fx+gy*fy+gz*fz;
+          if(gc>0&&G[gi+2]/gc*FY<1.2)continue;present(G[gi],G[gi+1],G[gi+2],G[gi+3],G[gi+4],G[gi+5]);}
+        PCOFF=0.31;PO=[-ps/2,baseY-ps,-ps/2,ps/2,baseY,ps/2];BK=1;PLN=false;PD2=0;}
+      /* the rug everything stands on: a flat square, its pattern a Sierpinski carpet in a slightly darker weave, whose
+         middle third holds a smaller copy of the whole pattern. That copy is magnified x3 per loop about the middle
+         (under the pot), so the pattern drifts slowly outwards as you zoom. A thin gold border keeps its edge. */
+      if(TC.rug>0){var ps2=0.38*E0,fl=FLOOR,RS=2.7*ps2*TC.rug,IS=RS*0.9,ry0=fl+ps2*0.003,ry1=fl+ps2*0.006,
+          RB,RH,RG;
+        if(XM){RB=[0.42,0.28,0.17];RH=[0.2,0.12,0.08];RG=[0.8,0.6,0.25];}
+        else{cpal(HUE+0.45);RB=[CP[0]*0.5,CP[1]*0.5,CP[2]*0.5];RH=[CP[0]*0.25,CP[1]*0.25,CP[2]*0.25];cpal(HUE+0.2);RG=[CP[0]*0.85,CP[1]*0.85,CP[2]*0.85];}
+        var mixc=function(a,b,k){return [Math.max(0,Math.min(1,a[0]+(b[0]-a[0])*k)),Math.max(0,Math.min(1,a[1]+(b[1]-a[1])*k)),Math.max(0,Math.min(1,a[2]+(b[2]-a[2])*k))];};
+        RH=mixc(RB,RH,TC.rpat);RG=mixc(RB,RG,TC.rgold);              // how strong the weave and the border are
+        var rq=function(x0,z0,x1,z1,y,c,lim){x0=Math.max(x0,-lim);z0=Math.max(z0,-lim);x1=Math.min(x1,lim);z1=Math.min(z1,lim);if(x1<=x0||z1<=z0)return;
+          WX[0]=x0;WZ[0]=z0;WX[1]=x0;WZ[1]=z1;WX[2]=x1;WZ[2]=z1;WX[3]=x1;WZ[3]=z0;WY[0]=WY[1]=WY[2]=WY[3]=y;count++;
+          poly(4,WX,WY,WZ,0,1,0,c[0],c[1],c[2],0.3,true);};
+        var spx=function(x,z,h){var zc=(x-px)*fx+(fl-py)*fy+(z-pz)*fz;return zc<=0?1e9:h/zc*FX;};
+        var carpet=function(x0,z0,w,d){                            // a carpet square: its middle third is a hole, the rest are carpets
+          if(count>cap||d>5||x0>=IS||z0>=IS||x0+w<=-IS||z0+w<=-IS)return;var t=w/3;if(spx(x0+w/2,z0+w/2,t)<1.6)return;
+          if(TC.rpat>0)rq(x0+t,z0+t,x0+2*t,z0+2*t,ry1,RH,IS);
+          for(var a=0;a<3;a++)for(var b=0;b<3;b++)if(a!==1||b!==1)carpet(x0+a*t,z0+b*t,t,d+1);};
+        var ring=function(S,d){                                    // eight carpet squares round a smaller copy of the pattern
+          if(d>8||spx(0,0,S)<2)return;var t=S/3;
+          for(var a=0;a<3;a++)for(var b=0;b<3;b++)if(a!==1||b!==1)carpet(-S/2+a*t,-S/2+b*t,t,0);
+          ring(t,d+1);};
+        var Zr=st.Z*Math.LN2/Math.log(3);
+        rq(-RS,-RS,RS,RS,ry0,RB,RS);                               // the cloth
+        // its edge: a quadratic Koch fringe -- each ninth of a side grows a square tab on its middle third, and each
+        // tab (and the stretches beside it) grows smaller tabs the same way, twice more
+        var tab=function(sd,u0,u1,v0,d){var t=(u1-u0)/3,a=u0+t,b=u0+2*t,v1=v0+t*TC.rfr;   // (fringe: how far the tabs stick out)
+          if(sd===0)rq(RS+v0,a,RS+v1,b,ry0,RB,1e9);else if(sd===1)rq(-RS-v1,a,-RS-v0,b,ry0,RB,1e9);
+          else if(sd===2)rq(a,RS+v0,b,RS+v1,ry0,RB,1e9);else rq(a,-RS-v1,b,-RS-v0,ry0,RB,1e9);
+          if(d<2){tab(sd,a,b,v1,d+1);tab(sd,u0,a,v0,d+1);tab(sd,b,u1,v0,d+1);}};
+        if(TC.rfr>0)for(var sd=0;sd<4;sd++)for(var sg=0;sg<9;sg++)tab(sd,-RS+sg*RS*2/9,-RS+(sg+1)*RS*2/9,0,0);
+        ring(2*IS*Math.pow(3,Zr-Math.floor(Zr)),0);
+        var g0=RS*0.94,g1=RS*0.97;                                 // the gold border
+        if(TC.rgold>0){rq(-g1,-g1,g1,-g0,ry1,RG,RS);rq(-g1,g0,g1,g1,ry1,RG,RS);rq(-g1,-g0,-g0,g0,ry1,RG,RS);rq(g0,-g0,g1,g0,ry1,RG,RS);}}
+      /* baubles: small shiny balls hung under some of the pyramids (collected in tet()), zooming along with them */
+      if(BL.length){var bi;
+        var BB=BL,BXC=[[0.78,0.1,0.14],[0.95,0.7,0.22],[0.78,0.8,0.88],[0.22,0.38,0.86],[0.58,0.18,0.55]],
+          hx=LX-fx,hy=LY-fy,hz=LZ-fz,hn=Math.hypot(hx,hy,hz)||1;hx/=hn;hy/=hn;hz/=hn;   // highlight: halfway between light and eye
+        for(bi=0;bi<BB.length;bi+=5){var rb2=BB[bi+3],X=BB[bi]-px,Y=BB[bi+1]-py,Zz=BB[bi+2]-pz,zc=X*fx+Y*fy+Zz*fz;if(zc<=rb2*1.2)continue;
+          var sx=cx+(X*rx+Y*ry+Zz*rz)/zc*FX,sy=cy-(X*ux+Y*uy+Zz*uz)/zc*FY,ryy=rb2/zc*FY,rxx=rb2/zc*FX;
+          var bc=XM?BXC[BB[bi+4]]:(cpal(HUE+0.15+0.2*BB[bi+4]),[CP[0],CP[1],CP[2]]);
+          var y0=Math.max(0,Math.floor(sy-ryy)),y1=Math.min(H-1,Math.floor(sy+ryy)),x0=Math.max(0,Math.floor(sx-rxx)),x1=Math.min(W-1,Math.floor(sx+rxx));
+          if(ryy<0.7){y0=y1=Math.floor(sy);x0=x1=Math.floor(sx);if(x0<0||y0<0||x0>=W||y0>=H)continue;}
+          for(var yy=y0;yy<=y1;yy++)for(var xx=x0;xx<=x1;xx++){
+            var dx=ryy<0.7?0:(xx+0.5-sx)/rxx,dy=ryy<0.7?0:(yy+0.5-sy)/ryy,d2=dx*dx+dy*dy;if(d2>1)continue;
+            var nz6=Math.sqrt(1-d2),z6=zc-rb2*nz6,kk=yy*W+xx;if(z6>=zbuf[kk])continue;
+            var nx6=rx*dx-ux*dy-fx*nz6,ny6=ry*dx-uy*dy-fy*nz6,nz7=rz*dx-uz*dy-fz*nz6;   // the ball's surface normal there
+            var lam=Math.max(0,nx6*LX+ny6*LY+nz7*LZ),sp=Math.pow(Math.max(0,nx6*hx+ny6*hy+nz7*hz),24),Lb=0.3+0.6*lam;
+            zbuf[kk]=z6;lum[kk]=Math.min(1,Lb+sp*0.6);
+            rgb[kk*3]=Math.min(1,bc[0]*Lb+sp);rgb[kk*3+1]=Math.min(1,bc[1]*Lb+sp);rgb[kk*3+2]=Math.min(1,bc[2]*Lb+sp);}}
+      }
+      /* the star above the tip: a small core with six long rays (up, down and four round), slowly turning. Each ray is
+         a square pyramid of pyramids, magnified about its tip like the tree (x2 per loop) and cut at its base, so its
+         pattern streams out towards the tip forever while the ray itself never changes. */
+      if(STAR>0){var R0=STAR*R*0.62,d=R0*0.3*TC.score,Lr=R0*0.7*TC.sray,w=d*0.62*TC.sthk,oy=d+Lr+TY,ang=(st.time||0)*0.2*TC.sspin,ca=Math.cos(ang),sa=Math.sin(ang);
+        TOFF=0.2;colour(R,0.2);                                        // gold: further round the palette
+        var Xs=0-px,Ys=oy-py,Zs3=0-pz,zs=Xs*fx+Ys*fy+Zs3*fz;SPPX=zs>0?FY/zs:0;
+        var Zc=st.Z*TC.szoom*Math.LN2/Math.log(3),kc=Math.pow(3,Zc-Math.floor(Zc)),Zr=st.Z*TC.szoom,Ks=Math.pow(2,Zr-Math.floor(Zr));   // (szoom: how fast the star's own zoom runs)
+        var g0=CL.slice();CL[0]=0.4*g0[0]+0.6;CL[1]=0.4*g0[1]+0.6;CL[2]=0.4*g0[2]+0.55;   // the middle glows white-gold
+        vicsek(0,oy,0,0,0,0,2*d*0.98*kc,d*0.98,ca,sa,0);              // the middle: the cross of crosses, magnified about the centre
+        CL[0]=g0[0];CL[1]=g0[1];CL[2]=g0[2];
+        var AX=[[0,1,0],[0,-1,0],[ca,0,-sa],[-ca,0,sa],[sa,0,ca],[-sa,0,-ca]];
+        for(var r6=0;r6<6;r6++){var a=AX[r6],u=Math.abs(a[1])>0.5?[ca,0,-sa]:[0,1,0],v=[a[1]*u[2]-a[2]*u[1],a[2]*u[0]-a[0]*u[2],a[0]*u[1]-a[1]*u[0]];
+          var tip=[a[0]*(d+Lr),oy+a[1]*(d+Lr),a[2]*(d+Lr)],Vr=new Float64Array(15);Vr[0]=tip[0];Vr[1]=tip[1];Vr[2]=tip[2];
+          var cs=[[1,1],[1,-1],[-1,-1],[-1,1]];
+          for(var k=0;k<4;k++){var bx=a[0]*d+(u[0]*cs[k][0]+v[0]*cs[k][1])*w,by=oy+a[1]*d+(u[1]*cs[k][0]+v[1]*cs[k][1])*w,bz=a[2]*d+(u[2]*cs[k][0]+v[2]*cs[k][1])*w;
+            Vr[3+k*3]=tip[0]+(bx-tip[0])*Ks;Vr[4+k*3]=tip[1]+(by-tip[1])*Ks;Vr[5+k*3]=tip[2]+(bz-tip[2])*Ks;}
+          CPN=[a[0],a[1],a[2]];CPD=a[1]*oy+d;                            // keep what lies beyond the ray's base (towards its tip)
+          sqp(Vr,Math.hypot(Vr[3]-Vr[0],Vr[4]-Vr[1],Vr[5]-Vr[2]));}
+        CPN=[0,1,0];CPD=-1e9;TOFF=0;}
+    }
+    if(TREE)treeDraw();else
     if(KOCH)kochDraw();else
     if(STAIRS)stairsDraw();else
     if(DODECA)dodecaDraw();else
@@ -1275,23 +1713,47 @@ function createPyramidAscii(opts){
         tri(0,2,3,L,cr*L*k2+(BG[0]/255)*fd,cg*L*k2+(BG[1]/255)*fd,cb*L*k2+(BG[2]/255)*fd);
       }
     }
+    // fractal tree: falling snow, in front of and behind the tree (hidden where the tree is nearer)
+    if(TREE&&TC.snow>0){var SSC=1+Math.max(0,H/55-1)*TC.fine,nF=Math.round(800*TC.snow*Math.sqrt(SSC)),SX=R*1.6,SY0=-R*1.35,SYH=R*1.85,tm=(st.time||0)*TC.fall;
+      for(var fi=0;fi<nF&&fi<TC.flakes.length;fi++){var Fk=TC.flakes[fi],sp=0.55+0.6*Fk[3];
+        var fly=SY0+(((Fk[1]*SYH-tm*sp*R*0.06)%SYH)+SYH)%SYH;          // falls, wraps round from the bottom to the top
+        var wob=Math.sin(tm*(0.6+Fk[4])+Fk[0]*40)*R*0.03*TC.sway,SW2=2*SX;
+        var fx2=((((Fk[0]*2-1)*SX+tm*TC.wind*sp*R*0.05+SX)%SW2)+SW2)%SW2-SX+wob;   // wind blows it sideways (wrapping round)
+        var fz2=(Fk[2]*2-1)*SX+Math.cos(tm*(0.5+Fk[3])+Fk[2]*40)*R*0.03*TC.sway;
+        var X3=fx2-px,Y3=fly-py,Z3=fz2-pz,zc3=X3*fx+Y3*fy+Z3*fz;if(zc3<0.3)continue;
+        var xs3=Math.floor(cx+(X3*rx+Y3*ry+Z3*rz)/zc3*FX),ys3=Math.floor(cy-(X3*ux+Y3*uy+Z3*uz)/zc3*FY);
+        if(xs3<0||ys3<0||xs3>=W||ys3>=H)continue;var k3=ys3*W+xs3;if(zbuf[k3]<zc3)continue;   // behind the tree
+        var near=Math.max(0,Math.min(1,1.6-zc3/(D*1.15)));           // nearer flakes: bigger and brighter
+        var fv=Math.min(1,(0.15+0.85*near*(0.6+0.4*Fk[4]))*TC.flake*(1+0.3*(SSC-1)));lum[k3]=-10-fv;zbuf[k3]=zc3;
+        // on a fine grid (small text), if asked, a flake is a little blob a few cells across so it still reads as snow
+        var rr=(SSC-1)*0.8*(0.35+0.65*near)*(0.6+0.4*Fk[4])*Math.min(2,TC.flake);
+        if(rr>=0.5){var ry3=Math.floor(rr),rx3=Math.floor(rr*2);
+          for(var dy3=-ry3;dy3<=ry3;dy3++)for(var dx3=-rx3;dx3<=rx3;dx3++){var q3=(dx3/(rr*2))*(dx3/(rr*2))+(dy3/rr)*(dy3/rr);
+            if(q3>1||(!dx3&&!dy3))continue;var xa=xs3+dx3,ya=ys3+dy3;if(xa<0||ya<0||xa>=W||ya>=H)continue;
+            var ka=ya*W+xa;if(zbuf[ka]<zc3)continue;var va=fv*(1-0.55*q3);if(lum[ka]<=-10&&-lum[ka]-10>=va)continue;
+            lum[ka]=-10-va;zbuf[ka]=zc3;}}}
+    }
     // twinkly stars in empty cells
-    for(i=0;i<stars.length;i++){
+    var nSt=Math.round(260*(LK.stars!=null?LK.stars:1)),twk=LK.twinkle!=null?LK.twinkle:1;
+    while(stars.length<nSt){var u3=Math.random()*2-1,a3=Math.random()*6.283,r3=Math.sqrt(1-u3*u3);   // more stars: added once, then kept
+      stars.push([r3*Math.cos(a3),u3,r3*Math.sin(a3),Math.random()*100,Math.random()]);}
+    for(i=0;i<nSt;i++){
       var S=stars[i],X2=S[0],Y2=S[1],Z2=S[2],zc2=X2*fx+Y2*fy+Z2*fz;if(zc2<0.2)continue;
       var xs=Math.floor(cx+(X2*rx+Y2*ry+Z2*rz)/zc2*FX),ys=Math.floor(cy-(X2*ux+Y2*uy+Z2*uz)/zc2*FY);
-      if(xs<0||ys<0||xs>=W||ys>=H)continue;var kk=ys*W+xs;if(lum[kk]>=0)continue;
-      var tw=0.5+0.5*Math.sin(st.time*(1.5+S[4]*3)+S[3]);
+      if(xs<0||ys<0||xs>=W||ys>=H)continue;var kk=ys*W+xs;if(lum[kk]>=0||lum[kk]<=-10)continue;
+      var tw=0.5+0.5*Math.sin(st.time*(1.5+S[4]*3)*twk+S[3]);
       lum[kk]=-2-tw;                                                   // marker: star with brightness
     }
     return {W:W,H:H,lum:lum,rgb:rgb};
   }
   function charAt(L){
-    if(L<=-2){var tw=-L-2;return tw>0.85?'*':tw>0.45?'+':tw>0.15?'.':' ';}
+    if(L<=-10){var sn=-L-10;return sn>0.7?'*':sn>0.4?'+':'.';}    // a snowflake (size by nearness)
+    if(L<=-2){var tw=-L-2,sr=LK.starRamp;if(sr)return tw>0.85?sr[2]:tw>0.45?sr[1]:tw>0.15?sr[0]:' ';return tw>0.85?'*':tw>0.45?'+':tw>0.15?'.':' ';}
     if(L<0.045)return ' ';
-    var k=Math.min(RAMP.length-1,Math.max(1,Math.round((L-0.03)/0.92*(RAMP.length-1))));
-    return RAMP[k];
+    var RM=LK.ramp||RAMP,k=Math.min(RM.length-1,Math.max(1,Math.round((L-0.03)/0.92*(RM.length-1))));
+    return RM[k];
   }
-  var api={resize:resize,render:render,charAt:charAt,count:N,BG:BG,mode:mode,view:view,loopZ:LOGK/Math.LN2,rise:mode==='vortex'?rise:null};
+  var api={resize:resize,render:render,charAt:charAt,recolor:recolor,count:N,BG:BG,mode:mode,view:view,loopZ:LOGK/Math.LN2,rise:mode==='vortex'?rise:null};
   if(FLAT){api.anchorAt=flatAnchorAt;api.pan=flatPan;
     api.centre=function(st){return W?fPoint(W/2,H/2,st):FS.home.slice();};
     api.setCentre=function(re,im,st){if(!W)return;FS.a=[W/2,H/2,re,im];};
@@ -1316,7 +1778,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     try{
       var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
       var fs=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',   // phones: medium precision misplaces whole rows/columns of pixels (faint grid lines)
-        'uniform sampler2D uData;uniform sampler2D uAtlas;uniform vec2 uCell;uniform vec2 uGrid;uniform vec2 uCanvas;uniform vec2 uAtlasSize;uniform vec3 uBg;',
+        'uniform sampler2D uData;uniform sampler2D uAtlas;uniform sampler2D uGlowT;uniform vec2 uCell;uniform vec2 uGrid;uniform vec2 uCanvas;uniform vec2 uAtlasSize;uniform vec3 uBg;uniform float uGlow;uniform float uInk;',
         'void main(){',
         '  vec2 px=vec2(gl_FragCoord.x,uCanvas.y-gl_FragCoord.y);',            // top-left origin, in device pixels
         '  vec2 cell=floor((floor(px)+0.5)/uCell);',
@@ -1325,7 +1787,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
         '  float g=floor(d.a*255.0+0.5);',
         '  vec2 loc=clamp(floor(px-cell*uCell),vec2(0.0),uCell-1.0);',   // never sample a neighbouring glyph
         '  float a=texture2D(uAtlas,(vec2(g*uCell.x,0.0)+loc+0.5)/uAtlasSize).a;',
-        '  gl_FragColor=vec4(mix(uBg,d.rgb,a),1.0);',
+        '  a=min(1.0,a*uInk);',                                           // light background: bolder strokes
+        '  vec3 base=uBg+uGlow*texture2D(uGlowT,(px/uCell)/uGrid).rgb;',   // glow: a soft blur of the characters' colours, smooth across cells
+        '  gl_FragColor=vec4(mix(base,d.rgb,a),1.0);',
         '}'].join('\n');
       function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
       var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
@@ -1333,18 +1797,24 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       gl.useProgram(pr);
       var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      function tex(unit){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      function tex(unit,lin){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);var fl=lin?gl.LINEAR:gl.NEAREST;
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,fl);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
-      GL={pr:pr,tData:tex(0),tAtlas:tex(1),u:{}};
-      ['uData','uAtlas','uCell','uGrid','uCanvas','uAtlasSize','uBg'].forEach(function(n){GL.u[n]=gl.getUniformLocation(pr,n);});
-      gl.uniform1i(GL.u.uData,0);gl.uniform1i(GL.u.uAtlas,1);gl.uniform3f(GL.u.uBg,11/255,13/255,20/255);
+      GL={pr:pr,tData:tex(0),tAtlas:tex(1),tGlow:tex(2,true),gw:0,gh:0,u:{}};
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));   // (no glow yet)
+      ['uData','uAtlas','uGlowT','uCell','uGrid','uCanvas','uAtlasSize','uBg','uGlow','uInk'].forEach(function(n){GL.u[n]=gl.getUniformLocation(pr,n);});
+      gl.uniform1i(GL.u.uData,0);gl.uniform1i(GL.u.uAtlas,1);gl.uniform1i(GL.u.uGlowT,2);gl.uniform1f(GL.u.uGlow,0);gl.uniform1f(GL.u.uInk,1);
+      var bg0=typeof LK!=='undefined'?LK.bg:[11,13,20];gl.uniform3f(GL.u.uBg,bg0[0]/255,bg0[1]/255,bg0[2]/255);
       cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});
       cv.addEventListener('webglcontextrestored',function(){if(initGL())layout();});
       return true;
     }catch(e){return false;}
   }
-  var GLYPHS=' .,:;-=+*#%@/\\`\'',gIndex={};for(var gi=0;gi<GLYPHS.length;gi++)gIndex[GLYPHS[gi]]=gi;
+  var GLYPHS0=' .,:;-=+*#%@/\\`\'',GLYPHS=Array.from(GLYPHS0),gIndex={};
+  function glyphSet(){                                                   // every character the picture can use: the usual ones plus the look's
+    var s=GLYPHS0+(LK.ramp?LK.ramp.join(''):'')+(LK.starRamp?LK.starRamp.join(''):''),seen={};GLYPHS=[];gIndex={};
+    Array.from(s).forEach(function(c){if(!seen[c]&&GLYPHS.length<255){seen[c]=1;gIndex[c]=GLYPHS.length;GLYPHS.push(c);}});
+  }
   var cellW=7,cellH=13,dataBuf=null;
   function buildAtlas(){                                                 // the characters, white on transparent, one cell each
     var c=document.createElement('canvas');c.width=cellW*GLYPHS.length;c.height=cellH;
@@ -1354,7 +1824,101 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
     gl.uniform2f(GL.u.uAtlasSize,c.width,c.height);
   }
+  /* ---- the look: one style for every fractal -- colours, background, characters, stars and tone ---- */
+  var LOOK_DEF={pal:'classic',c:['ff5e62','ffd56b','6a5af9'],bg:'0b0d14',ch:'classic',cht:'',st:1,sb:1,tw:1,sc:'8e97b8',ss:'classic',br:1,ct:1,gl:0};
+  var PALS={classic:null,                                               // colours blend into each other in a loop
+    ember:['8a1a0a','ff5a14','ffc04a','ff5a14'],ocean:['0b3d91','1aa3c4','7ff0e6','1aa3c4'],neon:['ff2bd6','7a3cff','00e5ff','7a3cff'],
+    sunset:['ff5e62','ff9966','ffd56b','c86dd7','6a5af9'],forest:['1e5631','4c9a2a','a4de02','e3d26f','4c9a2a'],
+    crt:['1f9e3a','33ff66','b6ffc8','33ff66'],amber:['a85a00','ffb000','ffe08a','ffb000'],ice:['7fb2ff','e8f3ff','b8a9ff','e8f3ff'],mono:['8a93a8','ffffff'],
+    // Catppuccin (catppuccin.com): the accent colours in a loop, mauve round to lavender
+    mocha:['cba6f7','f5c2e7','f38ba8','fab387','f9e2af','a6e3a1','94e2d5','89dceb','89b4fa','b4befe'],
+    macchiato:['c6a0f6','f5bde6','ed8796','f5a97f','eed49f','a6da95','8bd5ca','91d7e3','8aadf4','b7bdf8'],
+    frappe:['ca9ee6','f4b8e4','e78284','ef9f76','e5c890','a6d189','81c8be','99d1db','8caaee','babbf1'],
+    latte:['8839ef','ea76cb','d20f39','fe640b','df8e1d','40a02b','179299','04a5e5','1e66f5','7287fd'],
+    // famous editor themes: their accent colours in a loop
+    dracula:['bd93f9','ff79c6','ff5555','ffb86c','f1fa8c','50fa7b','8be9fd'],
+    nord:['b48ead','bf616a','d08770','ebcb8b','a3be8c','8fbcbb','88c0d0','81a1c1','5e81ac'],
+    gruvbox:['d3869b','fb4934','fe8019','fabd2f','b8bb26','8ec07c','83a598'],
+    solarized:['6c71c4','d33682','dc322f','cb4b16','b58900','859900','2aa198','268bd2'],
+    tokyo:['bb9af7','f7768e','ff9e64','e0af68','9ece6a','73daca','7dcfff','7aa2f7'],
+    onedark:['c678dd','e06c75','d19a66','e5c07b','98c379','56b6c2','61afef'],
+    monokai:['ae81ff','f92672','fd971f','e6db74','a6e22e','66d9ef'],
+    rosepine:['c4a7e7','eb6f92','ebbcba','f6c177','9ccfd8','31748f'],
+    everforest:['d699b6','e67e80','e69875','dbbc7f','a7c080','83c092','7fbbb3'],
+    kanagawa:['957fb8','d27e99','e46876','ffa066','e6c384','98bb6c','7aa89f','7e9cd8'],
+    synthwave:['ff7edb','f97e72','fede5d','72f1b8','36f9f6','b893ce'],custom:null};
+  var PAL_NAMES={classic:'classic',ember:'ember',ocean:'ocean',neon:'neon',sunset:'sunset',forest:'forest',crt:'green screen',amber:'amber screen',ice:'ice',mono:'black & white',mocha:'catppuccin mocha',macchiato:'catppuccin macchiato',frappe:'catppuccin frapp\u00e9',latte:'catppuccin latte',dracula:'dracula',nord:'nord',gruvbox:'gruvbox',solarized:'solarized',tokyo:'tokyo night',onedark:'one dark',monokai:'monokai',rosepine:'ros\u00e9 pine',everforest:'everforest',kanagawa:'kanagawa',synthwave:"synthwave '84",custom:'your own'};
+  var RAMPS={classic:' .,:;-=+*#%@',dense:" .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+    blocks:' ░▒▓█',dots:' ·∙•●',lines:' ·-=≡',binary:' 01',
+    matrix:' .:ｰｦｱｳｴｶｸﾂﾊﾐ',custom:null};
+  var RAMP_NAMES={classic:'classic',dense:'dense',blocks:'blocks ░▒▓',dots:'dots ·•●',lines:'lines -=≡',binary:'binary 01',matrix:'matrix ｱﾊ',custom:'your own'};
+  var STARS={classic:null,dots:'·•●',sparkle:'·+✦',tiny:'..·',none:'   '};
+  var STAR_NAMES={classic:'classic . + *',dots:'dots · • ●',sparkle:'sparkle · + ✦',tiny:'tiny',none:'none'};
+  var PRESETS=[['classic',{}],
+    ['green screen',{pal:'crt',bg:'040a05',sc:'5aa86a',gl:0.6,ct:1.1}],
+    ['amber',{pal:'amber',bg:'0d0802',sc:'a8803a',gl:0.6}],
+    ['ember',{pal:'ember',bg:'0e0604',sc:'c08060',gl:0.35}],
+    ['ocean',{pal:'ocean',bg:'030a14',sc:'8ab8d8',ss:'dots',gl:0.3}],
+    ['neon',{pal:'neon',bg:'0a0514',sc:'d0a0ff',ss:'sparkle',gl:0.8,ct:1.15}],
+    ['blueprint',{pal:'ice',bg:'0a2147',ch:'lines',sc:'cfe2ff',st:0.5,gl:0.2}],
+    ['matrix',{pal:'crt',bg:'000000',ch:'matrix',st:0,gl:0.5}],
+    ['blocks',{pal:'sunset',ch:'blocks'}],
+    ['starfield',{st:3,sb:1.5,tw:1.6,ss:'sparkle',gl:0.3}]];
+  var CATS=[['catppuccin mocha',{pal:'mocha',bg:'1e1e2e',sc:'b4befe',gl:0.25}],       // Catppuccin: its four flavours, on their own base colour
+    ['catppuccin macchiato',{pal:'macchiato',bg:'24273a',sc:'b7bdf8',gl:0.25}],
+    ['catppuccin frapp\u00e9',{pal:'frappe',bg:'303446',sc:'babbf1',gl:0.25}],
+    ['catppuccin latte',{pal:'latte',bg:'eff1f5',sc:'7287fd',ss:'dots'}]];
+  var THEMES=[['dracula',{pal:'dracula',bg:'282a36',sc:'6272a4',gl:0.25}],          // famous editor themes, on their own background
+    ['nord',{pal:'nord',bg:'2e3440',sc:'d8dee9',gl:0.15}],
+    ['gruvbox',{pal:'gruvbox',bg:'282828',sc:'ebdbb2',gl:0.15}],
+    ['solarized',{pal:'solarized',bg:'002b36',sc:'93a1a1',gl:0.15}],
+    ['solarized light',{pal:'solarized',bg:'fdf6e3',sc:'586e75',ss:'dots'}],
+    ['tokyo night',{pal:'tokyo',bg:'1a1b26',sc:'c0caf5',gl:0.3}],
+    ['one dark',{pal:'onedark',bg:'282c34',sc:'abb2bf',gl:0.15}],
+    ['monokai',{pal:'monokai',bg:'272822',sc:'f8f8f2',gl:0.2}],
+    ['ros\u00e9 pine',{pal:'rosepine',bg:'191724',sc:'e0def4',gl:0.25}],
+    ['everforest',{pal:'everforest',bg:'2d353b',sc:'d3c6aa',gl:0.15}],
+    ['kanagawa',{pal:'kanagawa',bg:'1f1f28',sc:'dcd7ba',gl:0.2}],
+    ["synthwave '84",{pal:'synthwave',bg:'262335',sc:'ff7edb',ss:'sparkle',gl:0.8,ct:1.1}]];
+  var LOOK=Object.assign({},LOOK_DEF,{c:LOOK_DEF.c.slice()});
+  var LK={lut:null,bg:[11,13,20],ramp:null,stars:1,twinkle:1,starRamp:null},LSC=[0x8e,0x97,0xb8];
+  var LSTORE='asciifractals.look',LVER=1;
+  function hx(h){var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+  function toHex(r,g,b){return [r,g,b].map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16);}).join('');}
+  function lutFrom(stops){                                               // a looping gradient, blended in linear light so mixes stay clean
+    var n=96,out=new Float32Array(n*3),S=stops.map(function(h){return hx(h).map(function(v){return Math.pow(v/255,2.2);});});
+    for(var i=0;i<n;i++){var x=i/n*S.length,a=Math.floor(x),f=x-a,A=S[a%S.length],B=S[(a+1)%S.length];f=f*f*(3-2*f);
+      for(var k=0;k<3;k++)out[i*3+k]=Math.pow(A[k]+(B[k]-A[k])*f,1/2.2);}
+    return out;
+  }
+  function lkClean(o){                                                   // a stored or linked look, checked: anything odd falls back to the default
+    var L=Object.assign({},LOOK_DEF,{c:LOOK_DEF.c.slice()});if(!o||typeof o!=='object')return L;
+    function hexOk(h){return typeof h==='string'&&/^[0-9a-f]{6}$/i.test(h);}
+    function num(k,lo,hi){var v=+o[k];if(o[k]!=null&&isFinite(v))L[k]=Math.max(lo,Math.min(hi,v));}
+    if(o.pal in PALS)L.pal=o.pal;if(o.ch in RAMPS)L.ch=o.ch;if(o.ss in STARS)L.ss=o.ss;
+    if(Array.isArray(o.c)&&o.c.length===3&&o.c.every(hexOk))L.c=o.c.map(function(h){return h.toLowerCase();});
+    if(hexOk(o.bg))L.bg=o.bg.toLowerCase();if(hexOk(o.sc))L.sc=o.sc.toLowerCase();
+    if(typeof o.cht==='string')L.cht=Array.from(o.cht.replace(/\s/g,'')).slice(0,24).join('');
+    num('st',0,4);num('sb',0,2);num('tw',0,4);num('br',0.3,2);num('ct',0.3,2.5);num('gl',0,1.5);
+    return L;
+  }
+  try{var lv=JSON.parse(localStorage.getItem(LSTORE)||'null');if(lv&&lv.ver===LVER)LOOK=lkClean(lv.look);}catch(e){}
+  var lkJson=JSON.stringify(LOOK);
+  var LKM='';
+  function lkSync(){                                                     // the look -> what the fractals and the drawing use
+    var st=LOOK.pal==='custom'?LOOK.c:PALS[LOOK.pal];LK.lut=st?lutFrom(st):null;
+    var b=hx(LOOK.bg);LK.bg[0]=b[0];LK.bg[1]=b[1];LK.bg[2]=b[2];LK.ink=0.2126*b[0]+0.7152*b[1]+0.0722*b[2]>128;   // a light background prints like ink
+    var ch=LOOK.ch==='classic'&&LKM==='tree'?'blocks':LOOK.ch;          // the tree: blocks unless you picked other characters
+    var rm=ch==='custom'?(LOOK.cht?' '+LOOK.cht:null):RAMPS[ch];
+    LK.ramp=ch==='classic'||!rm||Array.from(rm).length<2?null:Array.from(rm);
+    LK.stars=LOOK.st;LK.twinkle=LOOK.tw;LK.starRamp=STARS[LOOK.ss]?Array.from(STARS[LOOK.ss]):null;
+    var s=hx(LOOK.sc);LSC=[s[0]*LOOK.sb,s[1]*LOOK.sb,s[2]*LOOK.sb].map(function(v){return Math.min(255,Math.round(v));});
+    var old=GLYPHS.join('');glyphSet();
+    if(gl){if(GLYPHS.join('')!==old&&cols)buildAtlas();gl.useProgram(GL.pr);gl.uniform3f(GL.u.uBg,b[0]/255,b[1]/255,b[2]/255);gl.uniform1f(GL.u.uGlow,0);gl.uniform1f(GL.u.uInk,LK.ink?1.8:1);}
+    Object.keys(engines).forEach(function(m){if(engines[m]&&engines[m].recolor)engines[m].recolor();});   // fractals that keep their colours: repaint them
+  }
   var engines={},eng=null,modeSel=document.getElementById('mode');
+  lkSync();
   /* fractals switched off for now (their code stays; delete a name here to bring it back) */
   var OFF={dodeca:1};
   [].slice.call(modeSel.options).forEach(function(o){if(OFF[o.value])modeSel.removeChild(o);});
@@ -1391,6 +1955,18 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['detail','detail',0.2,4,0.05,1,'How many steps each point gets before it counts as inside (more: sharper edges deep down, slower)'],
     ['bands','colour bands',0,4,0.05,1,'How quickly colours cycle toward the edge of the set'],
     HUE_T,['sat','saturation',0,3,0.05,1.5,'How vivid the colours are']],
+   tree:[['snow','snow',0,6,0.05,4.75,'How much snow falls (0: none)'],['fall','snowfall speed',0,4,0.05,1.55,'How fast the snow falls'],
+    ['wind','wind',-3,3,0.05,-2.4,'Blows the snow sideways (left or right)'],['sway','sway',0,4,0.05,0.35,'How much the flakes drift to and fro as they fall'],['flake','flake size',0.3,5,0.05,0.6,'Bigger, brighter flakes or finer, fainter ones'],['fine','small-text snow',0,2,0.05,0.9,'At small text sizes: more, brighter flakes that spread over a few characters (0: off)'],
+    ['star','star size',0,0.6,0.01,0.15,'How big the star on top is (0: no star)'],
+    ['sray','star ray length',0.3,2.5,0.01,1.02,'How long the star\'s six rays are'],['sthk','star ray width',0.3,2,0.01,1.06,'How thick the rays are at the base'],['score','star core size',0.4,2.5,0.01,1.24,'How big the cross of crosses in the middle is'],['sspin','star spin',-3,3,0.05,-0.5,'How fast the star turns on its own (negative: against the camera\'s spin, so it clearly turns; near +1.35 it moves with the camera and looks still)'],['szoom','star zoom speed',0,4,0.05,1,'How fast the pattern streams along the rays and out of the core, compared with the tree (0: still)'],['sdet','star detail',0.3,3,0.05,3,'How fine the star\'s pattern goes before it stops dividing'],['pot','base',0,3,1,3,'What the tree stands on: 0 nothing, 1 the sponge pot, 2 a wooden sponge pot, 3 a wooden trunk'],
+    ['tw','trunk width',0.15,1.2,0.01,0.75,'How wide the trunk is (with base 3)'],['th','trunk height',0.4,3,0.01,1.18,'How tall the trunk is (with base 3); the floor drops to meet it'],['tin','trunk into tree',0,2,0.01,0.1,'How far the trunk carries on up inside the tree (with base 3)'],
+    ['baub','baubles',0,2,0.05,1.4,'Shiny balls hung under the little pyramids, zooming along with them: how big (0: none)'],['drop','lower tree',-0.5,1.5,0.01,0.19,'Lower the tree and star together onto the base (negative: raise them)'],
+    ['rug','rug',0,2,0.05,1,'The carpet-patterned rug everything stands on: how big (0: none)'],
+    ['rpat','rug pattern',0,2,0.05,0.15,'How strongly the carpet pattern shows in the rug (0: plain)'],['rfr','rug fringe',0,3,0.05,1.3,'How far the fractal tabs stick out of the rug\'s edge (0: straight edge)'],['rgold','rug border',0,1.5,0.05,1.5,'How bright the gold border line is (0: none)'],
+    ['xmas','christmas colours',0,1,1,1,'Green tree, gold star, red pot, red/white/green/blue presents (0: use the look\'s palette and the hue slider)'],
+    ['bands','colour variation',0,4,0.05,1.6,'How much the colour changes between big and small pyramids'],
+    ['hue','hue',0,1,0.01,0.65,'Shift all colours around the colour wheel (with christmas colours off)'],['sat','saturation',0,3,0.05,1.3,'How vivid the colours are'],
+    ['light','light angle',-180,180,1,14,'Swing the light around'],['lines','outlines',0,0.9,0.01,0.12,'How dark the cube edges are']],
    koch:[['rise','terrace rise',-1.5,1.5,0.01,1.38,'How much higher each spike sits than the slab it grows from (negative: steps down)'],
     ['spike','spike length',0.2,3.2,0.01,1.6,'How far the spikes reach out (1: the classic snowflake)'],
     ['depth','slab depth',0.1,5,0.05,1,'How thick each slab is'],
@@ -1408,7 +1984,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   /* Stored values are checked on the way in (clamped to today's ranges; unknown ones ignored, missing ones
      default). SVER guards against an update that changes what a fractal's settings mean or should start as:
      bump that fractal's number and anything stored under an older one is dropped, for that fractal only. */
-  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:5,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin; koch 5: new view
+  var SVER={pyramid:3,jerusalem:4,vortex:3,dodeca:3,stairs:5,koch:5,tree:8,mandelbrot:2};   // 2: view distance starts at 4.1x; 3 (Mandelbrot 2): text size starts at 7px (phones 5px); stairs 4: starts locked; 5: new shape defaults; koch 4: new shape, no auto-spin; jerusalem 4: no auto-spin; koch 5: new view
   var STORE='asciifractals.settings',SET={},settingsReady=false;
   try{var sv=JSON.parse(localStorage.getItem(STORE)||'null'),sver=sv&&sv.ver||{};
     if(sv&&typeof sv==='object')Object.keys(SVER).forEach(function(m){
@@ -1416,7 +1992,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(sv.set&&sv.set[m]&&typeof sv.set[m]==='object')SET[m]=sv.set[m];
       var o=sv.tp&&sv.tp[m];if(o&&TWEAKS[m])TWEAKS[m].forEach(function(t){var x=+o[t[0]];if(isFinite(x))TP[m][t[0]]=Math.max(t[2],Math.min(t[3],x));});});
   }catch(e){}
-  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(Object.assign({mode:m},TP[m]||{})));}
+  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(Object.assign({mode:m,look:LK},TP[m]||{})));}
   var FONT='ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace';
   var fsz=7,cw=7,ch=13,cols=0,rows=0,dpr=1,colour=true;           // text size to start with: 7px (phones 5px), a fine grid
   var TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -1451,7 +2027,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       cols=Math.max(20,Math.floor(w/cw));rows=Math.max(10,Math.floor(h/ch));
     }
     eng.resize(cols,rows);
-    document.getElementById('dims').textContent=eng.mode+'.ascii — '+cols+'×'+rows;
+    document.getElementById('dims').textContent=(eng.mode==='tree'?'christmas':eng.mode)+'.ascii — '+cols+'×'+rows;
   }
   addEventListener('resize',function(){layout();checkRot();});
   addEventListener('orientationchange',function(){setTimeout(function(){layout();checkRot();},150);});
@@ -1464,7 +2040,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   var hintDefault=null,hintFlat=TOUCH?'drag: move \u00b7 pinch: zoom where you point \u00b7 double-tap: zoom here':'drag: move \u00b7 scroll: zoom where you point \u00b7 ? keys';
   function setMode(m){
     if(settingsReady&&eng&&eng.mode!==m)SET[eng.mode]=collectSettings();
-    eng=getEngine(m);modeSel.value=m;resetCam();Z=Zt=0;
+    eng=getEngine(m);modeSel.value=m;resetCam();Z=Zt=0;if(LKM!==m){LKM=m;lkSync();}
     if(settingsReady)applySettings(SET[m]||defaultSettings(m));
     document.getElementById('rotL').style.display=eng.view.noSpin?'none':'';
     document.getElementById('tabShape').style.display=TWEAKS[m]?'':'none';if(!TWEAKS[m])pTab('view');
@@ -1485,7 +2061,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
   function twFmt(t,v){return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
   /* tweak sliders, grouped (shape / colour / light) */
-  var TW_GROUP={hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walkers'};
+  var TW_GROUP={snow:'snow',fall:'snow',wind:'snow',sway:'snow',flake:'snow',fine:'snow',xmas:'colour',rug:'rug',rpat:'rug',rfr:'rug',rgold:'rug',hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walkers'};
   function twBuild(){                            // (re)make the slider rows for the current fractal
     var rowsEl=document.getElementById('twRows'),list=TWEAKS[eng.mode],last='';
     rowsEl.innerHTML='';if(!list)return;
@@ -1560,7 +2136,10 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var lim=dist*1.5,pl=Math.hypot(pan[0],pan[1],pan[2]);
     if(pl>lim)for(i=0;i<3;i++)pan[i]*=lim/pl;
   }
-  function dolly(f){camTouched=true;dist=Math.max(eng.view.dist*0.15,Math.min(eng.view.dist*3,dist*f));}
+  function dolly(f){camTouched=true;var mn=eng.view.dist*0.03,nd=dist*f;
+    if(nd<mn&&f<1){var B=basis(),go=eng.view.dist*0.1*(1-f);          // at the closest: keep going, carrying the point you look at along
+      if(eng.view.flat)go=0;for(var i=0;i<3;i++)pan[i]+=B.f[i]*go;}
+    dist=Math.max(mn,Math.min(eng.view.dist*3,nd));}
   modeSel.addEventListener('change',function(){setMode(modeSel.value);});
   setMode('pyramid');
   var autoZoom=true,autoSpin=true,speed=0.35,dragging=false,ptrs={},lastPinch=0;
@@ -1658,7 +2237,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     else{if(nowE-fGl.t>60){fGl.vx=fGl.vy=0;}if(nowE-fGl.zt>80)fGl.vz=0;}           // held still before lifting: no glide
     delete ptrs[e.pointerId];if(!Object.keys(ptrs).length)dragging=false;lastPinch=0;lastMid=null;
     if(!p||!single||p.moved||e.type==='pointercancel'||performance.now()-p.t0>350)return;
-    if(p.dolly){lastTap.t=0;zinB.click();flash(autoZoom?'zoom on':'paused');return;}   // double-tap: pause / resume
+    if(p.dolly){lastTap.t=0;pauseAll();return;}   // double-tap: pause / resume (spin and zoom)
     lastTap={t:performance.now(),x:e.clientX,y:e.clientY};
     if(eng.view.flat&&e.pointerType!=='mouse')anchorHere(e.clientX,e.clientY);
     tapTimer=setTimeout(function(){tapTimer=null;if(document.body.classList.contains('imm'))showFloat(true);},300);
@@ -1686,7 +2265,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(imm)showFloat(true);
   }
   function pTab(t){
-    ['View','Shape'].forEach(function(n){var on=n.toLowerCase()===t;document.getElementById('tab'+n).setAttribute('aria-selected',on);document.getElementById('p'+n).classList.toggle('on',on);});
+    ['View','Shape','Look'].forEach(function(n){var on=n.toLowerCase()===t;document.getElementById('tab'+n).setAttribute('aria-selected',on);document.getElementById('p'+n).classList.toggle('on',on);});
     pTabNow=t;
   }
   var pTabNow='view';
@@ -1695,6 +2274,68 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.getElementById('pX').addEventListener('click',function(){pOpen(false);});
   document.getElementById('tabView').addEventListener('click',function(){pTab('view');});
   document.getElementById('tabShape').addEventListener('click',function(){pTab('shape');});
+  document.getElementById('tabLook').addEventListener('click',function(){pTab('look');});
+  /* ---- the look tab ---- */
+  var lkUI={};
+  (function(){
+    function opts(id,names){var s=document.getElementById(id);Object.keys(names).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=names[k];s.appendChild(o);});return s;}
+    var pal=document.getElementById('lkPal'),chs=opts('lkCh',RAMP_NAMES),sts=opts('lkSs',STAR_NAMES);
+    [['',['classic','ember','ocean','neon','sunset','forest','crt','amber','ice','mono']],
+     ['themes',['dracula','mocha','macchiato','frappe','latte','nord','gruvbox','solarized','tokyo','onedark','monokai','rosepine','everforest','kanagawa','synthwave']],['',['custom']]].forEach(function(g){
+      var host=pal;if(g[0]){host=document.createElement('optgroup');host.label=g[0];pal.appendChild(host);}
+      g[1].forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=PAL_NAMES[k];host.appendChild(o);});});
+    pal.addEventListener('change',function(){LOOK.pal=pal.value;lkChange();});
+    chs.addEventListener('change',function(){LOOK.ch=chs.value;lkChange();if(chs.value==='custom'&&!LOOK.cht)document.getElementById('lkCht').focus();});
+    sts.addEventListener('change',function(){LOOK.ss=sts.value;lkChange();});
+    var cht=document.getElementById('lkCht');
+    cht.addEventListener('input',function(){LOOK.cht=Array.from(cht.value.replace(/\s/g,'')).slice(0,24).join('');LOOK.ch='custom';lkChange(true);});
+    cht.addEventListener('keydown',function(e){e.stopPropagation();});                 // typing here isn't a keyboard shortcut
+    // colour swatches: editing one of the palette colours makes it your own palette, starting from what's showing
+    [0,1,2].forEach(function(i){var el=document.getElementById('lkC'+i);
+      el.addEventListener('input',function(){if(LOOK.pal!=='custom'){LOOK.c=swatches();LOOK.pal='custom';}LOOK.c[i]=el.value.slice(1).toLowerCase();lkChange();});});
+    document.getElementById('lkBg').addEventListener('input',function(e){LOOK.bg=e.target.value.slice(1).toLowerCase();lkChange();});
+    document.getElementById('lkSc').addEventListener('input',function(e){LOOK.sc=e.target.value.slice(1).toLowerCase();lkChange();});
+    // sliders
+    function slider(host,k,name,lo,hi,step,tip,fmt){
+      var L=document.createElement('label');L.className='s';L.title=tip+' (double-click the name: reset)';
+      L.innerHTML='<span></span><input type="range"><output></output>';L.firstChild.textContent=name;
+      var inp=L.children[1],out=L.children[2];inp.min=lo;inp.max=hi;inp.step=step;
+      inp.addEventListener('input',function(){LOOK[k]=+inp.value;lkChange(true);});
+      resetOn(L,function(){LOOK[k]=LOOK_DEF[k];lkChange();});
+      document.getElementById(host).appendChild(L);
+      lkUI[k]=function(){inp.value=LOOK[k];out.textContent=fmt(LOOK[k]);L.classList.toggle('mod',Math.abs(LOOK[k]-LOOK_DEF[k])>1e-9);};
+    }
+    function x(v){return (Math.round(v*100)/100)+'×';}
+    slider('lkStars','st','amount',0,4,0.05,'How many stars (0: none)',x);
+    slider('lkStars','sb','brightness',0,2,0.05,'How bright the stars are',x);
+    slider('lkStars','tw','twinkle',0,4,0.05,'How fast the stars twinkle (0: steady)',x);
+    slider('lkTone','br','brightness',0.3,2,0.01,'Brighter or darker colours',x);
+    slider('lkTone','ct','contrast',0.3,2.5,0.01,'More or less difference between light and dark colours',x);
+    slider('lkTone','gl','glow',0,1.5,0.01,'A soft glow of colour around the characters (0: none)',function(v){return v?(Math.round(v*100)/100)+'':'off';});
+    // presets
+    PRESETS.forEach(function(pr){pr.host='lkPre';});CATS.forEach(function(pr){pr.host='lkThm';pr.tip='The Catppuccin '+pr[0].replace('catppuccin ','')+' colour theme';});THEMES.forEach(function(pr){pr.host='lkThm';pr.tip='The '+pr[0]+' colour theme';});
+    PRESETS.concat(THEMES.slice(0,1),CATS,THEMES.slice(1)).forEach(function(pr){var b=document.createElement('button');b.textContent=pr[0];b.title=pr.tip||'Look: '+pr[0];
+      b.addEventListener('click',function(){LOOK=lkClean(Object.assign({},LOOK_DEF,{c:LOOK.c.slice(),cht:LOOK.cht},pr[1]));lkChange();});   // your own colours and characters are kept for later
+      document.getElementById(pr.host).appendChild(b);pr.b=b;});
+    document.getElementById('lkRst').addEventListener('click',function(){LOOK=lkClean({});lkChange();});
+  })();
+  function swatches(){                                                    // three colours that show the current palette
+    var st=LOOK.pal==='custom'?LOOK.c:PALS[LOOK.pal];
+    if(st)return [0,1,2].map(function(i){return st[Math.floor(i*st.length/3)];});
+    return [0,1,2].map(function(i){var T=6.2831853,u=i/3;return toHex(255*(0.55+0.42*Math.cos(T*u)),255*(0.50+0.38*Math.cos(T*(u+0.33))),255*(0.58+0.40*Math.cos(T*(u+0.67))));});
+  }
+  function lkSame(a,b){return ['pal','bg','ch','st','sb','tw','sc','ss','br','ct','gl'].every(function(k){return a[k]===b[k];})&&(a.pal!=='custom'||a.c.join()===b.c.join())&&(a.ch!=='custom'||a.cht===b.cht);}
+  function lkShow(){                                                      // the tab shows the current look
+    document.getElementById('lkPal').value=LOOK.pal;document.getElementById('lkCh').value=LOOK.ch;document.getElementById('lkSs').value=LOOK.ss;
+    var sw=swatches();[0,1,2].forEach(function(i){document.getElementById('lkC'+i).value='#'+sw[i];});
+    document.getElementById('lkBg').value='#'+LOOK.bg;document.getElementById('lkSc').value='#'+LOOK.sc;
+    var ct=document.getElementById('lkCht');if(document.activeElement!==ct)ct.value=LOOK.cht;
+    document.getElementById('lkChtL').style.display=LOOK.ch==='custom'?'':'none';
+    Object.keys(lkUI).forEach(function(k){lkUI[k]();});
+    PRESETS.concat(CATS,THEMES).forEach(function(pr){pr.b.setAttribute('aria-pressed',lkSame(LOOK,lkClean(Object.assign({},LOOK_DEF,{c:LOOK.c,cht:LOOK.cht},pr[1]))));});
+  }
+  function lkChange(){lkSync();lkShow();}
+  lkShow();
   // phone sheet: drag its top edge up for more room, down to put it away
   (function(){var hd=panelEl.querySelector('.ph'),y0=null;
     hd.addEventListener('pointerdown',function(e){if(docked()||e.target.closest('button'))return;y0=e.clientY;hd.setPointerCapture(e.pointerId);});
@@ -1720,7 +2361,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function help(on){helpEl.classList.toggle('on',!!on);}
   helpEl.addEventListener('click',function(){help(false);});
   (function(){var K=[['drag','orbit (Mandelbrot: move)'],['shift/right-drag','pan'],['scroll','zoom in / out'],['shift+scroll · W / S','move the camera closer / back'],
-    ['A D · Q E','pan sideways · up and down'],['arrows','orbit'],['space','auto-zoom on / off'],['M','next fractal'],['R','reset view'],['L','lock the camera'],
+    ['A D · Q E','pan sideways · up and down'],['arrows','orbit'],['space','pause / play (spin and zoom)'],['M','next fractal'],['R','reset view'],['L','lock the camera'],
     ['T','staircase: turning camera'],[',','settings'],['F','fullscreen'],['I','speed stats'],['?','this list'],['Esc','close / leave fullscreen']],dl=document.getElementById('helpList');
     K.forEach(function(k){var t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k[0];d.textContent=k[1];dl.appendChild(t);dl.appendChild(d);});})();
   function tog(id,get,set){var b=document.getElementById(id);b.addEventListener('click',function(){set(!get());b.setAttribute('aria-pressed',get());});return b;}
@@ -1728,6 +2369,11 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   tog('twist',function(){return twistOn;},function(v){twistOn=v;});
   var zinB=tog('zin',function(){return autoZoom;},function(v){autoZoom=v;});
   var spinB=tog('spin',function(){return autoSpin;},function(v){autoSpin=v;});
+  // pause everything (spin and zoom) / carry on with what was moving before
+  var heldMotion=null;
+  function pauseAll(){
+    if(autoZoom||autoSpin){heldMotion={z:autoZoom,s:autoSpin};if(autoZoom)zinB.click();if(autoSpin)spinB.click();flash('paused');}
+    else{var h=heldMotion||{z:true,s:!eng.view.noSpin};if(h.z)zinB.click();if(h.s)spinB.click();heldMotion=null;flash('playing');}}
 
   tog('col',function(){return colour;},function(v){colour=v;});
   document.getElementById('fsz').addEventListener('input',function(e){fsz=+e.target.value;layout();vMarks();});
@@ -1814,7 +2460,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key==='Escape'&&helpEl.classList.contains('on')){help(false);return;}
     if(e.key==='Escape'&&document.body.classList.contains('panel')){pOpen(false);return;}
     if(e.key===','){pOpen(!document.body.classList.contains('panel'));return;}
-    if(e.key===' '){e.preventDefault();zinB.click();}
+    if(e.key===' '){e.preventDefault();pauseAll();}            // space: pause / resume spin and zoom together
     if(e.key==='f'||e.key==='F')toggleFs();
     if(e.key==='Escape'&&imm)exitImm();
     if((e.key==='m'||e.key==='M')&&e.target.tagName!=='SELECT')setMode(nextMode(eng.mode));
@@ -1850,8 +2496,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   // a fresh fractal's settings: the flat Mandelbrot holds still until asked (you pick where to dive); with
   // reduced motion asked for, nothing moves on its own
   function defaultSettings(m){
-    var K=m==='koch';                              // the snowflake: a faster zoom, everything in view, the finest text
-    return {zoom:!reduce&&m!=='mandelbrot',spin:!reduce&&m!=='koch'&&m!=='jerusalem',col:true,turn:false,spd:K?0.41:0,rot:1,view:K?5.1:DEF_FAR,size:K?3:DEF_FSZ,lock:m==='stairs'};}   // the staircase is meant to be seen from its one magic angle
+    var K=m==='koch',TR=m==='tree';                // the snowflake: a faster zoom, everything in view, the finest text
+    if(TR)return {zoom:!reduce,spin:!reduce,col:true,turn:false,spd:-0.27,rot:1.35,view:3.75,size:8,lock:false};   // the tree: slowly turning, zooming out
+    return {zoom:!reduce&&m!=='mandelbrot',spin:!reduce&&m!=='koch'&&m!=='jerusalem'&&m!=='tree',col:true,turn:false,spd:K?0.41:0,rot:1,view:K?5.1:DEF_FAR,size:K?3:DEF_FSZ,lock:m==='stairs'};}   // the staircase is meant to be seen from its one magic angle
   function collectSettings(){
     return {zoom:autoZoom,spin:autoSpin,col:colour,turn:twistOn,spd:+zspEl.value||0,rot:spinMul,view:far,size:fsz,lock:locked};}
   function applySettings(o){
@@ -1877,33 +2524,56 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
 
   /* ---- draw the character grid ---- */
   function hex(v){v=Math.max(0,Math.min(255,Math.round(v)));return v;}
+  // tone (brightness and contrast) for a colour channel 0..1
+  function tone(v){return ((v-0.5)*LOOK.ct+0.5)*LOOK.br*(LK.ink?0.6:1);}   // on a light background, colours print darker (like ink)
   function drawGL(f){
-    var L=f.lum,C=f.rgb,n=f.W*f.H,d=dataBuf,q=12;
+    var L=f.lum,C=f.rgb,n=f.W*f.H,d=dataBuf,q=12,tn=LOOK.br!==1||LOOK.ct!==1||LK.ink,r,g,b;
     for(var k=0;k<n;k++){
       var l=L[k],c=eng.charAt(l),o=k*4;
       if(c===' '){d[o+3]=0;continue;}
-      d[o+3]=gIndex[c];
-      if(l<=-2){d[o]=0x8e;d[o+1]=0x97;d[o+2]=0xb8;}                                   // star
-      else if(colour){d[o]=hex(Math.round(C[k*3]*255/q)*q*1.25);d[o+1]=hex(Math.round(C[k*3+1]*255/q)*q*1.25);d[o+2]=hex(Math.round(C[k*3+2]*255/q)*q*1.25);}
-      else{var v=hex(90+165*Math.min(1,l));d[o]=Math.round(v*0.55);d[o+1]=v;d[o+2]=Math.round(v*0.6);}
+      d[o+3]=gIndex[c]||0;
+      if(l<=-10){var sw2=Math.round(150+105*Math.min(1,-l-10));d[o]=sw2-8;d[o+1]=sw2-3;d[o+2]=sw2;}          // snowflake
+      else if(l<=-2){d[o]=LSC[0];d[o+1]=LSC[1];d[o+2]=LSC[2];}                                   // star
+      else if(colour){r=C[k*3];g=C[k*3+1];b=C[k*3+2];if(tn){r=tone(r);g=tone(g);b=tone(b);}
+        d[o]=hex(Math.round(r*255/q)*q*1.25);d[o+1]=hex(Math.round(g*255/q)*q*1.25);d[o+2]=hex(Math.round(b*255/q)*q*1.25);}
+      else{var v=hex(90+165*Math.min(1,l));if(tn)v=hex(tone(v/255)*255);d[o]=Math.round(v*0.55);d[o+1]=v;d[o+2]=Math.round(v*0.6);}
     }
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GL.tData);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,f.W,f.H,gl.RGBA,gl.UNSIGNED_BYTE,d);
+    gl.uniform1f(GL.u.uGlow,LOOK.gl>0?LOOK.gl:0);
+    if(LOOK.gl>0)glowUpload(f.W,f.H,d);
     gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  /* glow: the characters' colours, blurred over a few cells (a 5-wide blur across, then down), uploaded as a small
+     texture the GPU stretches smoothly under the characters */
+  var gA=null,gB=null,gOut=null;
+  function glowUpload(W,H,d){
+    var n=W*H;if(!gA||gA.length!==n*3){gA=new Float32Array(n*3);gB=new Float32Array(n*3);gOut=new Uint8Array(n*4);}
+    for(var k=0;k<n;k++){var o=k*4,w=d[o+3]?(d[o]+d[o+1]+d[o+2]>0?1:0):0;gA[k*3]=d[o]*w;gA[k*3+1]=d[o+1]*w;gA[k*3+2]=d[o+2]*w;}
+    var W5=[1,2,3,2,1],x,y,i,j,s0,s1,s2,kk;
+    for(y=0;y<H;y++)for(x=0;x<W;x++){s0=s1=s2=0;for(j=-2;j<=2;j++){i=x+j;if(i<0||i>=W)continue;kk=(y*W+i)*3;s0+=gA[kk]*W5[j+2];s1+=gA[kk+1]*W5[j+2];s2+=gA[kk+2]*W5[j+2];}
+      kk=(y*W+x)*3;gB[kk]=s0/9;gB[kk+1]=s1/9;gB[kk+2]=s2/9;}
+    for(y=0;y<H;y++)for(x=0;x<W;x++){s0=s1=s2=0;for(j=-2;j<=2;j++){i=y+j;if(i<0||i>=H)continue;kk=(i*W+x)*3;s0+=gB[kk]*W5[j+2];s1+=gB[kk+1]*W5[j+2];s2+=gB[kk+2]*W5[j+2];}
+      kk=(y*W+x)*4;gOut[kk]=Math.min(255,s0/9*0.9);gOut[kk+1]=Math.min(255,s1/9*0.9);gOut[kk+2]=Math.min(255,s2/9*0.9);gOut[kk+3]=255;}
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,GL.tGlow);
+    if(GL.gw!==W||GL.gh!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,gOut);GL.gw=W;GL.gh=H;}
+    else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,gOut);
   }
   function draw(f){
     if(gl)return drawGL(f);
-    ctx.fillStyle='#0b0d14';ctx.fillRect(0,0,cv.width,cv.height);
-    var lastStyle='',L=f.lum,C=f.rgb;
+    ctx.fillStyle='rgb('+LK.bg.join(',')+')';ctx.fillRect(0,0,cv.width,cv.height);
+    var lastStyle='',L=f.lum,C=f.rgb,tn=LOOK.br!==1||LOOK.ct!==1||LK.ink,starSt='rgb('+LSC.join(',')+')';
     for(var y=0;y<f.H;y++){
       var py=y*ch;
       for(var x=0;x<f.W;x++){
         var k=y*f.W+x,l=L[k],c=eng.charAt(l);
         if(c===' ')continue;
         var st;
-        if(l<=-2)st='#8e97b8';                                        // star
+        if(l<=-10){var sw3=Math.round(150+105*Math.min(1,-l-10));st='rgb('+(sw3-8)+','+(sw3-3)+','+sw3+')';}
+        else if(l<=-2)st=starSt;                                           // star
         else if(colour){                                               // quantise so fillStyle changes less often
-          var q=12,r=hex(Math.round(C[k*3]*255/q)*q*1.25),g=hex(Math.round(C[k*3+1]*255/q)*q*1.25),b=hex(Math.round(C[k*3+2]*255/q)*q*1.25);
+          var q=12,r0=C[k*3],g0=C[k*3+1],b0=C[k*3+2];if(tn){r0=tone(r0);g0=tone(g0);b0=tone(b0);}
+          var r=hex(Math.round(r0*255/q)*q*1.25),g=hex(Math.round(g0*255/q)*q*1.25),b=hex(Math.round(b0*255/q)*q*1.25);
           st='rgb('+r+','+g+','+b+')';
         }else{var v=hex(90+165*Math.min(1,l));st='rgb('+Math.round(v*0.55)+','+v+','+Math.round(v*0.6)+')';}
         if(st!==lastStyle){ctx.fillStyle=st;lastStyle=st;}
@@ -2185,10 +2855,26 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(tl&&tl.some(function(t){return TP[eng.mode][t[0]]!==t[5];}))q.push('v='+tl.map(function(t){return TP[eng.mode][t[0]];}).join(','));
     if(twistOn)q.push('turn=1');
     if(locked!==dS.lock)q.push('lock='+(locked?1:0));
+    var lk=lookHash();if(lk)q.push('look='+lk);
     if(eng.centre&&cols)q.push('f='+eng.centre({Z:Z,aspect:ch/cw}).map(function(x){return x.toPrecision(17);}).join(','));
     return '#'+q.join('&');
   }
   function press(id,v){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v);}
+  /* the look in a link: only what differs from the original, as name:value pairs (your own characters as
+     character codes, so any character survives the trip) */
+  function lookHash(){
+    var q=[];
+    ['pal','bg','ch','ss','sc','st','sb','tw','br','ct','gl'].forEach(function(k){if(LOOK[k]!==LOOK_DEF[k])q.push(k+':'+LOOK[k]);});
+    if(LOOK.pal==='custom')q.push('c:'+LOOK.c.join('.'));
+    if(LOOK.ch==='custom'&&LOOK.cht)q.push('cht:'+Array.from(LOOK.cht).map(function(c){return c.codePointAt(0).toString(16);}).join('.'));
+    return q.join(',');
+  }
+  function lookFrom(s){
+    var o={};s.split(',').forEach(function(kv){var i=kv.indexOf(':');if(i>0)o[kv.slice(0,i)]=kv.slice(i+1);});
+    if(o.c)o.c=o.c.split('.');
+    if(o.cht)try{o.cht=o.cht.split('.').map(function(h){return String.fromCodePoint(parseInt(h,16));}).join('');}catch(e){o.cht='';}
+    return lkClean(o);
+  }
   function applyHash(h){
     var o={};(h||'').replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
     if(!o.m&&!o.c)return false;
@@ -2199,7 +2885,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       tl.forEach(function(t,i){var x=parseFloat(vals[i]);TP[tm][t[0]]=isFinite(x)&&o.v?Math.max(t[2],Math.min(t[3],x)):t[5];});
       if(tm==='vortex'&&!o.v&&(v=num('rise',-1.2,1.2))!==null)TP.vortex.rise=v;   // older links
       engines[tm]=null;}
-    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1,koch:1,mandelbrot:1}[o.m]&&!OFF[o.m])setMode(o.m);
+    if(o.m&&{pyramid:1,jerusalem:1,vortex:1,dodeca:1,stairs:1,koch:1,tree:1,mandelbrot:1}[o.m]&&!OFF[o.m])setMode(o.m);
     // a link holds everything that differs from the fractal's defaults; anything it leaves out is the default
     var dS=defaultSettings(eng.mode);
     applySettings({zoom:o.zoom!=null?o.zoom!=='0':dS.zoom,spin:o.spin!=null?o.spin!=='0':dS.spin,col:o.col!=='0',turn:o.turn==='1',
@@ -2209,12 +2895,14 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if((v=num('z',-1e6,1e6))!==null){Z=Zt=v;}
     if(o.f&&eng.setCentre){var fv=o.f.split(',').map(parseFloat);if(fv.length===2&&fv.every(isFinite))eng.setCentre(fv[0],fv[1]);}
     setLock(o.lock!=null?o.lock==='1':dS.lock,true);
+    if(o.look){LOOK=lookFrom(o.look);lkChange();}          // a link with a look brings it along (one without keeps yours)
     if(cols)layout();
     return true;
   }
   var shownHash='';
   setInterval(function(){                    // keep the address current without filling the back-button history
     saveSettings();
+    var lj=JSON.stringify(LOOK);if(lj!==lkJson){lkJson=lj;try{localStorage.setItem(LSTORE,JSON.stringify({ver:LVER,look:LOOK}));}catch(e){}}
     var h=viewHash();if(h===shownHash)return;shownHash=h;
     try{history.replaceState(null,'',h);}catch(e){}
   },400);
