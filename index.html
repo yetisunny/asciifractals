@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>/* moved: the old addresses send you on, keeping the view in the link (also catches an app installed from them) */if(/^(notes|asciifractals)\.yetisunny\.nl$/.test(location.hostname))location.replace('https://asciifractals.fun/'+location.search+location.hash);</script>
+<script>/* the home is asciifractals.yetisunny.nl: other addresses send you on, keeping the view in the link (also catches an app installed from them) */if(/^(notes\.yetisunny\.nl|(www\.)?asciifractals\.fun)$/.test(location.hostname))location.replace('https://asciifractals.yetisunny.nl/'+location.search+location.hash);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fractal Pyramid · ASCII</title>
@@ -3620,7 +3620,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
   /* ---- the address keeps the whole view (fractal, settings, camera angle/position, zoom depth),
      so a copied link opens exactly what you see ---- */
-  var SHARE_BASE='https://asciifractals.fun/';
+  var SHARE_BASE='https://asciifractals.yetisunny.nl/';
   function r3(x){return Math.round(x*1000)/1000;}
   function viewHash(){
     var q=['m='+eng.mode,
