@@ -3792,18 +3792,18 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(eng.mode==='stairs'&&typeof SONG!=='undefined'&&SONG&&/^b:/.test(SONG.id))q.push('song='+encodeURIComponent(SONG.id.slice(2)));
     if(twistOn)q.push('turn=1');
     if(locked!==dS.lock)q.push('lock='+(locked?1:0));
-    var lk=lookHash();if(lk)q.push('look='+lk);
+    q.push('look='+(lookHash()||'d'));   // always: a link looks the same everywhere (d: the original look), whatever look the person opening it has
     if(eng.centre&&cols)q.push('f='+eng.centre({Z:Z,aspect:ch/cw}).map(function(x){return x.toPrecision(17);}).join(','));
     return '#'+q.join('&');
   }
   function press(id,v){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v);}
   /* the look in a link: only what differs from the original, as name:value pairs (your own characters as
      character codes, so any character survives the trip) */
-  function lookHash(){
+  function lookHash(L){L=L||LOOK;
     var q=[];
-    ['pal','bg','ch','ss','sc','st','sb','tw','br','ct','gl'].forEach(function(k){if(LOOK[k]!==LOOK_DEF[k])q.push(k+':'+LOOK[k]);});
-    if(LOOK.pal==='custom')q.push('c:'+LOOK.c.join('.'));
-    if(LOOK.ch==='custom'&&LOOK.cht)q.push('cht:'+Array.from(LOOK.cht).map(function(c){return c.codePointAt(0).toString(16);}).join('.'));
+    ['pal','bg','ch','ss','sc','st','sb','tw','br','ct','gl'].forEach(function(k){if(L[k]!==undefined&&L[k]!==LOOK_DEF[k])q.push(k+':'+L[k]);});
+    if(L.pal==='custom'&&L.c)q.push('c:'+L.c.join('.'));
+    if(L.ch==='custom'&&L.cht)q.push('cht:'+Array.from(L.cht).map(function(c){return c.codePointAt(0).toString(16);}).join('.'));
     return q.join(',');
   }
   function lookFrom(s){
@@ -4143,7 +4143,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var v=typeof s.snd==='number'&&s.snd>0?s.snd:(sndVol>0?sndVol:0.6),W=box.clientWidth,H=box.clientHeight,FW=Math.max(W*2.2,Math.min(innerWidth,1400)),FH=FW*innerHeight/Math.max(1,innerWidth),k=W/FW;   // framed like the screen it was saved on, cropped to the strip
     fr.style.width=Math.round(FW)+'px';fr.style.height=Math.round(FH)+'px';fr.style.top=Math.round((H-FH*k)/2)+'px';fr.style.transform='scale('+k.toFixed(4)+')';
     fr.addEventListener('load',function(){setTimeout(function(){fr.classList.add('on');},350);});
-    fr.src=location.href.split('#')[0]+s.hash+'&pv=1&vol='+v;box.appendChild(fr);box.classList.add('live');
+    fr.src=location.href.split('#')[0]+svHash(s)+'&pv=1&vol='+v;box.appendChild(fr);box.classList.add('live');
     SVH={box:box,fr:fr,vol:sndVol};sndEl.value=0;setSnd(0);}
   function svUnhear(){if(!SVH)return;var h=SVH;SVH=null;try{h.fr.src='about:blank';}catch(e){}if(h.fr.parentNode)h.fr.parentNode.removeChild(h.fr);h.box.classList.remove('live');
     sndEl.value=h.vol;setSnd(h.vol);}
@@ -4168,7 +4168,14 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);flash('song file saved: they open it with import MIDI…',2600);}
     if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:s.name}).catch(function(e){if(!e||e.name!=='AbortError')dl();});return;}   // phones: the share sheet
     dl();});}
-  function svLink(s){var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+shareHash(s.hash,s.mode==='stairs'?s.song||null:null);
+  // a save's link, built from everything the save holds (its settings as saved, its look, volume and song), so it opens exactly as saved
+  function svHash(s){var kv=[],seen={};(s.hash||'').replace(/^#/,'').split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)kv.push([x.slice(0,i),x.slice(i+1)]);});
+    function put(k,v){for(var i=0;i<kv.length;i++)if(kv[i][0]===k){if(v==null)kv.splice(i,1);else kv[i][1]=v;return;}if(v!=null)kv.push([k,v]);}
+    var tl=TWEAKS[s.mode];if(tl&&s.tp){var pv=tl.filter(function(t){return typeof s.tp[t[0]]==='number'&&s.tp[t[0]]!==t[5];}).map(function(t){return t[0]+':'+(+s.tp[t[0]].toFixed(6));});put('p',pv.length?pv.join(','):null);}
+    if(s.look)put('look',lookHash(s.look)||'d');
+    if(s.mode==='stairs'){put('vol',typeof s.snd==='number'&&s.snd>0?String(+s.snd.toFixed(2)):null);put('song',s.song&&/^b:/.test(s.song.id)?encodeURIComponent(s.song.id.slice(2)):null);}
+    return '#'+kv.map(function(x){return x[0]+'='+x[1];}).join('&');}
+  function svLink(s){var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+shareHash(svHash(s),s.mode==='stairs'?s.song||null:null);
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){flash('link copied',1400);},function(){flash(url,6000);});else flash(url,6000);}
   function svShow(){var el=document.getElementById('svList');if(!el)return;el.innerHTML='';
     if(!SVL.length){var em=document.createElement('div');em.className='svempty';em.textContent='Nothing saved yet. Tap save now, or save at the bottom of the panel.';el.appendChild(em);return;}
