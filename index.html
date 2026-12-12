@@ -28,6 +28,9 @@ button,input,select,label,.bar,#ctr,.float{touch-action:manipulation}
 </style>
 </head>
 <body>
+<script>/* a live preview of a save (hover it in the studio): this page in a little frame, just the picture and its sound, and it never writes to this device's storage */
+if(/[#&]pv=1/.test(location.hash)){document.documentElement.className+=' pvmode';try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};}catch(e){}}</script>
+<style>html.pvmode body>*:not(#scr){display:none!important}html.pvmode,html.pvmode body{cursor:default}</style>
 <style>
 .bar{position:fixed;top:0;left:0;right:0;height:calc(var(--barh) + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;
   padding:env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
@@ -116,7 +119,8 @@ button.devb.turnb{color:var(--acc)}
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11px;color:var(--fg)}
 #desk[hidden]{display:none}
 #desk .dh{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#desk .secs{display:flex;gap:4px;flex-wrap:wrap}#desk .secs button{padding:3px 9px}
+#desk .secs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#desk .secs button{padding:3px 9px}
+#desk .sgrp{display:inline-flex;gap:3px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:2px}#desk .sgrp .sgh{border-color:transparent;color:var(--mut)}#desk .sgrp .sgh.on{color:var(--acc);border-color:var(--acc)}#desk .sgrp button:not(.sgh){padding:2px 8px}
 #desk input[type=search]{font:inherit;font-size:11px;color:var(--fg);background:#121621;border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:170px}
 #desk input[type=search]:focus{outline:none;border-color:var(--acc)}
 #desk button:disabled{opacity:.35;cursor:default}
@@ -127,6 +131,16 @@ button.devb.turnb{color:var(--acc)}
 #desk .dpre{flex:0 0 100%;display:flex;flex-direction:column;gap:5px}#desk .dpre .pg{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 #desk .dpre .pg>i{font-style:normal;color:var(--mut);font-size:10px;margin-right:4px;min-width:86px}#desk .dpre button{padding:2px 7px;font-size:10.5px}#desk .dcol{flex:1 1 0;min-width:0}
 #desk .card{border:1px solid var(--line);border-radius:10px;padding:6px 9px 7px;margin:0 0 8px;box-sizing:border-box}#desk .card.dim{opacity:.4}
+#desk .svnw{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}#desk .svnw input{flex:1;min-width:0;font:inherit;font-size:11px;color:var(--fg);background:#121621;border:1px solid var(--line);border-radius:7px;padding:4px 7px}
+#desk .svpv{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden;background:#0b0d14;border:1px solid var(--line);margin:2px 0 4px;min-height:44px}
+#desk .svpv img{display:block;width:100%;height:clamp(170px,30vh,300px);object-fit:cover}#desk .svpv span{display:block;padding:14px 8px;color:var(--mut);font-size:10px;text-align:center}
+#desk .svpv b{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:600;background:rgba(11,13,20,.8);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+#desk .svpv{isolation:isolate}#desk .svpv .svlive,.svthw .svlive{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;transition:opacity .25s;pointer-events:none;background:#0b0d14}
+#desk .svpv .svlive.on,.svthw .svlive.on{opacity:1}#desk .svpv b{z-index:2}
+.svthw{position:relative;overflow:hidden;border-radius:6px;margin-bottom:4px;cursor:pointer}.svthw .svth{margin:0}
+#desk .svpv.on{border-color:var(--acc,#7aa2ff)}#desk .svpv.on b{color:var(--acc,#7aa2ff)}#desk .svpv:hover b{border-color:var(--fg)}
+.sv .svth{display:block;width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:4px;cursor:pointer}
+#desk .svnt{color:var(--mut);font-size:10px;margin:2px 0 4px}#desk .svnw button.sure{color:#ff9a9a;border-color:#ff7a7a}
 #desk .card h5 .rst{float:right;padding:0 6px;font-size:9.5px;text-transform:none;letter-spacing:0;color:var(--mut)}#desk .card h5 .rst:hover{color:var(--acc)}
 #desk .card h5{margin:0 0 4px;font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 #desk .row{display:grid;grid-template-columns:78px 1fr 50px 14px;align-items:center;gap:5px;margin:1px 0;min-height:17px}
@@ -195,6 +209,10 @@ body:not(.dock) #picker{display:none}
 body:not(.dock) #mode{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;height:44px;padding:0 10px;color:var(--fg);background:#0e1119;border:1px solid var(--line);border-radius:10px}
 /* while a slider is held, the panel turns see-through so the picture shows behind it (not when docked aside) */
 body.pdrag:not(.dock) #panel{background:transparent;border-color:transparent;box-shadow:none}
+body.sdrag #desk{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.sdrag #desk .dh,body.sdrag #desk .dpre,body.sdrag #desk .card:not(.on) ,body.sdrag #desk .card.on>*:not(.row):not(.faders),body.sdrag #desk .card.on .row:not(.on),body.sdrag #desk .card.on .fd:not(.on){opacity:0;transition:opacity .15s}
+body.sdrag #desk .card.on{border-color:transparent;background:transparent}
+body.sdrag #desk .row.on,body.sdrag #desk .fd.on{background:rgba(14,17,25,.55);border-radius:6px}
 body.pdrag:not(.dock) #panel .pin{border-color:transparent}
 body.pdrag:not(.dock) #panel .ph,body.pdrag:not(.dock) #panel .pf,body.pdrag:not(.dock) #panel h4,body.pdrag:not(.dock) #panel .chips,
 body.pdrag:not(.dock) #panel #mode,body.pdrag:not(.dock) #panel .row,body.pdrag:not(.dock) #panel .twb,body.pdrag:not(.dock) #panel .lk,
@@ -268,6 +286,17 @@ body.imm.calm .float{opacity:0;pointer-events:none}
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;font-size:11px}
 #help dt{color:var(--acc);white-space:nowrap}#help dd{margin:0;color:var(--fg)}
 #toast{position:fixed;left:50%;top:calc(var(--barh) + 18px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(14,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:11px;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .3s;z-index:7;max-width:calc(100% - 40px);text-align:center}
+/* ---- our own dropdowns: the select stays (styled), its list is ours ---- */
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M.5.5l4 4 4-4' fill='none' stroke='%236f789a' stroke-width='1.3'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 7px center!important;padding-right:22px!important;text-overflow:ellipsis}
+select:hover,select.csopen{border-color:var(--acc)!important}select:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
+#cselp{position:fixed;z-index:9999;background:rgba(14,17,25,.97);border:1px solid var(--acc);color:var(--fg);font-family:inherit;font-size:11px;padding:3px 0;overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 8px 28px rgba(0,0,0,.55);min-width:120px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#cselp[hidden]{display:none}
+#cselp .o{padding:5px 12px 5px 8px;white-space:nowrap;cursor:pointer;display:flex;gap:6px}#cselp .o::before{content:'( )';color:var(--mut)}
+#cselp .o.sel::before{content:'(*)';color:var(--acc)}#cselp .o.sel{color:var(--acc)}
+#cselp .o.hi{background:rgba(126,231,135,.13)}#cselp .o.dis{opacity:.4;cursor:default}
+#cselp .g{padding:7px 10px 3px;color:var(--mut);font-size:inherit}#cselp .g::before{content:'\2500\2500 '}
+@media (pointer:coarse){#cselp .o{padding:10px 14px 10px 10px}}
 /* ---- terminal look: square frames, [x] checkboxes, (*) choices, [tabs] ---- */
 button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
 .float,#toast,#help>div{box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -526,7 +555,7 @@ function createPyramidAscii(opts){
       sa.frc=0.97;for(var f6=0;f6<=0.97;f6+=0.01){var px6=sa.walk[0]+(na[0]-sa.walk[0])*f6,pz6=sa.walk[1]+(na[1]-sa.walk[1])*f6;
         if(Math.min(px6+hw2,bx.c[0]+bx.hf[0])-Math.max(px6-hw2,bx.c[0]-bx.hf[0])<=0||Math.min(pz6+hw2,bx.c[2]+bx.hf[2])-Math.max(pz6-hw2,bx.c[2]-bx.hf[2])<=0){sa.frc=Math.min(0.97,f6+0.02);break;}}}
     var DV=[3,9,3],dl=Math.hypot(3,9,3);
-    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,gap:onum(opts.gap,opts.walkers!=null?(opts.walkers>0?NS/opts.walkers:0):NS/5,0,20),gapsd:onum(opts.gapsd,0,0,4),shadow:onum(opts.shadow,0.75,0,1),shoff:onum(opts.shoff,1,0,3),shh:onum(opts.shh,1.4,0.6,2.5),shw:onum(opts.shw,1,0.5,1.6),shcap:onum(opts.shcap,1,0,2.5),shhole:onum(opts.shhole,1,0,1),shs:onum(opts.shs,1,0,1),feet:onum(opts.feet,11,0,11),crowd:onum(opts.crowd,1,0,2),lwand:onum(opts.lwand,1,0,4),lcen:onum(opts.lcen,1,0,1),shtint:onum(opts.shtint,0,0,1),lcy:onum(opts.lcy,0.7,0,2),bump:onum(opts.bump,1,0,2),chain:onum(opts.chain,1,0,1),midair:onum(opts.midair,1,0,1),pace:onum(opts.pace,2.4,0,8),jump:onum(opts.jump,1,0,4),wob:onum(opts.wob,1,0,2),march:onum(opts.march,0,0,1)>=0.5,beatzc:onum(opts.beatzc,0,0,100),keys:onum(opts.keys,0,0,1),kbounce:onum(opts.kbounce,0.25,0,1),kcurve:Math.round(onum(opts.kcurve,4,0,5)),kspan:onum(opts.kspan,0.5,0.1,1),kwig:onum(opts.kwig,1.5,0.5,4),kdamp:onum(opts.kdamp,5,1,12),sstyle:Math.round(onum(opts.sstyle,0,0,6)),pkv:Math.round(onum(opts.pkv,2,0,2)),pklen:onum(opts.pklen,0.6,0.1,0.95),pkh:onum(opts.pkh,1,0,2),pkd:onum(opts.pkd,0.54,0.1,1),pkwhole:onum(opts.pkwhole,1,0,1)>=0.5,clim:Math.round(onum(opts.clim,1,0,1))};ST.pace0=ST.pace;
+    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,gap:onum(opts.gap,opts.walkers!=null?(opts.walkers>0?NS/opts.walkers:0):NS/5,0,20),gapsd:onum(opts.gapsd,0,0,4),shadow:onum(opts.shadow,0.75,0,1),shoff:onum(opts.shoff,1,0,3),shh:onum(opts.shh,1.4,0.6,2.5),shw:onum(opts.shw,1,0.5,1.6),shcap:onum(opts.shcap,1,0,2.5),shhole:onum(opts.shhole,1,0,1),shs:onum(opts.shs,1,0,1),feet:onum(opts.feet,11,0,11),crowd:onum(opts.crowd,1,0,2),lwand:onum(opts.lwand,1,0,4),lcen:onum(opts.lcen,1,0,1),shtint:onum(opts.shtint,0,0,1),lcy:onum(opts.lcy,0.7,0,2),bump:onum(opts.bump,1,0,2),chain:onum(opts.chain,1,0,1),midair:onum(opts.midair,1,0,1),pace:onum(opts.pace,2.4,0,8),jump:onum(opts.jump,1,0,4),wob:onum(opts.wob,1,0,2),march:onum(opts.march,0,0,1)>=0.5,beatzc:onum(opts.beatzc,0,0,100),keys:onum(opts.keys,0,0,1),kbounce:onum(opts.kbounce,0.25,0,1),kcurve:Math.round(onum(opts.kcurve,4,0,5)),kspan:onum(opts.kspan,0.5,0.1,1),kwig:onum(opts.kwig,1.5,0.5,4),kdamp:onum(opts.kdamp,5,1,12),sstyle:Math.round(onum(opts.sstyle,0,0,6)),pkv:Math.round(onum(opts.pkv,2,0,2)),pklen:onum(opts.pklen,0.6,0.1,0.95),pkh:onum(opts.pkh,1,0,2),pkd:onum(opts.pkd,0.54,0.1,1),pkwhole:onum(opts.pkwhole,1,0,1)>=0.5,clim:Math.round(onum(opts.clim,1,0,1)),dbw:onum(opts.dbw,1,0.4,2.5),dbh:onum(opts.dbh,1,0.3,2.5),dhd:onum(opts.dhd,1,0.3,3),dgap:onum(opts.dgap,0,0,0.6),dlit:onum(opts.dlit,0.92,0.3,1)};ST.pace0=ST.pace;
     VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
     view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
   }else if(mode==='mandelbrot'){
@@ -1295,7 +1324,7 @@ function createPyramidAscii(opts){
           var wa=(acr1-acr0)/2;for(var t1=-1;t1<=1;t1+=2)for(var t2=-1;t2<=1;t2+=2)
             bx(t1*HD/2,(acr0+acr1)/2+t2*wa/2,HD/2-gr,wa/2-gr,top-tl,top,Math.min(1,cr*1.08),Math.min(1,cg*1.08),Math.min(1,cb*1.08));}}
       function castShadow(wx,fy,wz,ws,i0){
-        var Ly=Math.max(0.12,LY),ln=S.shoff,pts=[],bx=S.clim===1?[[0.17,0,0.84],[0.13,0.85,1.11]]:[[0.2*S.shw,0,0.72*S.shh],[0.2*S.shw,0.72*S.shh,0.72*S.shh+0.2*S.shcap]];
+        var Ly=Math.max(0.12,LY),ln=S.shoff,pts=[],bx=S.clim===1?[[0.17*S.dbw,0,0.84*S.dbh],[0.13*S.dhd,0.84*S.dbh+0.01+S.dgap,0.84*S.dbh+0.01+S.dgap+0.26*S.dhd]]:[[0.2*S.shw,0,0.72*S.shh],[0.2*S.shw,0.72*S.shh,0.72*S.shh+0.2*S.shcap]];
         for(var b6=0;b6<2;b6++){var hw=bx[b6][0]*ws,y0=fy+bx[b6][1]*ws,y1=fy+bx[b6][2]*ws;
           for(var c6=0;c6<8;c6++)pts.push([wx+((c6&1)?hw:-hw),(c6&2)?y1:y0,wz+((c6&4)?hw:-hw)]);}
         for(var dS=-2;dS<=3;dS++){var si=i0+dS;if(si<0||si>=NS)continue;var st6=S.steps[si],gy=st6.top-(KEYS?pDep(AL*NS+si,st6.sc):0);if(gy>fy+0.02*ws)continue;   // only steps at or below its feet
@@ -1320,7 +1349,7 @@ function createPyramidAscii(opts){
       function shaker(x,y,z,ws,fd,cpx,cpy,cpz){
         /* a salt shaker: a round glass body (two crossed boxes make an eight-sided column), a domed silver cap in three
            shrinking rings, five holes on top and an S on one side. Shape set by the shaker sliders. */
-        if(S.clim===1){box([x,y+0.42*ws,z],[0.17*ws,0.42*ws,0.17*ws],1,1,1,fd,0.92);box([x,y+0.98*ws,z],[0.13*ws,0.13*ws,0.13*ws],1,1,1,fd,0.98);return;}   // the plain dudes: a body and a head
+        if(S.clim===1){var dh=0.13*S.dhd,dy=0.84*S.dbh+0.01+S.dgap+dh;box([x,y+0.42*S.dbh*ws,z],[0.17*S.dbw*ws,0.42*S.dbh*ws,0.17*S.dbw*ws],1,1,1,fd,S.dlit);box([x,y+dy*ws,z],[dh*ws,dh*ws,dh*ws],1,1,1,fd,0.98);return;}   // the plain dudes: a body and a head
         var r=0.2*S.shw*ws,hb=0.36*S.shh*ws,ch=0.2*S.shcap*ws,o=0.62,kx2=cpx||0,ky2=cpy||0,kz2=cpz||0;
         box([x,y+hb,z],[r,hb,r*o],1,1,1,fd,0.92);box([x,y+hb,z],[r*o,hb,r],1,1,1,fd,0.92);            // the glass
         var yc=y+2*hb+ky2;
@@ -1560,7 +1589,7 @@ function createPyramidAscii(opts){
         if(F.spin){var th5=F.spin,c5=Math.cos(th5),s5=Math.sin(th5),kx5=F.dz,kz5=-F.dx,kl=Math.hypot(kx5,kz5)||1;kx5/=kl;kz5/=kl;
           // the whole shaker leans and tumbles about the sideways axis (k = up x direction), round its middle
           RM=[c5+kx5*kx5*(1-c5),-kz5*s5,kx5*kz5*(1-c5), kz5*s5,c5,-kx5*s5, kz5*kx5*(1-c5),kx5*s5,c5+kz5*kz5*(1-c5)];
-          RP=[F.x,F.y+(S.clim===1?0.42:0.36*S.shh)*w5,F.z];}
+          RP=[F.x,F.y+(S.clim===1?0.42*S.dbh:0.36*S.shh)*w5,F.z];}
         shaker(F.x,F.y,F.z,w5,fd5);RM=null;}
       // only the nearest few shakers' footsteps are heard; everyone else is the crowd's soft rustle
       VISW.sort(function(a,b){return b-a;});var NF=S.feet>10.5?Infinity:Math.round(S.feet),thrF=NF===Infinity?-Infinity:NF>0?(VISW[Math.min(NF,VISW.length)-1]||0):Infinity,crowd=0;
@@ -2374,7 +2403,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['bands','colour bands',0,4,1,1,'Colour cycles per lap (0: one colour)'],
     HUE_T,['sat','saturation',0,3,0.05,1.3,'How vivid the colours are'],LIGHT_T,LINES_T,
     ['jump','jumpers',0,4,0.05,0,'How often climbers jump, bounce along the steps and fly off, knocking off anyone they land on (all tied to the zoom: scroll back and it runs backwards; 0: never)'],
-    ['bump','bumping',0,2,0.05,1,'Climbers walk a little faster and slower; catching up bumps the one in front off (0: off)'],['sstyle','step style',0,6,1,0,'How the steps look: classic, piano keys (black keys at the back or flipped to the front), xylophone bars, checker, thin slabs or tiles'],['pklen','black key length',0.1,0.95,0.05,0.45,'Piano styles: how long the black keys are, from the back of the key (long ones reach the walkway and the shakers step up onto them)'],['pkwhole','black keys',0,1,1,1,'Piano styles: each black key split across the two steps it sits between, or whole on one step'],['pkd','black key depth',0.1,1,0.05,0.8,'Piano styles: how far each black key reaches into the two steps it sits across (front to back, along the walk)'],['pkh','black key height',0,2,0.05,1.05,'Piano styles: how tall the black keys stand (0: flat inlays)'],['keys','press the steps',0,1,0.05,1,'Steps sink a little under a shaker, like piano keys, and spring back when it steps off (0: off)'],['kbounce','key bounce',0,1,0.05,0.35,'How springy the pressed steps are: they dip a little past and pop back (0: a plain press)'],['kcurve','press curve',0,5,1,3,'The shape of the press as the weight moves from one step to the next'],['kspan','press time',0.1,1,0.05,0.5,'How much of each step the weight takes to move over: short is a quick tap, long a slow roll'],['kwig','bounce wiggles',0.5,4,0.1,1.5,'How many times a pressed step wobbles'],['kdamp','bounce settle',1,12,0.5,5,'How fast the wobble dies away: low rings on, high settles at once'],['wob','speed wobble',0,2,0.05,2,'How much the climbers speed up and slow down (0: all walk at exactly the same pace; then nobody catches up, so no bumps)'],['march','in step',0,1,1,0,'Everyone lands on a step at the same moment: whole steps apart, same pace (overrides spacing randomness and speed wobble)'],['chain','chain knocks',0,1,1,1,'A knocked-off climber stumbles a step first and can knock off whoever is there (0: off)'],['midair','mid-air bumps',0,1,1,1,'Two falling climbers that meet bounce apart (0: off)'],['shadow','shadows',0,1,0.05,0.1,'How dark the climbers\' shadows are (0: none; 1: only the ambient light reaches them)'],['shoff','shadow length',0,3,0.05,1,'Stretch the shadows (1: true to the light)'],['shtint','shadow colour',0,1,0.05,0.7,'0: shadows keep the step\'s colour (artistic); 1: plain grey darkening, like a normal shadow'],['clim','climbers',0,1,1,1,'Who climbs the stairs: salt shakers, or the plain white dudes from before'],['shh','shaker height',0.6,2.5,0.05,1.55,'How tall the salt shakers are'],['shw','shaker width',0.5,1.6,0.05,0.8,'How wide (round) the salt shakers are'],['shcap','cap dome',0,2.5,0.05,1.05,'How tall the domed silver cap is (0: flat)'],['shhole','cap holes',0,1,1,1,'The little holes in the top (0: off)'],['shs','S label',0,1,1,1,'The S on the side (0: off)'],['feet','footsteps',0,11,1,11,'How many of the nearest shakers you hear hopping, one shake per step (all: every shaker in view; fewer: the rest become the crowd rustle; 0: none)'],['crowd','crowd rustle',0,2,0.05,0.15,'How loud the soft rustle of all the other shakers is (0: silent)'],['sdhop','landing sounds',0,2,0.05,1,'How loud the jump landings and stumbles are (0: silent)'],['sddist','distance',0,2,0.05,0.55,'How much quieter far-away shakers are: 0 all equally loud, 2 only the nearest really heard'],['sdpan','stereo width',0,1,0.05,1,'How far left and right sounds spread with where the shaker is on screen (0: all in the middle)'],['sdtone','tone',0,1,0.01,1,'Master brightness: lower it to soften everything (a gentle low-pass filter on all sound)'],['sdvsize','reverb size',0.4,6,0.1,1.4,'How big the reverb hall is, in seconds of tail'],['crtone','crowd tone',0,1,0.01,1,'Darker or brighter crowd rustle'],['sytype','step sound',0,2,1,2,'What each step sounds like: the maracas recording, a made-up salt shake, or a musical note (each step up the stairs is the next note, rising forever)'],['sylevel','step volume',0,2,0.05,0.1,'How loud each footstep shake is, compared to the overall volume'],['sypitch','pitch',500,12000,50,3000,'The note the shaker rings at: low is a big wooden shaker, high is a tiny tin one (synth only)'],['syring','ring',0.5,30,0.5,15,'How much the shaker rings at its pitch: low is a dry hiss, high is a little bell (synth only)'],['sygrains','beads',1,40,1,10,'How many grains of salt hit the shaker wall per step (synth only)'],['syspread','spread',2,150,1,100,'How spread out in time the grains are, in ms: short is a tight tick, long a swishy rattle (synth only)'],['sydecay','click',0.5,30,0.5,4,'How long each grain click lasts, in ms (synth only)'],['syshine','hiss',0,1,0.01,0.05,'Mix in unfiltered hiss on top of the ringing (synth only)'],['sybody','body',0,1,0.01,0,'A soft thump of the shaker landing on the step (synth only)'],['sybodyf','body pitch',60,800,10,200,'The pitch of that thump, in Hz (synth only)'],['syvar','variety',0,1,0.01,0.4,'How different the steps sound from each other: pitch and rhythm vary per step (synth only)'],['syroom','room',0,1,0.01,0.3,'A little echo, as if the stairs are in a room (synth only)'],['sysweep','sweep',-3,3,0.1,0,'The pitch slides up or down during each shake, in octaves (synth only; 0: off)'],['syrm','ring mod',0,3000,10,30,'Multiplies the shake by a tone of this pitch: metallic, robot-like (synth only; 0: off)'],['sycrush','crush',0,1,0.01,0,'Bit-crush: chunky, lo-fi, like an old video game (synth only; 0: off)'],['ntscale','scale',0,6,1,1,'Which notes the steps climb through: chromatic, major, minor, pentatonic, blues, whole-tone, or 18 per lap (each step a sliver of an octave, so one lap = one octave)'],['ntstep','notes per step',1,4,1,1,'How many notes of the scale each step climbs: 1 walks the scale, 2 skips every other note'],['ntroot','pitch',100,1200,5,1200,'The middle pitch the endless climb circles around, in Hz'],['ntlayers','endlessness',1,7,1,5,'How many octaves sound at once (Shepard tones): more makes the climb feel endless; 1 is a plain note that drops back an octave every so often'],['ntbright','brightness',0,1,0.01,0.8,'From a pure soft sine to a bright buzzy tone'],['ntodd','hollow',0,1,0.01,1,'Leave out the even overtones: a hollow, clarinet-like or square-wave sound'],['ntatk','attack',1,300,1,2,'How fast each note starts, in ms: short is plucked, long swells in'],['ntdec','length',30,1500,10,200,'How long each note rings on, in ms'],['ntdet','chorus',0,40,1,0,'Two slightly detuned voices per note, in cents: a wider, shimmery sound'],['ntvib','vibrato',0,80,1,49,'How much the pitch wavers, in cents'],['ntvibr','vibrato speed',0.5,12,0.5,5,'How fast the pitch wavers, in Hz'],['ntbell','bell',0,1,0.01,0,'Add bell-like clangy overtones that fade fast'],['ntchord','chord',0,3,1,1,'Play more notes of the scale with each step: none, a third, a fifth, or a full triad'],['ntvar','wander',0,1,0.01,0,'Sometimes a step plays a neighbouring note instead (fixed per step, so it stays reversible)'],['ntdir','direction',0,1,1,0,'Whether climbing up the stairs sounds like going up or going down'],['ntroom','room ',0,1,0.01,0.24,'Echo for the notes'],['ntharm','harmony',0,7,1,1,'off: the notes walk the scale (as before). Or follow a chord progression: the steps climb through the current chord, and the chord changes as you go'],['ntbar','chord length',1,16,0.5,5.5,'How long each chord lasts, in seconds at the normal zoom speed (tied to the zoom: scrolling back plays the chords backwards)'],['ntkey','key',-6,6,1,0,'Shift every note up or down, in semitones'],['ntoct','octave',-3,3,1,0,'Shift a song (or all notes) up or down by octaves'],['ntstrict','one note per shaker',0,1,1,1,'Songs: each shaker stepping on a beat plays at most one note, so you only hear what the shakers on screen could really play (melody first, then bass). Off: every beat plays all its notes'],['ntwarp','walk with the tempo',0,1,1,0,'For imported songs that speed up and slow down: the zoom and the walking follow the music, a step on every sixteenth note as written (off: one steady pace, notes placed by time)'],['nttempo','beat',0,200,2,120,'off: each note plays the moment its shaker steps. Or snap the notes onto a beat at this tempo, in bpm, so they fall in rhythm'],['ntgrid','beat split',1,4,1,4,'How finely the beat is split: quarters, eighths, triplets or sixteenths'],['ntlink','walk to the beat',0,1,1,1,'With a beat: the shakers walk in time with it, so a shaker steps on every beat and each note is a step you see (the walking speed and spacing adjust; the zoom speed sets the tempo). Off: notes are snapped onto the beat instead'],['ntpoly','notes at once',1,9,1,3,'How many notes may start together (all: no limit); the nearest shakers win'],['ntverb','reverb',0,1,0.01,0.6,'A smooth hall reverb, on top of the room echo (0: off)'],['ntshake','shake on top',0,1,0.01,0.86,'Layer a salt-shaker shake under every note (0: off). While it is on, the shake presets and sliders show up here too, to shape it'],['lwand','light wander',0,4,0.05,0,'How fast the light drifts as you zoom: mostly from behind the climbers, now and then round to the side (0: it stays put)'],['lcen','light in the middle',0,1,1,1,'Light the stairs from a glowing line down their middle, so shadows point outward and turn as the climbers go round (0: a wandering sun instead)'],['lcy','middle light height',0,2,0.05,0.55,'With the light in the middle: how much it shines down from above (low: long shadows)'],]};   // (last, so older links keep their values)
+    ['bump','bumping',0,2,0.05,1,'Climbers walk a little faster and slower; catching up bumps the one in front off (0: off)'],['sstyle','step style',0,6,1,0,'How the steps look: classic, piano keys (black keys at the back or flipped to the front), xylophone bars, checker, thin slabs or tiles'],['pklen','black key length',0.1,0.95,0.05,0.45,'Piano styles: how long the black keys are, from the back of the key (long ones reach the walkway and the shakers step up onto them)'],['pkwhole','black keys',0,1,1,1,'Piano styles: each black key split across the two steps it sits between, or whole on one step'],['pkd','black key depth',0.1,1,0.05,0.8,'Piano styles: how far each black key reaches into the two steps it sits across (front to back, along the walk)'],['pkh','black key height',0,2,0.05,1.05,'Piano styles: how tall the black keys stand (0: flat inlays)'],['keys','press the steps',0,1,0.05,1,'Steps sink a little under a shaker, like piano keys, and spring back when it steps off (0: off)'],['kbounce','key bounce',0,1,0.05,0.35,'How springy the pressed steps are: they dip a little past and pop back (0: a plain press)'],['kcurve','press curve',0,5,1,3,'The shape of the press as the weight moves from one step to the next'],['kspan','press time',0.1,1,0.05,0.5,'How much of each step the weight takes to move over: short is a quick tap, long a slow roll'],['kwig','bounce wiggles',0.5,4,0.1,1.5,'How many times a pressed step wobbles'],['kdamp','bounce settle',1,12,0.5,5,'How fast the wobble dies away: low rings on, high settles at once'],['wob','speed wobble',0,2,0.05,2,'How much the climbers speed up and slow down (0: all walk at exactly the same pace; then nobody catches up, so no bumps)'],['march','in step',0,1,1,0,'Everyone lands on a step at the same moment: whole steps apart, same pace (overrides spacing randomness and speed wobble)'],['chain','chain knocks',0,1,1,1,'A knocked-off climber stumbles a step first and can knock off whoever is there (0: off)'],['midair','mid-air bumps',0,1,1,1,'Two falling climbers that meet bounce apart (0: off)'],['shadow','shadows',0,1,0.05,0.1,'How dark the climbers\' shadows are (0: none; 1: only the ambient light reaches them)'],['shoff','shadow length',0,3,0.05,1,'Stretch the shadows (1: true to the light)'],['shtint','shadow colour',0,1,0.05,0.7,'0: shadows keep the step\'s colour (artistic); 1: plain grey darkening, like a normal shadow'],['clim','climbers',0,1,1,1,'Who climbs the stairs: salt shakers, or the plain white dudes from before'],['shh','shaker height',0.6,2.5,0.05,1.55,'How tall the salt shakers are'],['shw','shaker width',0.5,1.6,0.05,0.8,'How wide (round) the salt shakers are'],['shcap','cap dome',0,2.5,0.05,1.05,'How tall the domed silver cap is (0: flat)'],['shhole','cap holes',0,1,1,1,'The little holes in the top (0: off)'],['shs','S label',0,1,1,1,'The S on the side (0: off)'],['feet','footsteps',0,11,1,11,'How many of the nearest shakers you hear hopping, one shake per step (all: every shaker in view; fewer: the rest become the crowd rustle; 0: none)'],['crowd','crowd rustle',0,2,0.05,0.15,'How loud the soft rustle of all the other shakers is (0: silent)'],['sdhop','landing sounds',0,2,0.05,1,'How loud the jump landings and stumbles are (0: silent)'],['sddist','distance',0,2,0.05,0.55,'How much quieter far-away shakers are: 0 all equally loud, 2 only the nearest really heard'],['sdpan','stereo width',0,1,0.05,1,'How far left and right sounds spread with where the shaker is on screen (0: all in the middle)'],['sdtone','tone',0,1,0.01,1,'Master brightness: lower it to soften everything (a gentle low-pass filter on all sound)'],['sdvsize','reverb size',0.4,6,0.1,1.4,'How big the reverb hall is, in seconds of tail'],['crtone','crowd tone',0,1,0.01,1,'Darker or brighter crowd rustle'],['sytype','step sound',0,2,1,2,'What each step sounds like: the maracas recording, a made-up salt shake, or a musical note (each step up the stairs is the next note, rising forever)'],['sylevel','step volume',0,2,0.05,0.1,'How loud each footstep shake is, compared to the overall volume'],['sypitch','pitch',500,12000,50,3000,'The note the shaker rings at: low is a big wooden shaker, high is a tiny tin one (synth only)'],['syring','ring',0.5,30,0.5,15,'How much the shaker rings at its pitch: low is a dry hiss, high is a little bell (synth only)'],['sygrains','beads',1,40,1,10,'How many grains of salt hit the shaker wall per step (synth only)'],['syspread','spread',2,150,1,100,'How spread out in time the grains are, in ms: short is a tight tick, long a swishy rattle (synth only)'],['sydecay','click',0.5,30,0.5,4,'How long each grain click lasts, in ms (synth only)'],['syshine','hiss',0,1,0.01,0.05,'Mix in unfiltered hiss on top of the ringing (synth only)'],['sybody','body',0,1,0.01,0,'A soft thump of the shaker landing on the step (synth only)'],['sybodyf','body pitch',60,800,10,200,'The pitch of that thump, in Hz (synth only)'],['syvar','variety',0,1,0.01,0.4,'How different the steps sound from each other: pitch and rhythm vary per step (synth only)'],['syroom','room',0,1,0.01,0.3,'A little echo, as if the stairs are in a room (synth only)'],['sysweep','sweep',-3,3,0.1,0,'The pitch slides up or down during each shake, in octaves (synth only; 0: off)'],['syrm','ring mod',0,3000,10,30,'Multiplies the shake by a tone of this pitch: metallic, robot-like (synth only; 0: off)'],['sycrush','crush',0,1,0.01,0,'Bit-crush: chunky, lo-fi, like an old video game (synth only; 0: off)'],['ntscale','scale',0,6,1,1,'Which notes the steps climb through: chromatic, major, minor, pentatonic, blues, whole-tone, or 18 per lap (each step a sliver of an octave, so one lap = one octave)'],['ntstep','notes per step',1,4,1,1,'How many notes of the scale each step climbs: 1 walks the scale, 2 skips every other note'],['ntroot','pitch',100,1200,5,1200,'The middle pitch the endless climb circles around, in Hz'],['ntlayers','endlessness',1,7,1,5,'How many octaves sound at once (Shepard tones): more makes the climb feel endless; 1 is a plain note that drops back an octave every so often'],['ntbright','brightness',0,1,0.01,0.8,'From a pure soft sine to a bright buzzy tone'],['ntodd','hollow',0,1,0.01,1,'Leave out the even overtones: a hollow, clarinet-like or square-wave sound'],['ntatk','attack',1,300,1,2,'How fast each note starts, in ms: short is plucked, long swells in'],['ntdec','length',30,1500,10,200,'How long each note rings on, in ms'],['ntdet','chorus',0,40,1,0,'Two slightly detuned voices per note, in cents: a wider, shimmery sound'],['ntvib','vibrato',0,80,1,49,'How much the pitch wavers, in cents'],['ntvibr','vibrato speed',0.5,12,0.5,5,'How fast the pitch wavers, in Hz'],['ntbell','bell',0,1,0.01,0,'Add bell-like clangy overtones that fade fast'],['ntchord','chord',0,3,1,1,'Play more notes of the scale with each step: none, a third, a fifth, or a full triad'],['ntvar','wander',0,1,0.01,0,'Sometimes a step plays a neighbouring note instead (fixed per step, so it stays reversible)'],['ntdir','direction',0,1,1,0,'Whether climbing up the stairs sounds like going up or going down'],['ntroom','room ',0,1,0.01,0.24,'Echo for the notes'],['ntharm','harmony',0,7,1,1,'off: the notes walk the scale (as before). Or follow a chord progression: the steps climb through the current chord, and the chord changes as you go'],['ntbar','chord length',1,16,0.5,5.5,'How long each chord lasts, in seconds at the normal zoom speed (tied to the zoom: scrolling back plays the chords backwards)'],['ntkey','key',-6,6,1,0,'Shift every note up or down, in semitones'],['ntoct','octave',-3,3,1,0,'Shift a song (or all notes) up or down by octaves'],['ntstrict','one note per shaker',0,1,1,1,'Songs: each shaker stepping on a beat plays at most one note, so you only hear what the shakers on screen could really play (melody first, then bass). Off: every beat plays all its notes'],['ntwarp','walk with the tempo',0,1,1,0,'For imported songs that speed up and slow down: the zoom and the walking follow the music, a step on every sixteenth note as written (off: one steady pace, notes placed by time)'],['nttempo','beat',0,200,2,120,'off: each note plays the moment its shaker steps. Or snap the notes onto a beat at this tempo, in bpm, so they fall in rhythm'],['ntgrid','beat split',1,4,1,4,'How finely the beat is split: quarters, eighths, triplets or sixteenths'],['ntlink','walk to the beat',0,1,1,1,'With a beat: the shakers walk in time with it, so a shaker steps on every beat and each note is a step you see (the walking speed and spacing adjust; the zoom speed sets the tempo). Off: notes are snapped onto the beat instead'],['ntpoly','notes at once',1,9,1,3,'How many notes may start together (all: no limit); the nearest shakers win'],['ntverb','reverb',0,1,0.01,0.6,'A smooth hall reverb, on top of the room echo (0: off)'],['ntshake','shake on top',0,1,0.01,0.86,'Layer a salt-shaker shake under every note (0: off). While it is on, the shake presets and sliders show up here too, to shape it'],['lwand','light wander',0,4,0.05,0,'How fast the light drifts as you zoom: mostly from behind the climbers, now and then round to the side (0: it stays put)'],['lcen','light in the middle',0,1,1,1,'Light the stairs from a glowing line down their middle, so shadows point outward and turn as the climbers go round (0: a wandering sun instead)'],['lcy','middle light height',0,2,0.05,0.55,'With the light in the middle: how much it shines down from above (low: long shadows)'],['dbw','dude width',0.4,2.5,0.05,1,'How broad the dudes are'],['dbh','dude height',0.3,2.5,0.05,1,'How tall the dudes\' bodies are'],['dhd','head size',0.3,3,0.05,1,'How big the dudes\' heads are'],['dgap','neck',0,0.6,0.01,0,'A gap between body and head (0: head sits right on top)'],['dlit','body shade',0.3,1,0.01,0.92,'How bright the body is next to the head (lower: a darker body, so the head stands out)'],]};   // (last, so older links keep their values)
   var TP={};Object.keys(TWEAKS).forEach(function(m){TP[m]={};TWEAKS[m].forEach(function(t){TP[m][t[0]]=t[5];});});
   /* ---- each fractal remembers its own settings (and tweaks), here and on later visits ---- */
   /* Stored values are checked on the way in (clamped to today's ranges; unknown ones ignored, missing ones
@@ -2461,7 +2490,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
   function twFmt(t,v){if(t[0]==='feet'&&+v>10.5)return 'all';if(t[0]==='sytype')return ['maracas','shake','notes'][Math.round(v)];if(t[0]==='ntscale')return NSCN[Math.round(v)];if(t[0]==='ntchord')return ['none','third','fifth','triad'][Math.round(v)];if(t[0]==='ntlink'||t[0]==='ntwarp'||t[0]==='ntstrict')return +v>0.5?'on':'off';if(t[0]==='clim')return +v>0.5?'dudes':'salt shakers';if(t[0]==='pkwhole')return +v>0.5?'whole on one':'between two';if(t[0]==='sstyle')return ['classic','piano keys','piano (flipped)','xylophone','checker','slabs','tiles'][Math.round(v)];if(t[0]==='kcurve')return ['linear','smooth','ease in','ease out','smoothest','sine'][Math.round(v)];if(t[0]==='march')return +v>0.5?'on':'off';if(t[0]==='ntdir')return +v>0.5?'down':'up';if(t[0]==='ntharm')return NPRN[Math.round(v)];if(t[0]==='ntoct')return (+v>0?'+':'')+Math.round(v);if(t[0]==='ntbar')return (+v)+' s';if(t[0]==='ntkey')return (+v>0?'+':'')+Math.round(v);if(t[0]==='nttempo')return +v>0?Math.round(v)+' bpm':'off';if(t[0]==='ntgrid')return ['','1/4','1/8','triplets','1/16'][Math.round(v)];if(t[0]==='ntpoly')return +v>8.5?'all':String(Math.round(v));if((t[0]==='ntverb'||t[0]==='ntshake')&&+v===0)return 'off';if(t[0]==='ntroot'||t[0]==='ntvibr')return (+v)+' Hz';if(t[0]==='ntatk'||t[0]==='ntdec')return (+v)+' ms';if(t[0]==='ntdet'||t[0]==='ntvib')return (+v)+' ct';if(t[0]==='sypitch'||t[0]==='sybodyf')return Math.round(v)+' Hz';if(t[0]==='syspread'||t[0]==='sydecay')return (+v)+' ms';if(t[0]==='sdvsize')return (+v).toFixed(1)+' s';if(t[0]==='sdtone')return +v>=0.995?'open':Math.round(800*Math.pow(25,+v))+' Hz';if((t[0]==='sdhop'||t[0]==='keys')&&+v===0)return 'off';if(t[0]==='syrm')return +v>0?Math.round(v)+' Hz':'off';if(t[0]==='sysweep')return (+v>0?'+':'')+(+v).toFixed(1)+' oct';if(t[0]==='sycrush'&&+v===0)return 'off';return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
   /* tweak sliders, grouped (shape / colour / light) */
-  var TW_GROUP={snow:'snow',fall:'snow',wind:'snow',sway:'snow',flake:'snow',fine:'snow',xmas:'colour',jump:'jumps & knocks',bump:'jumps & knocks',chain:'jumps & knocks',midair:'jumps & knocks',shadow:'light & shadow',shoff:'light & shadow',shtint:'light & shadow',shh:'who climbs',shw:'who climbs',shcap:'who climbs',shhole:'who climbs',shs:'who climbs',feet:'sound',crowd:'sound',sdhop:'sound',sddist:'sound',sdpan:'sound',sdtone:'sound',sdvsize:'sound',crtone:'sound',wob:'walking',march:'walking',clim:'who climbs',keys:'pressing',kbounce:'pressing',sstyle:'step style',pklen:'step style',pkh:'step style',pkd:'step style',pkwhole:'step style',kcurve:'pressing',kspan:'pressing',kwig:'pressing',kdamp:'pressing',ntharm:'sound',ntbar:'sound',ntkey:'sound',nttempo:'sound',ntgrid:'sound',ntpoly:'sound',ntstrict:'sound',ntwarp:'sound',ntoct:'sound',ntshake:'sound',ntlink:'sound',ntverb:'sound',ntscale:'sound',ntstep:'sound',ntroot:'sound',ntlayers:'sound',ntbright:'sound',ntodd:'sound',ntatk:'sound',ntdec:'sound',ntdet:'sound',ntvib:'sound',ntvibr:'sound',ntbell:'sound',ntchord:'sound',ntvar:'sound',ntdir:'sound',ntroom:'sound',sysweep:'sound',syrm:'sound',sycrush:'sound',sytype:'sound',sylevel:'sound',sypitch:'sound',syring:'sound',sygrains:'sound',syspread:'sound',sydecay:'sound',syshine:'sound',sybody:'sound',sybodyf:'sound',syvar:'sound',syroom:'sound',lwand:'light & shadow',lcen:'light & shadow',lcy:'light & shadow',rug:'rug',rpat:'rug',rfr:'rug',rgold:'rug',hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walking',gap:'walking',gapsd:'walking'};
+  var TW_GROUP={snow:'snow',fall:'snow',wind:'snow',sway:'snow',flake:'snow',fine:'snow',xmas:'colour',jump:'jumps & knocks',bump:'jumps & knocks',chain:'jumps & knocks',midair:'jumps & knocks',shadow:'light & shadow',shoff:'light & shadow',shtint:'light & shadow',shh:'who climbs',shw:'who climbs',shcap:'who climbs',shhole:'who climbs',shs:'who climbs',feet:'sound',crowd:'sound',sdhop:'sound',sddist:'sound',sdpan:'sound',sdtone:'sound',sdvsize:'sound',crtone:'sound',wob:'walking',march:'walking',clim:'who climbs',dbw:'who climbs',dbh:'who climbs',dhd:'who climbs',dgap:'who climbs',dlit:'who climbs',keys:'pressing',kbounce:'pressing',sstyle:'step style',pklen:'step style',pkh:'step style',pkd:'step style',pkwhole:'step style',kcurve:'pressing',kspan:'pressing',kwig:'pressing',kdamp:'pressing',ntharm:'sound',ntbar:'sound',ntkey:'sound',nttempo:'sound',ntgrid:'sound',ntpoly:'sound',ntstrict:'sound',ntwarp:'sound',ntoct:'sound',ntshake:'sound',ntlink:'sound',ntverb:'sound',ntscale:'sound',ntstep:'sound',ntroot:'sound',ntlayers:'sound',ntbright:'sound',ntodd:'sound',ntatk:'sound',ntdec:'sound',ntdet:'sound',ntvib:'sound',ntvibr:'sound',ntbell:'sound',ntchord:'sound',ntvar:'sound',ntdir:'sound',ntroom:'sound',sysweep:'sound',syrm:'sound',sycrush:'sound',sytype:'sound',sylevel:'sound',sypitch:'sound',syring:'sound',sygrains:'sound',syspread:'sound',sydecay:'sound',syshine:'sound',sybody:'sound',sybodyf:'sound',syvar:'sound',syroom:'sound',lwand:'light & shadow',lcen:'light & shadow',lcy:'light & shadow',rug:'rug',rpat:'rug',rfr:'rug',rgold:'rug',hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walking',gap:'walking',gapsd:'walking'};
   function twBuild(){                            // (re)make the slider rows for the current fractal
     var rowsEl=document.getElementById('twRows'),sndRows=document.getElementById('sndRows'),list=TWEAKS[eng.mode],last='';
     if(list){var GO=['shape','steps','step style','pressing','colour','light','light & shadow','walkers','walking','who climbs','jumps & knocks','climbers','snow','rug'];
@@ -2693,7 +2722,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   try{var svv=localStorage.getItem(SVK);if(svv!==null&&isFinite(+svv))sndEl.value=+svv;}catch(e){}
   setSnd(sndEl.value);sndEl.addEventListener('input',function(e){setSnd(e.target.value);audioOn();});
   document.getElementById('sndL').addEventListener('dblclick',function(){sndEl.value=0.6;setSnd(0.6);});
-  var NESTED=/[#&]phone=1/.test(location.hash);   // the copy inside the phone preview stays silent
+  var NESTED=/[#&]phone=1/.test(location.hash),PVMODE=/[#&]pv=1/.test(location.hash);
+  if(PVMODE){var pvv=/[#&]vol=([\d.]+)/.exec(location.hash);if(pvv){sndEl.value=+pvv[1];setSnd(+pvv[1]);}addEventListener('load',function(){setTimeout(audioOn,50);});}   // the copy inside the phone preview stays silent
   function audioOn(){if(NESTED)return;if(AC){if(AC.state==='suspended')AC.resume();return;}
     var C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C();}catch(e){return;}
     SHAKES.forEach(function(b64,i){var bin=atob(b64),u=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
@@ -3616,6 +3646,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var rt=performance.now()-t0;rAvg+=(rt-rAvg)*0.1;
     if(far>1.0001){if(rAvg>26)lod=Math.min(3,lod*1.04);else if(rAvg<13)lod=Math.max(1,lod/1.03);}else lod=1;
     if(f)draw(f);
+    if(THQ.length&&f){var q=THQ;THQ=[];var u=thumbNow();q.forEach(function(cb){cb(u);});}   // a save's preview picture: taken right after drawing
     magT+=dt;if(magT>0.1){magT=0;magEl.textContent=fmt(Z);}
   }
   /* ---- the address keeps the whole view (fractal, settings, camera angle/position, zoom depth),
@@ -3704,7 +3735,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     {sec:'scene',h:'pressing',pick:['kcurve'],rows:['keys','kspan','kbounce','kwig','kdamp']},
     {sec:'scene',h:'colour',rows:['bands','hue','sat']},
     {sec:'scene',h:'light & shadow',rows:['light','lines','shadow','shoff','shtint','lwand','lcen','lcy']},
-    {sec:'climbers',h:'who climbs',pick:['clim'],rows:['shh','shw','shcap','shhole','shs']},
+    {sec:'climbers',h:'who climbs',pick:['clim'],rows:['dbw','dbh','dhd','dgap','dlit','shh','shw','shcap','shhole','shs']},
     {sec:'climbers',h:'walking',pick:['march'],rows:['pace','gap','gapsd','wob']},
     {sec:'climbers',h:'jumps & knocks',pick:['chain','midair'],rows:['jump','bump']},
     {sec:'sound',h:'mix',fad:[['vol','vol'],['sylevel','step'],['ntshake','shake'],['sdhop','land'],['crowd','crowd'],['ntroom','room'],['ntverb','verb']],rows:['feet','sddist']},
@@ -3720,7 +3751,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(m==='stairs'){DESK.forEach(function(c){cards.push(c);(c.rows||[]).concat(c.pick||[],(c.fad||[]).map(function(f){return f[0];})).forEach(function(k){placed[k]=1;});});}
     var bygroup={};list.forEach(function(t){if(placed[t[0]])return;var g=TW_GROUP[t[0]]||'shape';(bygroup[g]||(bygroup[g]=[])).push(t[0]);});
     for(var g in bygroup)cards.push({sec:m==='stairs'?(g==='sound'?'sound':/climb|walk|jump/.test(g)?'climbers':'scene'):g,h:m==='stairs'?'more '+g:g,rows:bygroup[g]});
-    cards.push(CAM);return cards;}
+    cards.push(CAM);cards.push({sec:'saves',h:'save',saveNew:true});(typeof SVL!=='undefined'?SVL:[]).forEach(function(s){cards.push({sec:'saves',h:s.name,save:s});});return cards;}
   function studioSecs(){var s=['all'];studioCards().forEach(function(c){if(s.indexOf(c.sec)<0)s.push(c.sec);});return s;}
   var deskPre={},BYP={};
   var NEU={sylevel:1,crowd:1,sdhop:1,feet:1,sdtone:1,sddist:1,crtone:1,pace:1,gap:1,jump:1,ntbright:1,syring:1,sypitch:1,sygrains:1,syspread:1,sydecay:1,sybodyf:1,sdvsize:1,ntroot:1,ntbar:1,ntatk:1,ntdec:1,ntvibr:1,ntlayers:1,ntkey:0,ntoct:0,sysweep:0};
@@ -3767,16 +3798,27 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       else{if(Math.round(P.sytype)!==2||!(P.ntshake>0))P.sytype=1;keys.forEach(function(k,j){P[k]=pr[2][j]||0;});}
       sndKind();twApply();synPreview(true);deskBuild();});
     box.appendChild(s);}
+  var CLIMROW={shh:0,shw:0,shcap:0,shhole:0,shs:0,dbw:1,dbh:1,dhd:1,dgap:1,dlit:1};   // who-climbs rows that only matter for shakers (0) or dudes (1)
   function cardKeys(c){return (c.rows||[]).concat(c.pick||[],(c.fad||[]).map(function(f){return f[0];})).filter(function(k){return k!=='vol';});}
   function stuReset(keys,song){var m=eng.mode,P=TP[m],n=0;BYP={};keys.forEach(function(k){var t=twDef(k);if(t&&P[k]!==t[5]){P[k]=t[5];n++;}});
     if(song&&m==='stairs'&&SONG){songSet(null,true);n++;}
     if(m==='stairs'){sndKind();outTone();crowdTone();}twApply();twBuild();deskBuild();flash(n?'reset '+n+' setting'+(n>1?'s':'')+' to default':'already at the defaults',1400);}
   function stuMatch(t){var q=STU.q;return !q||(t[1]+' '+t[6]+' '+t[0]).toLowerCase().indexOf(q)>=0;}
   function stuShowT(t){var P=TP[eng.mode];if(!t||!stuMatch(t))return false;if(STU.changed&&Math.abs(bypReal(t[0],P[t[0]])-t[5])<1e-9)return false;return true;}
-  function stuRail(){var r=document.getElementById('stuSecs');if(!r)return;r.innerHTML='';var secs=studioSecs();if(secs.indexOf(STU.sec)<0)STU.sec=secs[1]||'all';   // opens on the first real section (the scene), not on everything
-    secs.forEach(function(s){var b=document.createElement('button');b.textContent=s;b.classList.toggle('on',!STU.q&&STU.sec===s);b.addEventListener('click',function(){STU.sec=s;if(STU.q){STU.q='';var qi=document.getElementById('stuQ');if(qi)qi.value='';}stuRail();deskBuild();});r.appendChild(b);});}   // picking a section ends a search
+  var SECPARENT={sound:'audio',music:'audio'};   // nested sections: a parent shows all of its children
+  function stuInSec(c){return STU.sec==='all'||c.sec===STU.sec||SECPARENT[c.sec]===STU.sec;}
+  function stuRail(){var r=document.getElementById('stuSecs');if(!r)return;r.innerHTML='';var secs=studioSecs(),valid=secs.slice();secs.forEach(function(s){if(SECPARENT[s]&&valid.indexOf(SECPARENT[s])<0)valid.push(SECPARENT[s]);});
+    if(valid.indexOf(STU.sec)<0)STU.sec=secs[1]||'all';   // opens on the first real section (the scene), not on everything
+    var groups={};
+    function mk(s,label,cls){var b=document.createElement('button');b.textContent=label||s;if(cls)b.className=cls;b.classList.toggle('on',!STU.q&&STU.sec===s);
+      b.addEventListener('click',function(){STU.sec=s;if(STU.q){STU.q='';var qi=document.getElementById('stuQ');if(qi)qi.value='';}stuRail();deskBuild();});return b;}
+    secs.forEach(function(s){var par=SECPARENT[s];
+      if(!par){r.appendChild(mk(s));return;}
+      var g=groups[par];if(!g){g=groups[par]=document.createElement('span');g.className='sgrp';g.appendChild(mk(par,par,'sgh'));r.appendChild(g);}
+      g.appendChild(mk(s));});
+  }   // picking a section ends a search
   function deskBuild(){var body=document.getElementById('deskBody');if(!body)return;var P=TP[eng.mode]||{},stairs=eng.mode==='stairs',kd=stairs?Math.round(P.sytype):-1;body.innerHTML='';stuRail();
-    var searching=!!STU.q||STU.changed,cardsAll=studioCards().filter(function(c){return STU.q||STU.sec==='all'||c.sec===STU.sec;});if(!STU.sec)STU.sec='all';   // a search looks everywhere
+    var searching=!!STU.q||STU.changed,cardsAll=studioCards().filter(function(c){return STU.q||stuInSec(c);});if(!STU.sec)STU.sec='all';   // a search looks everywhere
     var nc=Math.max(1,Math.min(Math.max(1,cardsAll.length),Math.floor((body.clientWidth||innerWidth)/232))),cols=[];   // fill the width: as many columns as fit
     var pre=document.createElement('div');pre.className='dpre';body.appendChild(pre);
     function preRow(label,list,keys,kind,grp){var r=document.createElement('div');r.className='pg';var lb=document.createElement('i');lb.textContent=label;r.appendChild(lb);
@@ -3788,12 +3830,12 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
           else{if(Math.round(P.sytype)!==2||!(P.ntshake>0))P.sytype=1;keys.forEach(function(k,j){P[k]=pr[2][j]||0;});}
           sndKind();twApply();synPreview(true);deskBuild();});
         r.appendChild(b);});pre.appendChild(r);}
-    if(!stairs||searching||!(STU.sec==='all'||STU.sec==='sound')){}
+    if(!stairs||searching||!(STU.sec==='all'||STU.sec==='sound'||STU.sec==='audio')){}
     else if(kd===1||(kd===2&&P.ntshake>0)){preRow('shakes',SYPRE,SYK,1,0);preRow('weird shakes',SYPRE,SYK,1,1);}
-    if(stairs&&!searching&&(STU.sec==='all'||STU.sec==='music')&&kd===2){preRow('notes',NTPRE,NTK,2,0);preRow('weird notes',NTPRE,NTK,2,1);preRow('harmony & beat',NTPRE,NTK,2,2);}
+    if(stairs&&!searching&&(STU.sec==='all'||STU.sec==='music'||STU.sec==='audio')&&kd===2){preRow('notes',NTPRE,NTK,2,0);preRow('weird notes',NTPRE,NTK,2,1);preRow('harmony & beat',NTPRE,NTK,2,2);}
     if(!pre.children.length)pre.remove();
     for(var ci=0;ci<nc;ci++){var cd=document.createElement('div');cd.className='dcol';body.appendChild(cd);cols.push(cd);}
-    cardsAll.forEach(function(c){var card=document.createElement('div');card.className='card';var shown=0;
+    cardsAll.forEach(function(c){var card=document.createElement('div');card.className='card';card.dataset.sec=c.sec;var shown=0;
       if(c.k===2&&kd!==2)card.classList.add('dim');if(c.k===1&&!(kd===1||(kd===2&&P.ntshake>0)))card.classList.add('dim');
       var h=document.createElement('h5');h.textContent=c.h;card.appendChild(h);
       if(!c.cam){var ck=cardKeys(c),chg=ck.some(function(k){var t=twDef(k);return t&&Math.abs(bypReal(k,P[k])-t[5])>1e-9;})||(c.song&&!!SONG);
@@ -3813,6 +3855,28 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
           try{var s=midiSong(rd.result,f.name);MYSONGS.push(s);mySongsStore();songSet(s);flash('playing '+s.name+' · '+s.bpm+' bpm',2000);deskBuild();}
           catch(er){flash('could not read that MIDI file: '+er.message,2600);}};rd.readAsArrayBuffer(f);});
         sbx.appendChild(im);card.appendChild(fi);card.appendChild(sw);}
+      if(c.saveNew&&!searching){shown++;var sn=document.createElement('div');sn.className='svnw';sn.innerHTML='<input type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="name (optional)" aria-label="Name for this save"><button>save now</button>';
+        var si=sn.firstChild,sb=sn.lastChild;si.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){svAdd(si.value);si.value='';deskBuild();}});
+        sb.addEventListener('click',function(){svAdd(si.value);si.value='';deskBuild();});card.appendChild(sn);
+        var io=document.createElement('div');io.className='svnw';io.innerHTML='<button>export all</button><button>import</button>';
+        io.children[0].addEventListener('click',function(){document.getElementById('svExp').click();});io.children[1].addEventListener('click',function(){document.getElementById('svImp').click();});card.appendChild(io);
+        var nt=document.createElement('div');nt.className='svnt';nt.textContent=SVL.length?SVL.length+' saved on this device':'Nothing saved yet.';card.appendChild(nt);}
+      if(c.save&&(!STU.q||c.save.name.toLowerCase().indexOf(STU.q)>=0)&&!STU.changed){shown++;var s=c.save;   // one saved setup
+        var pv=document.createElement('div');pv.className='svpv'+(SVP&&SVP.id===s.id?' on':'');pv.title=SVP&&SVP.id===s.id?'Playing: tap to go back to how it was':'Hover for a live preview (picture and sound); click to switch to it (click again to go back)';
+        if(s.th){var im=new Image();im.src=s.th;im.alt='';pv.appendChild(im);}else{var ph=document.createElement('span');ph.textContent='no preview yet: play it once';pv.appendChild(ph);}
+        var pb=document.createElement('b');pb.textContent=SVP&&SVP.id===s.id?'■ back':'hover: live · click: try';pv.appendChild(pb);
+        pv.addEventListener('click',function(){svUnhear();svPlay(s);deskBuild();});
+        pv.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&!(SVP&&SVP.id===s.id))svHear(s,pv);});pv.addEventListener('pointerleave',function(){svUnhear();});
+        if(s.mode!=='stairs')pv.title+=' (no sound: not the staircase)';card.appendChild(pv);
+        var mt=document.createElement('div');mt.className='svnt';mt.textContent=modeName(s.mode)+' · '+svWhen(s.at)+(s.song?' · '+s.song.name:'');card.appendChild(mt);
+        var bb=document.createElement('div');bb.className='svnw';bb.innerHTML='<button>keep</button><button>save over</button><button>link</button><button>delete</button>';
+        bb.children[0].title='Load this save and stay on it';
+        bb.children[0].addEventListener('click',function(){svLoad(s);deskBuild();});
+        bb.children[1].addEventListener('click',function(){var n=svSnap(s.name);n.id=s.id;n.th=s.th;SVP=null;thumbFor(n);SVL[SVL.indexOf(s)]=n;svStore();flash('saved over: '+s.name,1400);svShow();deskBuild();});
+        bb.children[2].addEventListener('click',function(){svLink(s);});
+        var dl=bb.children[3],dt=null;dl.addEventListener('click',function(){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='sure?';clearTimeout(dt);dt=setTimeout(function(){dl.classList.remove('sure');dl.textContent='delete';},2500);return;}
+          SVL.splice(SVL.indexOf(s),1);svStore();svShow();deskBuild();});
+        card.appendChild(bb);}
       if(c.cam){var cw2=document.createElement('div');cw2.className='pick';var cb2=document.createElement('div');cw2.appendChild(cb2);   // the camera: the panel's own switches and sliders
         c.btn.forEach(function(bq){var src=document.getElementById(bq[0]);if(!src||(STU.q&&bq[1].indexOf(STU.q)<0))return;var b=document.createElement('button');b.textContent=bq[1];
           b.classList.toggle('on',src.getAttribute('aria-pressed')==='true');b.addEventListener('click',function(){src.click();b.classList.toggle('on',src.getAttribute('aria-pressed')==='true');});cb2.appendChild(b);shown++;});
@@ -3823,12 +3887,25 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
           inp.addEventListener('input',function(){src.value=inp.value;src.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=so?so.textContent:src.value;});card.appendChild(r);shown++;});}
       if(c.fad){var fw=document.createElement('div');fw.className='faders';c.fad.forEach(function(f){var t=f[0]==='vol'?['vol','volume',0,1,0.01,0.6,'volume']:twDef(f[0]);if(f[0]==='vol'?(!STU.q||'volume'.indexOf(STU.q)>=0)&&!STU.changed:stuShowT(t)){deskFader(f[0],f[1],fw);shown++;}});if(fw.children.length)card.appendChild(fw);}
       (c.pick||[]).forEach(function(k){var t=twDef(k);if(stuShowT(t)){deskPick(t,card);shown++;}});
-      (c.rows||[]).forEach(function(k){var t=twDef(k);if(stuShowT(t)){deskRow(t,card);shown++;}});
+      (c.rows||[]).forEach(function(k){var t=twDef(k);var cw=CLIMROW[k];if(cw!=null&&!STU.q&&Math.round(+(TP.stairs&&TP.stairs.clim!=null?TP.stairs.clim:1))!==cw)return;if(stuShowT(t)){deskRow(t,card);shown++;}});
       if(!shown)return;
       var lo=cols[0];cols.forEach(function(cl){if(cl.offsetHeight<lo.offsetHeight)lo=cl;});lo.appendChild(card);});}   // into the shortest column
   addEventListener('resize',function(){var d=document.getElementById('desk');if(d&&!d.hidden)deskBuild();});
+  (function(){var dk=document.getElementById('desk');   // dragging a slider that changes the picture: the studio turns see-through
+    dk.addEventListener('input',function(e){if(e.target.type!=='range'||document.body.classList.contains('sdrag'))return;var card=e.target.closest('.card');
+      if(!card||card.dataset.sec==='sound'||card.dataset.sec==='music')return;var row=e.target.closest('.row,.fd');if(!row)return;
+      card.classList.add('on');row.classList.add('on');document.body.classList.add('sdrag');});
+    function off(){if(!document.body.classList.contains('sdrag'))return;document.body.classList.remove('sdrag');[].forEach.call(dk.querySelectorAll('.card.on,.row.on,.fd.on'),function(x){x.classList.remove('on');});}
+    addEventListener('pointerup',off,true);addEventListener('pointercancel',off,true);addEventListener('keyup',off,true);})();
   function deskShow(on){var d=document.getElementById('desk');d.hidden=!on;document.getElementById('deskB').classList.toggle('on',!!on);if(on){if(document.body.classList.contains('panel'))pOpen(false);deskBuild();audioOn();}else twBuild();}
   document.getElementById('deskOpen').addEventListener('click',function(){deskShow(true);});
+  (function(){var tp=null;   // touch: a quick tap outside the studio closes it (drags and pinches still move the scene)
+    addEventListener('pointerdown',function(e){var d=document.getElementById('desk');if(e.pointerType==='mouse'||d.hidden||d.contains(e.target)||e.target.closest&&e.target.closest('.bar,#cmdp,#recp,#phone,#panel,#cselp')){tp=null;return;}
+      tp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),n:1};},true);
+    addEventListener('pointerdown',function(e){if(tp&&e.pointerId!==tp.id)tp.n++;},true);
+    addEventListener('pointerup',function(e){if(!tp||e.pointerId!==tp.id)return;var q=tp;tp=null;
+      if(q.n===1&&performance.now()-q.t<350&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<12)deskShow(false);},true);
+    addEventListener('pointercancel',function(){tp=null;},true);})();
   document.getElementById('twStu').addEventListener('click',function(){pOpen(false);deskShow(true);});
   var stuQ=document.getElementById('stuQ');
   stuQ.addEventListener('input',function(){STU.q=stuQ.value.trim().toLowerCase();deskBuild();});
@@ -3836,7 +3913,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   (function(){var b=document.getElementById('stuRst'),tm=null;b.addEventListener('click',function(){
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=STU.sec==='all'?'reset everything?':'reset '+STU.sec+'?';clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('sure');b.textContent='reset section';},2500);return;}
     clearTimeout(tm);b.classList.remove('sure');b.textContent='reset section';var keys=[],song=false;
-    studioCards().forEach(function(c){if(c.cam||!(STU.sec==='all'||c.sec===STU.sec))return;keys=keys.concat(cardKeys(c));if(c.song)song=true;});
+    studioCards().forEach(function(c){if(c.cam||!stuInSec(c))return;keys=keys.concat(cardKeys(c));if(c.song)song=true;});
     if(STU.sec==='all')(TWEAKS[eng.mode]||[]).forEach(function(t){if(keys.indexOf(t[0])<0)keys.push(t[0]);});
     stuReset(keys,song);});})();
   document.getElementById('stuChg').addEventListener('click',function(){STU.changed=!STU.changed;this.classList.toggle('on',STU.changed);deskBuild();});
@@ -3862,7 +3939,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       var names={zsp:'zoom speed',spinr:'spin speed',far:'view distance',fsz:'text size',wsp:'scroll speed'};for(var k in B.v)if(A.v[k]!==B.v[k])out.push(names[k]||k);
       if(!out.length)return '';if(out.length===1)return out[0];return out.length+' changes: '+out.slice(0,3).join(' · ')+(out.length>3?' …':'');}catch(e){return '';}}
   function histBtns(){var u=document.getElementById('stuUndo'),r=document.getElementById('stuRedo');if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length;}
-  function histTick(){if(histBusy||histDown||!settingsReady)return;var s=histState();if(histCur===null){histCur=s;return;}
+  function histTick(){if(histBusy||histDown||!settingsReady||SVH)return;var s=histState();if(histCur===null){histCur=s;return;}
     if(s!==histCur){UNDO.push(histCur);if(UNDO.length>200)UNDO.shift();REDO=[];histCur=s;histBtns();}}
   setInterval(histTick,350);
   addEventListener('pointerdown',function(){histDown=true;},true);addEventListener('pointerup',function(){histDown=false;},true);addEventListener('pointercancel',function(){histDown=false;},true);
@@ -3891,16 +3968,38 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(!nm){nm=modeName(m);if(m==='stairs'&&TP.stairs)nm+=' · '+['maracas','shake','notes'][Math.round(TP.stairs.sytype)]+(Math.round(TP.stairs.sytype)===2&&TP.stairs.ntharm>0?' '+NPRN[Math.round(TP.stairs.ntharm)]:'');}
     return {id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:nm,at:Date.now(),mode:m,hash:viewHash(),tp:tp,
       look:JSON.parse(JSON.stringify(LOOK)),snd:sndVol,song:m==='stairs'&&SONG?SONG:null};}
-  var svNewId=null;
-  function svAdd(name){var s=svSnap(name);SVL.unshift(s);svNewId=s.id;if(svStore())flash('saved: '+s.name,1600);svShow();}
-  function svLoad(s){BYP={};
+  var svNewId=null,THQ=[];
+  function thumbNow(){try{var W=420,H=Math.max(60,Math.round(W*cv.height/Math.max(1,cv.width))),c=document.createElement('canvas');c.width=W;c.height=Math.min(H,520);
+    var x=c.getContext('2d');x.fillStyle='#0b0d14';x.fillRect(0,0,W,c.height);x.drawImage(cv,0,(c.height-H)/2,W,H);return c.toDataURL('image/jpeg',0.7);}catch(e){return null;}}
+  function thumbFor(s,wait){setTimeout(function(){THQ.push(function(u){if(!u)return;s.th=u;svStore();svShow();if(document.getElementById('desk').classList.contains('on')&&STU.sec==='saves')deskBuild();});},wait||0);}
+  // play a save: try it out (picture and sound) without losing where you were; back puts everything as it was
+  var SVP=null;
+  function svPlay(s){if(SVP&&SVP.id===s.id){svBack();return;}
+    var back=SVP?SVP.back:svSnap('back');SVP={id:s.id,back:back};svLoad(s,true);
+    if(!s.th)thumbFor(s,900);flash('playing: '+s.name+' (back to return)',1800);}
+  // hover a save's picture: hear it (its sound settings, song and volume) over what's on screen; leave and it's as it was
+  // hover a save's picture: it comes alive (a little copy of the page running that save, with its sound); this page goes quiet meanwhile
+  var SVH=null;
+  function svHear(s,box){if(SVH&&SVH.box===box)return;svUnhear();if(!box||PVMODE)return;
+    var fr=document.createElement('iframe');fr.className='svlive';fr.setAttribute('allow','autoplay');fr.setAttribute('tabindex','-1');fr.setAttribute('aria-hidden','true');
+    var v=typeof s.snd==='number'&&s.snd>0?s.snd:(sndVol>0?sndVol:0.6),W=box.clientWidth,H=box.clientHeight,FW=Math.max(W*2.2,Math.min(innerWidth,1400)),FH=FW*innerHeight/Math.max(1,innerWidth),k=W/FW;   // framed like the screen it was saved on, cropped to the strip
+    fr.style.width=Math.round(FW)+'px';fr.style.height=Math.round(FH)+'px';fr.style.top=Math.round((H-FH*k)/2)+'px';fr.style.transform='scale('+k.toFixed(4)+')';
+    fr.addEventListener('load',function(){setTimeout(function(){fr.classList.add('on');},350);});
+    fr.src=location.href.split('#')[0]+s.hash+'&pv=1&vol='+v;box.appendChild(fr);box.classList.add('live');
+    SVH={box:box,fr:fr,vol:sndVol};sndEl.value=0;setSnd(0);}
+  function svUnhear(){if(!SVH)return;var h=SVH;SVH=null;try{h.fr.src='about:blank';}catch(e){}if(h.fr.parentNode)h.fr.parentNode.removeChild(h.fr);h.box.classList.remove('live');
+    sndEl.value=h.vol;setSnd(h.vol);}
+  document.addEventListener('pointerover',function(e){if(SVH&&!(e.target.closest&&e.target.closest('.svpv,.svthw')))svUnhear();});   // (also if the list was rebuilt under the mouse)
+  function svBack(){if(!SVP)return;var b=SVP.back;SVP=null;svLoad(b,true);flash('back to how it was',1200);}
+  function svAdd(name){var s=svSnap(name);SVL.unshift(s);SVP=null;thumbFor(s);svNewId=s.id;if(svStore())flash('saved: '+s.name,1600);svShow();}
+  function svLoad(s,quiet){BYP={};if(!quiet)SVP=null;if(!quiet&&!s.th&&SVL.indexOf(s)>=0)thumbFor(s,900);
     applyHash(s.hash);
     var m=s.mode;if(TWEAKS[m]&&s.tp){TWEAKS[m].forEach(function(t){var x=s.tp[t[0]];if(typeof x==='number'&&isFinite(x))TP[m][t[0]]=Math.max(t[2],Math.min(t[3],x));});
       engines[m]=null;if(eng.mode===m){twBuild();twApply();}}
     if(s.look){LOOK=lkClean(s.look);lkChange();}
     if(typeof s.snd==='number'){sndEl.value=s.snd;setSnd(s.snd);}
     if(s.mode==='stairs'){var sg=s.song?(songFind(s.song.id)||s.song):null;if(sg&&sg.mine&&!songFind(sg.id)){MYSONGS.push(sg);mySongsStore();}songSet(sg,true);}
-    flash('loaded: '+s.name,1400);}
+    if(!quiet)flash('loaded: '+s.name,1400);}
   function svLink(s){var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+s.hash;
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){flash('link copied',1400);},function(){flash(url,6000);});else flash(url,6000);}
   function svShow(){var el=document.getElementById('svList');if(!el)return;el.innerHTML='';
@@ -3912,8 +4011,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       var inp=d.querySelector('input');inp.value=s.name;inp.addEventListener('change',function(){s.name=inp.value.trim()||s.name;inp.value=s.name;svStore();});
       inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')inp.blur();});
       d.querySelector('.svm').textContent=modeName(s.mode)+' · '+svWhen(s.at);
+      if(s.th){var tw=document.createElement('div');tw.className='svthw';var im0=new Image();im0.src=s.th;im0.className='svth';im0.alt='';tw.appendChild(im0);tw.title='Hover for a live preview, click to try it (click again to go back)';tw.addEventListener('click',function(){svUnhear();svPlay(s);});tw.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')svHear(s,tw);});tw.addEventListener('pointerleave',function(){svUnhear();});d.insertBefore(tw,d.firstChild);}
       d.querySelector('.ld').addEventListener('click',function(){svLoad(s);});
-      d.querySelector('.ow').addEventListener('click',function(){var n=svSnap(s.name);n.id=s.id;SVL[SVL.indexOf(s)]=n;svNewId=s.id;svStore();flash('saved over: '+s.name,1400);svShow();});
+      d.querySelector('.ow').addEventListener('click',function(){var n=svSnap(s.name);n.id=s.id;n.th=s.th;thumbFor(n);SVL[SVL.indexOf(s)]=n;svNewId=s.id;svStore();flash('saved over: '+s.name,1400);svShow();});
       d.querySelector('.up').addEventListener('click',function(){var i=SVL.indexOf(s);if(i>0){SVL.splice(i,1);SVL.splice(i-1,0,s);svStore();svShow();}});
       d.querySelector('.lk').addEventListener('click',function(){svLink(s);});
       var del=d.querySelector('.del'),dt=null;del.addEventListener('click',function(){
@@ -4081,7 +4181,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     act('rand','random shape',function(){document.getElementById('twRnd').click();});act('next','next fractal',function(){setMode(nextMode(eng.mode));},'M');
     act('set','open settings',function(){pOpen(true);},',');act('keys','show the keys',function(){help(true);},'?');
     act('studio','open the studio',function(){deskShow(true);},'B');act('phone','preview on phones',function(){phoneShow(true);},'P');act('exp','copy my changes (everything that differs from the defaults, as text)',cpExport);act('rec','record a clip (video)',function(){recOpen(true);},'C');
-    studioSecs().forEach(function(s){if(s!=='all')act('sec:'+s,'studio: '+s,function(){STU.sec=s;STU.q='';deskShow(true);deskBuild();});});
+    studioSecs().concat(eng.mode==='stairs'?['audio']:[]).forEach(function(s){if(s!=='all')act('sec:'+s,'studio: '+s+(SECPARENT[s]?' ('+SECPARENT[s]+')':''),function(){STU.sec=s;STU.q='';deskShow(true);deskBuild();});});
     if(stairs){act('twist','turning camera on / off',function(){document.getElementById('twist').click();},'T');}
     [].forEach.call(modeSel.options,function(o){if(o.value!==m)L.push({id:'f:'+o.value,kind:'fractal',name:o.text,fn:function(){setMode(o.value);}});});
     (TWEAKS[m]||[]).forEach(function(t){var wh=cpWhere(t[0])||(TW_GROUP[t[0]]||'shape');L.push({id:'s:'+m+':'+t[0],kind:'setting',name:t[1],t:t,where:wh,hint:t[6]});
@@ -4122,6 +4222,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function cpNudge(dir,big){var it=CP.shown[CP.sel];if(!it||!it.t)return false;var t=it.t,P=TP[eng.mode];cpSetVal(t,P[t[0]]+dir*t[4]*(big?10:1));cpUsed(it.id);cpDraw();return true;}
   function cpOpen(on){var c=document.getElementById('cmdp');if(on){cpBuild();c.hidden=false;var q=document.getElementById('cpQ');q.value='';cpFilter();q.focus();}else c.hidden=true;}
   document.getElementById('cmdp').addEventListener('mousedown',function(e){if(e.target.id==='cmdp')cpOpen(false);});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.getElementById('cmdp').hidden){e.preventDefault();e.stopPropagation();cpOpen(false);}},true);   // Esc closes it, wherever the focus is
   var cpQ=document.getElementById('cpQ');cpQ.addEventListener('input',cpFilter);
   cpQ.addEventListener('keydown',function(e){e.stopPropagation();
     if(e.key==='Escape'){e.preventDefault();cpOpen(false);}
@@ -4145,6 +4246,45 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   });
   settingsReady=true;applySettings(SET[eng.mode]||defaultSettings(eng.mode));
   addEventListener('pagehide',saveSettings);
+  if(!/[#&]m=/.test(location.hash))setMode('stairs');   // the page opens on the impossible staircase (a link can still pick another)
+
+  /* ---- our own dropdowns: every <select> keeps its look and its value, but opens this themed list instead of the system one ---- */
+  (function(){if(PVMODE)return;var pop=document.createElement('div');pop.id='cselp';pop.setAttribute('role','listbox');pop.hidden=true;document.body.appendChild(pop);
+    var cur=null,items=[],hi=-1,typed='',typedT=0;
+    function close(refocus){if(!cur)return;var s=cur;cur=null;pop.hidden=true;s.classList.remove('csopen');s.setAttribute('aria-expanded','false');if(refocus)try{s.focus({preventScroll:true});}catch(e){}}
+    function setHi(i,scroll){if(hi>=0&&items[hi])items[hi].el.classList.remove('hi');hi=i;if(hi>=0&&items[hi]){items[hi].el.classList.add('hi');if(scroll)items[hi].el.scrollIntoView({block:'nearest'});}}
+    function pick(i){var it=items[i];if(!it||it.o.disabled)return;var s=cur;close(true);if(s.selectedIndex!==it.o.index){s.selectedIndex=it.o.index;
+      s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));}}
+    function open(s){if(cur===s){close(true);return;}close();if(s.disabled)return;cur=s;pop.innerHTML='';items=[];hi=-1;
+      [].forEach.call(s.children,function(c){
+        function add(o){if(o.hidden)return;var d=document.createElement('div');d.className='o'+(o.selected?' sel':'')+(o.disabled?' dis':'');d.setAttribute('role','option');d.setAttribute('aria-selected',o.selected?'true':'false');
+          var t=document.createElement('span');t.textContent=o.textContent;d.appendChild(t);var ix=items.length;items.push({o:o,el:d});
+          d.addEventListener('pointermove',function(){if(hi!==ix)setHi(ix);});d.addEventListener('click',function(e){e.stopPropagation();pick(ix);});pop.appendChild(d);}
+        if(c.tagName==='OPTGROUP'){var g=document.createElement('div');g.className='g';g.textContent=c.label;pop.appendChild(g);[].forEach.call(c.children,add);}else if(c.tagName==='OPTION')add(c);});
+      pop.style.fontSize=getComputedStyle(s).fontSize;   // the same size as the menu itself (the pixel font is only crisp at the sizes it's used at)
+      pop.hidden=false;s.classList.add('csopen');s.setAttribute('aria-expanded','true');place();
+      var si=-1;items.forEach(function(it,i){if(it.o.selected)si=i;});setHi(si>=0?si:0,true);}
+    function place(){if(!cur)return;var r=cur.getBoundingClientRect(),vh=innerHeight,vw=innerWidth,below=vh-r.bottom-8,above=r.top-8;
+      pop.style.minWidth=Math.max(120,r.width)+'px';pop.style.maxWidth=Math.min(480,vw-16)+'px';pop.style.maxHeight='';
+      var h=Math.min(pop.scrollHeight+2,360),up=h>below&&above>below,mh=Math.max(120,Math.min(360,up?above:below));pop.style.maxHeight=mh+'px';h=Math.min(h,mh);
+      pop.style.top=Math.round(up?r.top-h-2:r.bottom+2)+'px';var w=pop.offsetWidth;pop.style.left=Math.round(Math.max(8,Math.min(r.left,vw-w-8)))+'px';}
+    function isSel(t){return t&&t.tagName==='SELECT'&&!t.multiple&&!(t.size>1);}
+    document.addEventListener('mousedown',function(e){if(isSel(e.target)&&e.button===0){e.preventDefault();try{e.target.focus({preventScroll:true});}catch(x){}open(e.target);}},true);
+    document.addEventListener('touchstart',function(e){if(isSel(e.target)){e.preventDefault();open(e.target);}},{capture:true,passive:false});
+    document.addEventListener('pointerdown',function(e){if(cur&&!pop.contains(e.target)&&e.target!==cur)close();},true);
+    document.addEventListener('keydown',function(e){var t=e.target;
+      if(!cur){if(isSel(t)&&(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='F4')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();open(t);}return;}
+      var k=e.key,n=items.length;
+      if(k==='Escape'||k==='Tab'){if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();}close(k==='Escape');return;}
+      e.stopImmediatePropagation();
+      if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();var d=k==='ArrowDown'?1:-1,i=hi;for(var j=0;j<n;j++){i=(i+d+n)%n;if(!items[i].o.disabled)break;}setHi(i,true);}
+      else if(k==='Home'||k==='PageUp'){e.preventDefault();setHi(0,true);}else if(k==='End'||k==='PageDown'){e.preventDefault();setHi(n-1,true);}
+      else if(k==='Enter'||k===' '){e.preventDefault();pick(hi);}
+      else if(k.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();var now=performance.now();typed=(now-typedT<700?typed:'')+k.toLowerCase();typedT=now;   // type to jump
+        for(var q=0;q<n;q++){var ii=(hi+(typed.length>1?0:1)+q)%n;if(items[ii].o.textContent.toLowerCase().indexOf(typed)===0){setHi(ii,true);break;}}}},true);
+    addEventListener('resize',function(){close();});
+    document.addEventListener('scroll',function(e){if(cur&&!pop.contains(e.target))close();},true);
+  })();
   layout();applyHash(location.hash);requestAnimationFrame(tick);
 })();
 </script>
