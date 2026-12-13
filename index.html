@@ -113,13 +113,26 @@ button.devb.turnb{color:var(--acc)}
 #cpL .it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer}
 #cpL .it.sel{background:rgba(126,231,135,.13)}#cpL .it .k{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);width:52px;flex:none}
 #cpL .it .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cpL .it .n b{color:var(--acc);font-weight:normal}
-#cpL .it .w{color:var(--mut);font-size:10.5px;white-space:nowrap}#cpL .it .v{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+#cpL .it .w{color:var(--mut);font-size:10.5px;white-space:nowrap;flex:0 1 auto;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+#cmdp .cph .tch{display:none}
+@media (max-width:640px){#cpL .it{flex-wrap:wrap;row-gap:1px}#cpL .it .w{order:5;flex:0 0 100%;max-width:none;padding-left:62px;box-sizing:border-box}#cpL{max-height:60vh}#cmdp{padding-top:7vh}}
+@media (pointer:coarse){#cmdp .cph .kb{display:none}#cmdp .cph .tch{display:inline}#cpL .it{padding:9px 10px}}#cpL .it .v{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 #cpL .none{padding:14px;color:var(--mut)}
 #cmdp .cph{padding:7px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:10px}
 #desk{position:fixed;left:0;right:0;bottom:0;z-index:6;height:70vh;display:flex;flex-direction:column;background:rgba(14,17,25,.9);border-top:1px solid var(--line);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11px;color:var(--fg)}
-#desk[hidden]{display:none}
-#desk .dh{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#desk[hidden]{display:none}#desk .dgrab{display:none}
+@media (max-width:640px){#desk .dgrab{display:block;flex:none;height:16px;touch-action:none;cursor:grab;position:relative}#desk .dgrab::after{content:'';position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--mut);opacity:.6}
+  #desk .dh{padding-top:0}#desk.drag{transition:none!important}#desk.snap{transition:transform .22s cubic-bezier(.2,.8,.3,1)}}
+@media (max-width:640px){#desk{top:calc(var(--barh,76px) + 6px);height:auto;background:rgba(14,17,25,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-top-left-radius:10px;border-top-right-radius:10px}
+  #desk .card{background:rgba(10,12,18,.28)}}
+#desk .dfrom{display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid var(--line);color:#ffcf6b;font-size:11px}#desk .dfrom[hidden]{display:none}#desk .dfrom span{flex:1;min-width:0}
+#desk span.mine{color:#ffcf6b!important}#cmdp .idle{opacity:.55}#cmdp .idle>*:nth-child(3){color:#ffcf6b}
+#panel .idlen{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;color:var(--mut);font-size:10px}#panel .idlen span{flex:1;min-width:140px}
+#panel .idlen button{font:inherit;font-size:10px;padding:1px 6px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:5px;cursor:pointer}
+#stuAll.on{color:var(--acc);border-color:var(--acc)}#desk .sndoff{color:#ffcf6b;font-size:11px;margin:0 0 4px}
+#stuSince.on{color:#ffcf6b;border-color:#ffcf6b}
+#desk .dh{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}#desk .dtools{display:contents}
 #desk .secs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#desk .secs button{padding:3px 9px}
 #desk .sgrp{display:inline-flex;gap:3px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:2px}#desk .sgrp .sgh{border-color:transparent;color:var(--mut)}#desk .sgrp .sgh.on{color:var(--acc);border-color:var(--acc)}#desk .sgrp button:not(.sgh){padding:2px 8px}
 #desk input[type=search]{font:inherit;font-size:11px;color:var(--fg);background:#121621;border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:170px}
@@ -131,7 +144,11 @@ button.devb.turnb{color:var(--acc)}
 #desk .db{flex:1;min-height:0;align-content:flex-start;overflow:auto;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 #desk .dpre{flex:0 0 100%;display:flex;flex-direction:column;gap:5px}#desk .dpre .pg{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 #desk .dpre .pg>i{font-style:normal;color:var(--mut);font-size:10px;margin-right:4px;min-width:86px}#desk .dpre button{padding:2px 7px;font-size:10.5px}#desk .dcol{flex:1 1 0;min-width:0}
-#desk .card{border:1px solid var(--line);border-radius:10px;padding:6px 9px 7px;margin:0 0 8px;box-sizing:border-box}#desk .card.dim{opacity:.4}
+#desk .card{border:1px solid var(--line);border-radius:10px;padding:6px 9px 7px;margin:0 0 8px;box-sizing:border-box}
+#desk .idle{opacity:.38}#desk .idle:hover{opacity:.7}#desk .card.idlec{opacity:.75}#desk .card.idlec h5{color:var(--mut)}
+#desk .idlen{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0 1px;color:var(--mut);font-size:10px;line-height:1.35}#desk .idlen span{flex:1 1 100%;min-width:0}
+#desk .idlen button{font:inherit;font-size:10px;padding:1px 6px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:5px;cursor:pointer}#desk .idlen button:hover{border-color:var(--acc)}
+#desk .flash{animation:idleflash 1.4s ease-out}@keyframes idleflash{0%,30%{box-shadow:0 0 0 2px #ffcf6b;background:rgba(255,207,107,.14)}100%{box-shadow:0 0 0 2px transparent}}
 #desk .svnw{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}#desk .svnw input{flex:1;min-width:0;font:inherit;font-size:11px;color:var(--fg);background:#121621;border:1px solid var(--line);border-radius:7px;padding:4px 7px}
 #desk .svpv{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden;background:#0b0d14;border:1px solid var(--line);margin:2px 0 4px;min-height:44px}
 #desk .svpv img{display:block;width:100%;height:clamp(170px,30vh,300px);object-fit:cover}#desk .svpv span{display:block;padding:14px 8px;color:var(--mut);font-size:10px;text-align:center}
@@ -144,7 +161,7 @@ button.devb.turnb{color:var(--acc)}
 #desk .svnt{color:var(--mut);font-size:10px;margin:2px 0 4px}#desk .svnw button.sure{color:#ff9a9a;border-color:#ff7a7a}
 #desk .card h5 .rst{float:right;padding:0 6px;font-size:9.5px;text-transform:none;letter-spacing:0;color:var(--mut)}#desk .card h5 .rst:hover{color:var(--acc)}
 #desk .card h5{margin:0 0 4px;font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-#desk .row{display:grid;grid-template-columns:78px 1fr 50px 14px;align-items:center;gap:5px;margin:1px 0;min-height:17px}
+#desk .row{display:grid;grid-template-columns:104px 1fr 50px 14px;align-items:center;gap:5px;margin:1px 0;min-height:17px}
 #desk .row span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}#desk .row span.mod::after{content:' *';color:var(--acc)}
 #desk .row output{text-align:right;font-variant-numeric:tabular-nums}
 #desk input[type=range]{width:100%;accent-color:var(--acc);margin:0}
@@ -156,9 +173,29 @@ button.devb.turnb{color:var(--acc)}
 #desk .fd input{writing-mode:vertical-lr;direction:rtl;width:20px;height:96px}
 #desk .fd span{color:var(--mut);font-size:10px;text-align:center;line-height:1.2;min-height:12px;white-space:nowrap}#desk .fd span.mod{color:var(--acc)}
 #desk .fd output{font-size:10px}
-#desk button.by{width:12px;height:12px;min-width:0;padding:0;border-radius:50%;border:1px solid var(--acc);background:var(--acc);opacity:.85}
+#desk button.by{width:9px;height:9px;min-width:0;padding:0;border-radius:50%;border:1px solid var(--acc);background:var(--acc);opacity:.35;justify-self:center}#desk .row:hover button.by,#desk .fd:hover button.by,#desk button.by:focus-visible{opacity:.9}
 #desk button.by.off{background:transparent;border-color:var(--mut);opacity:1}
 #desk .row.byp input,#desk .row.byp output,#desk .fd.byp input,#desk .fd.byp output{opacity:.35}#desk .row.byp span,#desk .fd.byp span{text-decoration:line-through}
+@media (max-width:640px){
+  #desk .dh{gap:6px;padding:6px 8px;flex-wrap:wrap}#desk .dh b{display:none}#desk .dh .dsp{display:none}
+  #desk .secs{flex:1;min-width:0;flex-wrap:wrap;gap:4px}
+  #desk .dtools{display:flex;gap:5px;align-items:center;order:3;flex:0 0 100%;flex-wrap:wrap}
+  #desk .dtools input[type=search]{order:0;flex:1 0 45%;width:auto;min-width:0}#stuUndo{order:1}#stuRedo{order:2}#stuMore{order:3;display:inline-block!important}
+  #desk .dtools>button:not(#stuUndo):not(#stuRedo):not(#stuMore){order:4}
+  #desk .dtools:not(.open)>#stuAll:not(.on),#desk .dtools:not(.open)>#stuChg:not(.on),#desk .dtools:not(.open)>#stuSince:not(.on),#desk .dtools:not(.open)>#stuRst,#desk .dtools:not(.open)>#deskSave{display:none}
+  #deskX{order:2;font-size:16px!important;padding:2px 12px!important}
+  #desk .row{grid-template-columns:1fr 56px 22px;grid-template-areas:"n o b" "r r r";row-gap:2px;margin:3px 0 5px}
+  #desk .row>span{grid-area:n}#desk .row>input{grid-area:r}#desk .row>output{grid-area:o}#desk .row>button.by{grid-area:b;justify-self:end}
+}
+#stuMore{display:none}
+@media (max-width:640px){#desk .secs button,#desk .sgrp button:not(.sgh){padding:5px 8px!important}#desk .sgrp{display:contents}#desk .sgrp .sgh{display:none}}
+@media (pointer:coarse){
+  #desk button{min-height:32px;padding:5px 11px;font-size:12px}#desk .secs button,#desk .sgrp button:not(.sgh){padding:5px 10px}
+  #desk .pick button{min-height:32px;padding:5px 9px;font-size:11.5px}#desk .idlen button{min-height:28px;padding:3px 9px;font-size:11px}
+  #desk .card h5 .rst{min-height:24px}#desk input[type=search]{min-height:32px;font-size:13px}
+  #desk button.by{width:20px;height:20px;min-height:0;padding:0}
+  #desk .row{min-height:30px;font-size:12px}#desk input[type=range]{height:26px}#desk .dfrom button{min-height:30px}
+}
 
 #pSaved .svnew{display:flex;gap:6px}#pSaved input[type=text]{flex:1;min-width:0;font:inherit;font-size:11px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 #pSaved button{font:inherit;font-size:11px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
@@ -290,7 +327,7 @@ body.imm.calm .float{opacity:0;pointer-events:none}
 /* ---- our own dropdowns: the select stays (styled), its list is ours ---- */
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M.5.5l4 4 4-4' fill='none' stroke='%236f789a' stroke-width='1.3'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 7px center!important;padding-right:22px!important;text-overflow:ellipsis}
 select:hover,select.csopen{border-color:var(--acc)!important}select:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
-@media (pointer:coarse){#desk input[type=range]{pointer-events:none}#desk .row{touch-action:pan-y}#desk .fd{touch-action:none}}
+@media (pointer:coarse){#desk input[type=range]{pointer-events:none}#desk .row,#desk label.s{touch-action:pan-y}#desk .fd{touch-action:none}}
 #muteB.wake{color:#ffcf6b;border-color:#ffcf6b}
 #cselp{position:fixed;z-index:9999;background:rgba(14,17,25,.97);border:1px solid var(--acc);color:var(--fg);font-family:inherit;font-size:11px;padding:3px 0;overflow-y:auto;overscroll-behavior:contain;
   box-shadow:0 8px 28px rgba(0,0,0,.55);min-width:120px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -314,6 +351,62 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
 #panel .tabs button::before{content:'\00a0'}#panel .tabs button::after{content:'\00a0'}
 #panel .tabs button[aria-selected=true]::before{content:'[';color:var(--acc)}#panel .tabs button[aria-selected=true]::after{content:']';color:var(--acc)}
 #panel .tabs button{padding-left:4px;padding-right:4px}
+
+/* settings-panel parts living in the studio (look, the fractal picker, the action row) */
+#desk .pbox .ph{display:flex;align-items:center;gap:6px;padding:8px 10px 6px;flex:none;position:relative}
+#desk .pbox .grip{display:none;position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+#desk .pbox .tabs{display:flex;gap:4px;flex:1}
+#desk .pbox .tabs button,#desk .pbox .px{font:inherit;font-size:11px;color:var(--mut);background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 11px;cursor:pointer}
+#desk .pbox .tabs button[aria-selected=true]{color:var(--fg)}
+#desk .pbox .px{font-size:14px;padding:3px 9px}
+#desk .pbox .px:hover,#desk .pbox .tabs button:hover{color:var(--fg)}
+#desk .pbox .pin{flex:none;padding:0 14px 4px;border-bottom:1px solid var(--line)}
+#desk .pbox .pb{flex:1 1 auto;overflow-y:auto;padding:2px 14px 10px;overscroll-behavior:contain}
+#desk .pbox section{display:none}
+#desk .pbox section.on{display:block}
+#desk .pbox .idlen{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;color:var(--mut);font-size:10px}
+#desk .pbox .idlen span{flex:1;min-width:140px}
+#desk .pbox .idlen button{font:inherit;font-size:10px;padding:1px 6px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:5px;cursor:pointer}
+#desk .pbox h4{margin:14px 0 6px;font-weight:400;font-size:11px;color:var(--mut);display:flex;gap:1ch;white-space:nowrap;overflow:hidden}
+#desk .pbox h4::before{content:'\2500\2500'}
+#desk .pbox h4::after{content:'\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500\2500';flex:1;overflow:hidden;opacity:.6}
+#desk .pbox h4:first-child{margin-top:6px}
+#desk .pbox button.t,#desk .pbox .chips button,#desk .pbox .pf button,#desk .pbox .twb button{font:inherit;font-size:11px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+#desk .pbox button:hover{border-color:var(--acc)}
+#desk .pbox button[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+#desk .pbox .chips{display:flex;flex-wrap:wrap;gap:6px}
+#desk .pbox .chips button{white-space:nowrap}
+#desk .pbox .row{display:flex;flex-wrap:wrap;gap:6px}
+#desk .pbox .row button.t{flex:1 1 auto;white-space:nowrap}
+#desk .pbox label.s{display:grid;grid-template-columns:13.5ch 1fr 6ch;align-items:center;gap:8px;min-height:30px;color:var(--mut);font-size:11px;white-space:nowrap}
+#desk .pbox label.s>span{overflow:hidden;text-overflow:ellipsis;position:relative;cursor:default}
+#desk .pbox label.s.mod>span::after{content:'*';color:var(--acc);margin-left:3px}
+#desk .pbox input[type=range]{width:100%;margin:0;accent-color:var(--acc)}
+#desk .pbox output{color:var(--fg);text-align:right;font-variant-numeric:tabular-nums}
+#desk .pbox .twb{display:flex;gap:6px;margin-top:12px}
+#desk .pbox .twb button{flex:1}
+#desk .pbox .lk{display:grid;grid-template-columns:13.5ch 1fr;align-items:center;gap:8px;min-height:30px;color:var(--mut);font-size:11px;white-space:nowrap}
+#desk .pbox .lk>span:first-child{overflow:hidden;text-overflow:ellipsis}
+#desk .pbox .lk select,#desk .pbox .lk input[type=text]{font:inherit;font-size:11px;color:var(--fg);background:#0e1119;border:1px solid var(--line);height:26px;padding:0 6px;min-width:0;width:100%;box-sizing:border-box}
+#desk .pbox .lk .sw{display:flex;gap:6px}
+#desk .pbox .lk input[type=color]{width:34px;height:24px;padding:0;border:1px solid var(--line);background:transparent;cursor:pointer}
+#desk .pbox .lk input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+#desk .pbox .lk input[type=color]::-webkit-color-swatch{border:0}
+#desk .pbox .lk input[type=color]::-moz-color-swatch{border:0}
+#desk .pbox .pf{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);flex:none}
+#desk .pbox .pf button{flex:1 1 auto;white-space:nowrap;padding:6px 8px}
+#desk .pbox .grip{border-radius:0;height:0;border-top:2px dotted var(--line);background:none}
+#desk .pbox .row button[aria-pressed]::before{content:'[ ] ';color:var(--mut)}
+#desk .pbox .row button[aria-pressed=true]::before{content:'[x] ';color:var(--acc)}
+#desk .pbox label.s button[aria-pressed]::before{content:'[ ] '}
+#desk .pbox label.s button[aria-pressed=true]::before{content:'[x] '}
+#desk .pbox .tabs button::before{content:'\00a0'}
+#desk .pbox .tabs button::after{content:'\00a0'}
+#desk .pbox .tabs button[aria-selected=true]::before{content:'[';color:var(--acc)}
+#desk .pbox .tabs button[aria-selected=true]::after{content:']';color:var(--acc)}
+#desk .pbox .tabs button{padding-left:4px;padding-right:4px}
+#desk .pbox{padding:2px 0}#desk .pbox .row button.t{flex:0 0 auto;padding-left:14px;padding-right:14px}#desk .pbox h4:first-child{margin-top:2px}#stuFoot{border-top:1px solid var(--line);padding:6px 10px;flex:none}#stuFoot .pf{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;position:static}
+#gear,#saveQ{display:none!important}
 </style>
 <div class="bar">
   <span class="name" id="dims">pyramid.ascii</span>
@@ -323,7 +416,7 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
     <button data-for="lock" aria-pressed="false" title="Lock the camera: dragging and keys no longer move it; scrolling still zooms and auto-spin still turns (L)">lock</button>
     <button id="muteB" aria-pressed="false" hidden title="Sound on or off (N)">sound</button>
   </div>
-  <button id="deskB" title="Studio: every setting side by side, searchable (B)">studio</button><button id="gear" aria-expanded="false" title="Settings (,)">settings</button>
+  <button id="share" title="Share a link to exactly this view and these settings (on a phone: the share sheet; elsewhere: copied)">share</button><button id="deskB" title="Studio: every setting side by side, searchable (B)">studio</button><button id="gear" aria-expanded="false" title="Settings (,)">settings</button>
   <button id="fs" title="Fullscreen (F)">fullscreen</button>
 </div>
 <div id="scr"><canvas id="cv"></canvas></div>
@@ -331,11 +424,13 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
 <script>if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').textContent='drag: orbit · pinch: move in where you pinch · two fingers: pan & twist · double-tap & drag: zoom · double-tap: pause';</script>
 <div class="mag" id="mag">×1</div>
 <div id="desk" role="dialog" aria-label="Studio" hidden>
-  <div class="dh"><b>studio</b><span class="secs" id="stuSecs"></span><span class="dsp"></span>
+  <div class="dgrab" aria-hidden="true"></div>
+  <div class="dh"><b>studio</b><span class="secs" id="stuSecs"></span><span class="dsp"></span><span class="dtools">
     <input id="stuQ" type="search" placeholder="search settings…" aria-label="Search settings" spellcheck="false" autocomplete="off">
-    <button id="stuChg" title="Show only what you changed from the defaults">changed</button><button id="stuRst" title="Put everything in this section back to its default (tap twice; undo with Ctrl/Cmd+Z)">reset section</button>
+    <button id="stuAll" title="Also show settings that do nothing right now (greyed, with the reason)">show all</button><button id="stuChg" title="Show only what you changed from the defaults">changed</button><button id="stuSince" hidden title="Show only what you changed since opening the link">since link</button><button id="stuRst" title="Put everything in this section back to its default (tap twice; undo with Ctrl/Cmd+Z)">reset section</button>
     <button id="stuUndo" title="Undo (Ctrl/Cmd+Z)">↶</button><button id="stuRedo" title="Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)">↷</button>
-    <button id="deskSave" title="Save everything as it is now (saved tab)">save</button><button id="deskX" aria-label="Close the studio" title="Close (Esc)">×</button></div>
+    <button id="deskSave" title="Save everything as it is now (saved tab)">save</button><button id="stuMore" aria-expanded="false" title="More: show all, changed, reset section, save">more</button></span><button id="deskX" aria-label="Close the studio" title="Close (Esc)">×</button></div>
+  <div class="dfrom" id="stuFrom" hidden><span></span><button id="stuBack" title="Undo everything you changed since opening the link">back to the link</button><button id="stuForget" aria-label="Forget the link" title="Forget the link: marks and resets go by the site's defaults again">×</button></div>
   <div class="db" id="deskBody"></div>
 </div>
 <aside id="panel" role="dialog" aria-label="Settings">
@@ -407,10 +502,10 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
       <div class="twb"><button id="lkRst" title="Back to the original look">reset look</button></div>
     </section>
   </div>
-  <div class="pf"><button id="rst" title="Camera back to the start (R)">reset view</button><button id="rstS" title="This fractal's settings and shape back to how it starts">reset settings</button><button id="share" title="Copy a link to exactly this view and these settings">share</button><button id="saveQ" title="Save everything as it is now to your saved list (saved tab)">save</button><button id="recQ" title="Record a clip of this as a video (C)">● record</button></div>
+  <div class="pf"><button id="rst" title="Camera back to the start (R)">reset view</button><button id="rstS" title="This fractal's settings and shape back to how it starts">reset settings</button><button id="shareF" title="Share a link to exactly this view and these settings">share</button><button id="saveQ" title="Save everything as it is now to your saved list (saved tab)">save</button><button id="recQ" title="Record a clip of this as a video (C)">● record</button></div>
 </aside>
 <div class="float" id="float">
-  <button id="fGear" aria-expanded="false" title="Settings (,)" aria-label="Settings">settings</button>
+  <button id="fGear" aria-expanded="false" title="Studio (,)" aria-label="Studio">studio</button>
   <button id="fExit" title="Leave fullscreen (Esc)" aria-label="Leave fullscreen">×</button>
 </div>
 <div id="rot"><div class="ph"></div><p>Turn your phone sideways for the full view</p><button id="rotOk">keep portrait</button></div>
@@ -438,7 +533,7 @@ button,select,#panel,.float,#help>div,#toast,#mode{border-radius:0!important}
 <div id="cmdp" role="dialog" aria-label="Command palette" hidden><div class="cpw">
   <input id="cpQ" type="text" spellcheck="false" autocomplete="off" placeholder="search settings, actions, presets, songs, saves…   (> actions · # settings · @ saves)" aria-label="Command">
   <div id="cpL" role="listbox"></div>
-  <div class="cph">↑↓ pick · enter: do it · ←→ nudge a setting (shift: more) · type a value after a setting: "spacing 2" · esc</div>
+  <div class="cph"><span class="kb">↑↓ pick · enter: do it · ←→ nudge a setting (shift: more) · type a value after a setting: "spacing 2" · esc</span><span class="tch">tap one to do it · type a value after a setting: "spacing 2" · tap outside to close</span></div>
 </div></div>
 
 <script>
@@ -456,6 +551,7 @@ function createPyramidAscii(opts){
      colour wheel, bg = background colour, ramp = the characters from dim to bright, stars = how many (1: the usual),
      twinkle = twinkle speed, starRamp = the star characters from faint to bright */
   var LK=opts.look||{},CP=[0,0,0];
+  function stepU(i,N){if(LK.hard&&LK.nst){var ii=((Math.round(i)%N)+N)%N;return (ii+0.5)/LK.nst+HUE;}return PB*i/N+HUE;}   // a stair step's place on the colour wheel; a hard-colours look: each step the next colour in turn
   function cpal(u){                             // colour at a place u on the colour wheel (whole numbers: same colour)
     var L=LK.lut;
     if(!L){var T=6.2831853;CP[0]=0.55+0.42*Math.cos(T*u);CP[1]=0.50+0.38*Math.cos(T*(u+0.33));CP[2]=0.58+0.40*Math.cos(T*(u+0.67));return;}
@@ -550,16 +646,16 @@ function createPyramidAscii(opts){
     }
     // at the corners the step before (higher) sticks out over this step's walkway: walk a little further along this
     // step, clear of it, so climbers never stand inside it
-    for(i=1;i<NS;i++){var st5=steps[i],pv=steps[i-1].box,hw=0.2*onum(opts.shw,1,0.5,1.6)*st5.sc,dd=st5.d;
+    for(i=1;i<NS;i++){var st5=steps[i],pv=steps[i-1].box,hw=(Math.round(onum(opts.clim,1,0,1))===1?0.17*onum(opts.dbw,1,0.4,2.5):0.2*onum(opts.shw,1,0.5,1.6))*st5.sc,dd=st5.d;
       for(var it=0;it<40;it++){var wx=st5.walk[0],wz=st5.walk[1];
         if(Math.min(wx+hw,pv.c[0]+pv.hf[0])-Math.max(wx-hw,pv.c[0]-pv.hf[0])<=0||Math.min(wz+hw,pv.c[2]+pv.hf[2])-Math.max(wz-hw,pv.c[2]-pv.hf[2])<=0)break;
         st5.walk=[wx+dd[0]*0.01*st5.sc,wz+dd[2]*0.01*st5.sc];}}
     // and between steps, only drop down to the lower step once the whole body is clear of the higher one (frc)
-    for(i=0;i<NS;i++){var sa=steps[i],bx=sa.box,hw2=0.2*onum(opts.shw,1,0.5,1.6)*sa.sc,na=i+1<NS?steps[i+1].walk:[star[0]+KS*(steps[0].walk[0]-star[0]),star[2]+KS*(steps[0].walk[1]-star[2])];
+    for(i=0;i<NS;i++){var sa=steps[i],bx=sa.box,hw2=(Math.round(onum(opts.clim,1,0,1))===1?0.17*onum(opts.dbw,1,0.4,2.5):0.2*onum(opts.shw,1,0.5,1.6))*sa.sc,na=i+1<NS?steps[i+1].walk:[star[0]+KS*(steps[0].walk[0]-star[0]),star[2]+KS*(steps[0].walk[1]-star[2])];
       sa.frc=0.97;for(var f6=0;f6<=0.97;f6+=0.01){var px6=sa.walk[0]+(na[0]-sa.walk[0])*f6,pz6=sa.walk[1]+(na[1]-sa.walk[1])*f6;
         if(Math.min(px6+hw2,bx.c[0]+bx.hf[0])-Math.max(px6-hw2,bx.c[0]-bx.hf[0])<=0||Math.min(pz6+hw2,bx.c[2]+bx.hf[2])-Math.max(pz6-hw2,bx.c[2]-bx.hf[2])<=0){sa.frc=Math.min(0.97,f6+0.02);break;}}}
     var DV=[3,9,3],dl=Math.hypot(3,9,3);
-    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,gap:onum(opts.gap,opts.walkers!=null?(opts.walkers>0?NS/opts.walkers:0):NS/5,0,20),gapsd:onum(opts.gapsd,0,0,4),shadow:onum(opts.shadow,0.75,0,1),shoff:onum(opts.shoff,1,0,3),shh:onum(opts.shh,1.4,0.6,2.5),shw:onum(opts.shw,1,0.5,1.6),shcap:onum(opts.shcap,1,0,2.5),shhole:onum(opts.shhole,1,0,1),shs:onum(opts.shs,1,0,1),feet:onum(opts.feet,11,0,11),crowd:onum(opts.crowd,1,0,2),lwand:onum(opts.lwand,1,0,4),lcen:onum(opts.lcen,1,0,1),shtint:onum(opts.shtint,0,0,1),lcy:onum(opts.lcy,0.7,0,2),bump:onum(opts.bump,1,0,2),chain:onum(opts.chain,1,0,1),midair:onum(opts.midair,1,0,1),pace:onum(opts.pace,2.4,0,8),jump:onum(opts.jump,1,0,4),wob:onum(opts.wob,1,0,2),march:onum(opts.march,0,0,1)>=0.5,beatzc:onum(opts.beatzc,0,0,100),keys:onum(opts.keys,0,0,1),kbounce:onum(opts.kbounce,0.25,0,1),kcurve:Math.round(onum(opts.kcurve,4,0,5)),kspan:onum(opts.kspan,0.5,0.1,1),kwig:onum(opts.kwig,1.5,0.5,4),kdamp:onum(opts.kdamp,5,1,12),sstyle:Math.round(onum(opts.sstyle,0,0,6)),pkv:Math.round(onum(opts.pkv,2,0,2)),pklen:onum(opts.pklen,0.6,0.1,0.95),pkh:onum(opts.pkh,1,0,2),pkd:onum(opts.pkd,0.54,0.1,1),pkwhole:onum(opts.pkwhole,1,0,1)>=0.5,clim:Math.round(onum(opts.clim,1,0,1)),dbw:onum(opts.dbw,1,0.4,2.5),dbh:onum(opts.dbh,1,0.3,2.5),dhd:onum(opts.dhd,1,0.3,3),dgap:onum(opts.dgap,0,0,0.6),dlit:onum(opts.dlit,0.92,0.3,1),crowd:typeof opts.crowd==='function'?opts.crowd:null};ST.pace0=ST.pace;
+    ST={steps:steps,N:NS,star:star,h:h,k:KS,size:7.5,gap:onum(opts.gap,opts.walkers!=null?(opts.walkers>0?NS/opts.walkers:0):NS/5,0,20),gapsd:onum(opts.gapsd,0,0,4),shadow:onum(opts.shadow,0.75,0,1),shoff:onum(opts.shoff,1,0,3),shh:onum(opts.shh,1.4,0.6,2.5),shw:onum(opts.shw,1,0.5,1.6),shcap:onum(opts.shcap,1,0,2.5),shhole:onum(opts.shhole,1,0,1),shs:onum(opts.shs,1,0,1),feet:onum(opts.feet,11,0,11),crowd:onum(opts.crowd,1,0,2),lwand:onum(opts.lwand,1,0,4),lcen:onum(opts.lcen,1,0,1),shtint:onum(opts.shtint,0,0,1),lcy:onum(opts.lcy,0.7,0,2),bump:onum(opts.bump,1,0,2),chain:onum(opts.chain,1,0,1),midair:onum(opts.midair,1,0,1),pace:onum(opts.pace,2.4,0,8),jump:onum(opts.jump,1,0,4),wob:onum(opts.wob,1,0,2),march:onum(opts.march,0,0,1)>=0.5,beatzc:onum(opts.beatzc,0,0,100),keys:onum(opts.keys,0,0,1),kbounce:onum(opts.kbounce,0.25,0,1),kcurve:Math.round(onum(opts.kcurve,4,0,5)),kspan:onum(opts.kspan,0.5,0.1,1),kwig:onum(opts.kwig,1.5,0.5,4),kdamp:onum(opts.kdamp,5,1,12),sstyle:Math.round(onum(opts.sstyle,0,0,6)),pkv:Math.round(onum(opts.pkv,2,0,2)),pklen:onum(opts.pklen,0.6,0.1,0.95),pkh:onum(opts.pkh,1,0,2),pkd:onum(opts.pkd,0.54,0.1,1),pkwhole:onum(opts.pkwhole,1,0,1)>=0.5,clim:Math.round(onum(opts.clim,1,0,4)),dbw:onum(opts.dbw,1,0.4,2.5),dbh:onum(opts.dbh,1,0.3,2.5),dhd:onum(opts.dhd,1,0.3,3),dgap:onum(opts.dgap,0,0,0.6),dlit:onum(opts.dlit,0.92,0.3,1),bsz:onum(opts.bsz,1,0.4,2),bsq:onum(opts.bsq,1,0.6,1.6),bset:Math.round(onum(opts.bset,0,0,5)),bcap:onum(opts.bcap,1,0,2),bshine:onum(opts.bshine,1,0,1),perNote:typeof opts.perNote==='function'?opts.perNote:null,ccol:Math.round(onum(opts.ccol,1,0,3)),chue:onum(opts.chue,0.15,0,1),chead:Math.round(onum(opts.chead,0,0,1)),cdrift:onum(opts.cdrift,1,0,3),cland:onum(opts.cland,0.35,0,1),cmin:onum(opts.cmin,1.5,0.6,6),cphase:onum(opts.cphase,0,-2,2)};;ST.pace0=ST.pace;   // (perNote has its own name: crowd is the rustle level)
     VIVID=true;N_OUT=[0,0,0];K=1/KS;LOGK=Math.log(K);R=opts.radius||20;
     view={yaw:Math.atan2(DV[0],DV[2]),pitch:Math.asin(DV[1]/dl),dist:17,pmin:-1.5,pmax:1.55,speed:0.3,home:true,noSpin:true};
   }else if(mode==='mandelbrot'){
@@ -1297,7 +1393,7 @@ function createPyramidAscii(opts){
       // how far up a black key lifts a shaker standing at (wx,wz) on step i of lap AL (it steps up onto it, smoothly)
       function keyLift(i,wx,wz,ws){if(!(S.sstyle===1||S.sstyle===2)||S.pkv===0||!(S.pkh>0))return 0;var stp=S.steps[i],g=AL*NS+i,sc=stp.sc,BK=blackKey(stp),d=stp.d,ac=stp.ac;
         var lx=stp.box.c[0]-ac[0]*0.3*stp.sw*sc,lz=stp.box.c[2]-ac[2]*0.3*stp.sw*sc,al=(wx-stp.box.c[0])*d[0]+(wz-stp.box.c[2])*d[2],acr=(wx-lx)*ac[0]+(wz-lz)*ac[2];
-        var hw=0.2*S.shw*ws,HD=0.5*sc,ov=function(a,b,c,e){return Math.max(0,Math.min(b,e)-Math.max(a,c));};
+        var hw=(S.clim===1?0.17*S.dbw:0.2*S.shw)*ws,HD=0.5*sc,ov=function(a,b,c,e){return Math.max(0,Math.min(b,e)-Math.max(a,c));};
         var xa=ov(acr-hw-0.01*sc,acr+hw+0.01*sc,BK.k0,BK.k0+BK.kl);if(xa<=0)return 0;
         var r=hw*0.6,on=0,d0=S.pkwhole?HD-2*Math.min(HD,S.pkd*HD):HD*(1-S.pkd);if(blkAt(g))on=Math.max(on,Math.min(1,ov(al-hw-r,al+hw+(S.pkwhole?r:0),d0,HD)/r));if(!S.pkwhole&&blkAt(g-1))on=Math.max(on,Math.min(1,ov(al-hw,al+hw+r,-HD,-HD*(1-S.pkd))/r));   // fully up before its body reaches the key
         on=on*on*(3-2*on);return on*(BK.kh+0.008*sc);}
@@ -1343,19 +1439,56 @@ function createPyramidAscii(opts){
               if(ia)out.push(A7);if(ia!==ib){var f7=(lim-A7[ax7])/(B7[ax7]-A7[ax7]);out.push([A7[0]+(B7[0]-A7[0])*f7,A7[1]+(B7[1]-A7[1])*f7]);}}
             poly=out;}
           if(poly.length<3)continue;
-          cpal(PB*si/NS+HUE);var c8=[CP[0],CP[1],CP[2]],g8=(c8[0]+c8[1]+c8[2])/3;for(var q8=0;q8<3;q8++){c8[q8]=Math.min(1,Math.max(0,g8+(c8[q8]-g8)*SAT+0.05));
+          cpal(stepU(si,NS));var c8=[CP[0],CP[1],CP[2]],g8=(c8[0]+c8[1]+c8[2])/3;for(var q8=0;q8<3;q8++){c8[q8]=Math.min(1,Math.max(0,g8+(c8[q8]-g8)*SAT+0.05));
             c8[q8]+=(g8*0.55-c8[q8])*S.shtint;}   // shtint: 0 keeps the step's own colour (artistic), 1 a plain grey darkening
           var Llit=LA+LD*Math.max(0,LY)+0.16*Math.max(0,-fy),Lsh=LA+0.16*Math.max(0,-fy);   // in shadow: no direct light, only the ambient
           flat(poly,gy+0.003*st6.sc,c8[0],c8[1],c8[2],Llit+(Lsh-Llit)*S.shadow,fdS);}}
       var fdS=0;
       /* a climber is a salt shaker: a white glass body, a silver cap, and an S on one side (when big enough to read).
          (x,y,z: the bottom centre; cap: offset of the cap from upright, for tumbling) */
-      function shaker(x,y,z,ws,fd,cpx,cpy,cpz){
+      /* climbers' colour, from the look: 0 white, 1 each their own colour, 2 one colour, 3 the colour of their step */
+      var CLC=null,CLN=0,CLD=[1,0];if(!S.LAND){S.LAND={};S.LANDN=0;}   // when each climber last changed step (kept across frames)
+      function climbCol(n,i,s){CLN=n;if(S.ccol===0){CLC=null;return;}
+        if(S.ccol===3){   // their step: exactly the step's colour; on landing it fades from the last step's into the new one's (cland of the step)
+          // timed by the clock, not by how far they've walked (a climber waiting on a rest has stopped walking, but its colour should still change as it lands)
+          var sa=(s||0)+S.cphase,ia=Math.floor(sa),now=st.time||0,rec=S.LAND[n];
+          if(!rec){if(++S.LANDN>6000){S.LAND={};S.LANDN=0;}rec=S.LAND[n]=[ia,ia,-1e9];}else if(rec[0]!==ia){rec[1]=rec[0];rec[0]=ia;rec[2]=now;}
+          var w=S.cland*0.6,t=w<=0.001?1:Math.max(0,Math.min(1,(now-rec[2])/w));t=t*t*(3-2*t);
+          if(LK.hard){cpal(stepU(rec[1],NS));var o3=[CP[0],CP[1],CP[2]];cpal(stepU(rec[0],NS));for(var q3=0;q3<3;q3++)CP[q3]=o3[q3]+(CP[q3]-o3[q3])*t;}else cpal(PB*(rec[1]+(rec[0]-rec[1])*t)/NS+HUE);var r3=CP[0],g3=CP[1],b3=CP[2],gy3=(r3+g3+b3)/3;
+          CLC=[Math.min(1,Math.max(0,gy3+(r3-gy3)*SAT+0.05)),Math.min(1,Math.max(0,gy3+(g3-gy3)*SAT+0.05)),Math.min(1,Math.max(0,gy3+(b3-gy3)*SAT+0.05))];return;}
+        var dr=S.cdrift*(s||0)/NS;   // drift: colours move on as they climb (whole trips round the look per lap)
+        cpal(S.ccol===1?jh(n*7.31+0.5)+HUE+dr:S.chue+HUE+dr);var r=CP[0],g=CP[1],b=CP[2],gy=(r+g+b)/3,k=Math.max(1,SAT);
+        CLC=[Math.min(1,Math.max(0,gy+(r-gy)*k+0.08)),Math.min(1,Math.max(0,gy+(g-gy)*k+0.08)),Math.min(1,Math.max(0,gy+(b-gy)*k+0.08))];}
+      function shaker(x,y,z,ws,fd,cpx,cpy,cpz){var CB=CLC||[1,1,1],CH=CLC&&S.chead===1?CLC:[1,1,1];
         /* a salt shaker: a round glass body (two crossed boxes make an eight-sided column), a domed silver cap in three
            shrinking rings, five holes on top and an S on one side. Shape set by the shaker sliders. */
-        if(S.clim===1){var dh=0.13*S.dhd,dy=0.84*S.dbh+0.01+S.dgap+dh;box([x,y+0.42*S.dbh*ws,z],[0.17*S.dbw*ws,0.42*S.dbh*ws,0.17*S.dbw*ws],1,1,1,fd,S.dlit);box([x,y+dy*ws,z],[dh*ws,dh*ws,dh*ws],1,1,1,fd,0.98);return;}   // the plain dudes: a body and a head
+        if(S.clim===3){   // a bauble: a round glass ball (stacked rings), a gold cap with a little loop, a white shine; each one its own festive colour
+          var BSETS=[[[0.85,0.1,0.14],[0.95,0.72,0.15],[0.15,0.4,0.9],[0.78,0.8,0.86],[0.1,0.62,0.3],[0.62,0.2,0.75],[0.95,0.4,0.62]],
+            [[0.95,0.75,0.2],[0.8,0.82,0.88],[0.85,0.62,0.12],[0.92,0.93,0.97]],[[0.86,0.08,0.12],[0.7,0.04,0.08],[0.95,0.2,0.2]],
+            [[0.15,0.38,0.9],[0.8,0.84,0.92],[0.08,0.2,0.6],[0.55,0.75,1]],[[0.9,0.15,0.15],[0.98,0.6,0.1],[0.95,0.9,0.2],[0.2,0.75,0.3],[0.2,0.5,0.95],[0.6,0.25,0.85]],
+            [[1,0.72,0.8],[0.7,0.9,1],[0.8,1,0.82],[1,0.95,0.7],[0.86,0.78,1]]],BC=BSETS[S.bset]||BSETS[0];
+          var bc=(CLC&&S.ccol>=2)?CLC:BC[((CLN%BC.length)+BC.length)%BC.length],br=0.26*ws*S.bsz,bh=br*S.bsq,RG=S.bsq>1.15?[0.55,0.9,1,0.75,0.45]:[0.55,0.85,1,0.85,0.55];   // tall: wider low, narrower top (a teardrop)
+          for(var b9=0;b9<5;b9++){var rr=br*RG[b9],yb9=y+bh*(0.2+0.4*b9);box([x,yb9,z],[rr,0.21*bh,rr*0.7],bc[0],bc[1],bc[2],fd,0.95);box([x,yb9,z],[rr*0.7,0.21*bh,rr],bc[0],bc[1],bc[2],fd,0.95);}
+          if(S.bcap>0){var cp=S.bcap;box([x,y+bh*2+0.14*br*cp*0.5,z],[0.28*br*cp,0.14*br*cp,0.28*br*cp],0.92,0.75,0.3,fd,0.85);box([x,y+bh*2+0.14*br*cp+0.16*br*cp,z],[0.09*br*cp,0.16*br*cp,0.09*br*cp],0.92,0.75,0.3,fd,0.85);}   // the cap and loop
+          if(S.bshine>0&&ws*lapSc*unit>=10)box([x-0.35*br,y+bh*1.35,z+0.55*br],[0.12*br*S.bshine,0.12*br*S.bshine,0.12*br*S.bshine],1,1,1,fd,1,true);return;}   // the shine
+        if(S.clim===4){   // an elf: green tunic with a dark belt, a face, and a tall red hat that bends over with a white bobble (the tunic takes the climber colour, if it has one)
+          var EB=(CLC&&S.ccol>=2)?CLC:[0.12,0.6,0.25],ew=0.17*ws,eh=0.4*ws;
+          box([x,y+0.11*ws,z],[ew*0.8,0.11*ws,ew*0.6],0.85,0.12,0.15,fd,0.9);                          // red legs
+          box([x,y+0.22*ws+eh/2,z],[ew,eh/2,ew*0.75],EB[0],EB[1],EB[2],fd,0.9);                       // tunic
+          box([x,y+0.22*ws+eh*0.32,z],[ew*1.04,0.035*ws,ew*0.79],0.18,0.12,0.08,fd,0.8);              // belt
+          var hy0=y+0.22*ws+eh,hr=0.12*ws;box([x,hy0+hr,z],[hr,hr,hr],1,0.82,0.68,fd,0.98);            // face
+          box([x-hr*1.15,hy0+hr,z],[0.03*ws,0.05*ws,0.03*ws],1,0.82,0.68,fd,0.98);box([x+hr*1.15,hy0+hr,z],[0.03*ws,0.05*ws,0.03*ws],1,0.82,0.68,fd,0.98);   // ears
+          var hb0=hy0+2*hr;box([x,hb0+0.03*ws,z],[hr*1.15,0.035*ws,hr*1.15],1,1,1,fd,1);                // the hat's white brim
+          for(var e9=0;e9<4;e9++){var s9=1-0.22*e9,lo=0.03*ws*e9*e9;box([x+CLD[0]*lo,hb0+0.07*ws+0.07*ws*e9,z+CLD[1]*lo],[hr*s9,0.035*ws,hr*s9],0.85,0.1,0.14,fd,0.9);}   // the hat, narrowing and leaning
+          box([x+CLD[0]*0.33*ws,hb0+0.29*ws,z+CLD[1]*0.33*ws],[0.04*ws,0.04*ws,0.04*ws],1,1,1,fd,1);return;}               // the bobble
+        if(S.clim===2){   // a candy cane: a striped stick with a hook at the top; the stripes are red (or the climber colour) and white
+          var SR=(CLC&&S.ccol>=2)?CLC:[0.86,0.07,0.12],rs=0.05*ws,Hs=0.82*ws,NSG=9,sg=Hs/NSG,R=0.15*ws,ci=0;   // red, unless the climbers have their own colour (one colour / their step)
+          for(var c9=0;c9<NSG;c9++,ci++){var cc=ci%2?[1,1,1]:SR;box([x,y+(c9+0.5)*sg,z],[rs,sg/2,rs],cc[0],cc[1],cc[2],fd,0.9);}
+          var DX=CLD[0],DZ=CLD[1];for(var a9=1;a9<=8;a9++,ci++){var th=Math.PI-a9*Math.PI/8,cc2=ci%2?[1,1,1]:SR,off=R+R*Math.cos(th);box([x+DX*off,y+Hs+R*Math.sin(th),z+DZ*off],[rs,rs,rs],cc2[0],cc2[1],cc2[2],fd,0.9);}
+          var cc3=ci%2?[1,1,1]:SR;box([x+DX*2*R,y+Hs-1.8*rs,z+DZ*2*R],[rs,rs,rs],cc3[0],cc3[1],cc3[2],fd,0.9);return;}
+        if(S.clim===1){var dh=0.13*S.dhd,dy=0.84*S.dbh+0.01+S.dgap+dh;box([x,y+0.42*S.dbh*ws,z],[0.17*S.dbw*ws,0.42*S.dbh*ws,0.17*S.dbw*ws],CB[0],CB[1],CB[2],fd,S.dlit);box([x,y+dy*ws,z],[dh*ws,dh*ws,dh*ws],CH[0],CH[1],CH[2],fd,0.98);return;}   // the plain dudes: a body and a head
         var r=0.2*S.shw*ws,hb=0.36*S.shh*ws,ch=0.2*S.shcap*ws,o=0.62,kx2=cpx||0,ky2=cpy||0,kz2=cpz||0;
-        box([x,y+hb,z],[r,hb,r*o],1,1,1,fd,0.92);box([x,y+hb,z],[r*o,hb,r],1,1,1,fd,0.92);            // the glass
+        box([x,y+hb,z],[r,hb,r*o],CB[0],CB[1],CB[2],fd,0.92);box([x,y+hb,z],[r*o,hb,r],CB[0],CB[1],CB[2],fd,0.92);            // the glass
         var yc=y+2*hb+ky2;
         for(var t9=0;t9<3;t9++){var rr9=r*(1.02-0.26*t9),th9=ch/3,yy9=yc+th9*(t9+0.5);              // the dome, ring by ring
           box([x+kx2,yy9,z+kz2],[rr9,th9/2,rr9*o],0.66,0.68,0.74,fd,0.8);box([x+kx2,yy9,z+kz2],[rr9*o,th9/2,rr9],0.66,0.68,0.74,fd,0.8);}
@@ -1441,12 +1574,12 @@ function createPyramidAscii(opts){
       /* a climber per note (with a song): everyone takes one step per beat, and the song decides who walks: the group
          that lands on beat T, at the same place on screen each beat, is as many climbers as beat T has notes, side by
          side on one step (none on a rest). Groups that never play there stay empty steps. */
-      var CROWD=!!(LINK&&S.crowd&&S.crowd(0)>=0);if(CROWD){GAP=1;GSD=0;S.pace=1/S.beatzc;}
+      var PERN=!!(LINK&&S.perNote&&S.perNote(0)>=0);if(PERN){GAP=1;GSD=0;S.pace=1/S.beatzc;}
       var KEYS=S.keys>0,PRS={},UPS={},kCurve=function(u){switch(S.kcurve){case 0:return u;case 1:return u*u*(3-2*u);case 2:return u*u;case 3:return 1-(1-u)*(1-u);case 5:return 0.5-0.5*Math.cos(Math.PI*u);default:return u*u*u*(u*(6*u-15)+10);}},
         kWob=function(fq){if(!(S.kbounce>0))return 0;var tau=1/S.kdamp,env=(fq/tau)*Math.exp(1-fq/tau);return S.kbounce*env*Math.sin(2*Math.PI*S.kwig*fq);},   // eases in from nothing, then dies away
         pDep=function(g,sc){return ((PRS[g]||0)+(PRS[g]?0:(UPS[g]||0)))*S.keys*0.09*sc;};   // how far a step sinks under a shaker
       var JW=8,HOP=0.55,JFALL=4,JRET=1.4,FIG=[],HID={},BAL=[];
-      var BUMP=CROWD?0:S.bump,CHAIN=S.chain>=0.5,MID=S.midair>=0.5;
+      var BUMP=PERN?0:S.bump,CHAIN=S.chain>=0.5,MID=S.midair>=0.5;
       var jh=function(n){n=Math.sin(n*91.17+3.3)*43758.5453;return n-Math.floor(n);};
       var jit=function(n){if(!GSD)return 0;var u1=Math.max(1e-6,jh(n*7.31+0.5)),u2=jh(n*3.17+2.2);   // seeded bell curve, kept within 3 sd
         var g=GSD*Math.max(-3,Math.min(3,Math.sqrt(-2*Math.log(u1))*Math.cos(T*u2))),c=Math.max(0,(GAP-0.8)/2);
@@ -1468,7 +1601,7 @@ function createPyramidAscii(opts){
       var addFall=function(A,sv,t0,dir){var P=gpos(sv-A*NS);
         BAL.push({A:A,p:[P.x,P.y,P.z],v:[P.dx*P.ws*3.2,P.ws*3.2,P.dz*P.ws*3.2],g:4.5*P.ws,t0:t0,ts:t0,ws:P.ws,dx:P.dx,dz:P.dz,dir:dir});};
       var addRet=function(n,tb){if(zc>tb-JRET&&zc<tb){var sb=sAt(n,tb),A=Math.floor(sb/NS),P=gpos(sb-A*NS),tau=tb-zc;   // leaping back up into its place
-        FIG.push({A:A,x:P.x+P.dx*P.ws*3.2*tau,y:P.y+P.ws*(3.2*tau-4.5*tau*tau),z:P.z+P.dz*P.ws*3.2*tau,ws:P.ws,dx:P.dx,dz:P.dz,spin:-(0.9*Math.min(1,tau/0.25)+Math.max(0,tau-0.25)*7)});}};
+        FIG.push({A:A,x:P.x+P.dx*P.ws*3.2*tau,y:P.y+P.ws*(3.2*tau-4.5*tau*tau),z:P.z+P.dz*P.ws*3.2*tau,ws:P.ws,dx:P.dx,dz:P.dz,spin:-(0.9*Math.min(1,tau/0.25)+Math.max(0,tau-0.25)*7),cs:sb});}};
       var hide=function(n,a,b){(HID[n]||(HID[n]=[])).push(a,b);};
       var hidden=function(n,t){var h=HID[n];if(h)for(var i=0;i<h.length;i+=2)if(t>=h[i]&&t<h[i+1])return true;return false;};
       var hopSnd=function(A,s2,tL,seed){if(SNDP===null||LINK)return;   // walking to the beat: only steps sound, so all stay on it
@@ -1477,7 +1610,7 @@ function createPyramidAscii(opts){
         var sx=cx+(X*rx+Y*ry+Z2*rz)*kx,px=P.ws*ls*unit;if(px<5||sx<-10||sx>W+10)return;
         SND.push({k:Math.floor(jh(seed)*8),v:Math.min(1,px/45),p:Math.max(-1,Math.min(1,(sx-W/2)/(W/2))),st:-Math.round(s2)});};
       var hopFig=function(A,s1,s2,t1,hs){hopSnd(A,s2,t1+HOP,s1*3.3+t1*1.7);if(zc<t1||zc>=t1+HOP)return;var u=(zc-t1)/HOP,PA=gpos(s1-A*NS),PB=gpos(s2-A*NS),hgt=PA.ws*hs;
-        FIG.push({A:A,x:PA.x+(PB.x-PA.x)*u,y:PA.y+(PB.y-PA.y)*u+hgt*4*u*(1-u),z:PA.z+(PB.z-PA.z)*u,ws:PA.ws+(PB.ws-PA.ws)*u,dx:PA.dx,dz:PA.dz,spin:0.3*Math.sin(Math.PI*u)});};
+        FIG.push({A:A,x:PA.x+(PB.x-PA.x)*u,y:PA.y+(PB.y-PA.y)*u+hgt*4*u*(1-u),z:PA.z+(PB.z-PA.z)*u,ws:PA.ws+(PB.ws-PA.ws)*u,dx:PA.dx,dz:PA.dz,spin:0.3*Math.sin(Math.PI*u),cs:s1});};
       // knock climber m off at time t from place s (dep: how deep in a chain); back no earlier than tMin
       var knock=function(m,t,s,dep,tMin){
         var A=Math.floor(s/NS),tf=t,sf=s;
@@ -1512,8 +1645,8 @@ function createPyramidAscii(opts){
       // which beat climber-group n plays: the one that has it at rel CRR as it lands (n = CA + T*CQ, rounded)
       var CRR=-1.1,CQ=1+NS*S.beatzc*RR,CA=NS*CRR,CRC={};
       var crowdT=function(n){var T=Math.round((n-CA)/CQ);return Math.round(CA+T*CQ)===n?T:null;};
-      var crowdC=function(n){if(n in CRC)return CRC[n];var T=crowdT(n),v=T===null?0:Math.max(0,Math.min(6,S.crowd(T)|0));CRC[n]=v;return v;};
-      if(S.jump>0&&GAP>0&&!CROWD){
+      var crowdC=function(n){if(n in CRC)return CRC[n];var T=crowdT(n),v=T===null?0:Math.max(0,Math.min(6,S.perNote(T)|0));CRC[n]=v;return v;};
+      if(S.jump>0&&GAP>0&&!PERN){
         var pr=Math.min(0.95,0.3*S.jump);
         for(var n=nLo;n<=nHi;n++){
           var sd=n*101.7+7;if(jh(sd)>=pr)continue;
@@ -1544,12 +1677,12 @@ function createPyramidAscii(opts){
             break;}}}
       for(var ib=0;ib<BAL.length;ib++){var B=BAL[ib];if(zc<B.ts||zc>=B.ts+JFALL)continue;var q=bpos(B,zc);
         var hv=Math.hypot(B.v[0],B.v[2])||1;   // leans the way it is flying, right from the start, then tumbles over
-        FIG.push({A:B.A,x:q[0],y:q[1],z:q[2],ws:B.ws,dx:B.v[0]/hv,dz:B.v[2]/hv,spin:0.9*Math.min(1,(zc-B.ts)/0.25)+Math.max(0,zc-B.ts-0.25)*7});}
+        FIG.push({A:B.A,x:q[0],y:q[1],z:q[2],ws:B.ws,dx:B.v[0]/hv,dz:B.v[2]/hv,spin:0.9*Math.min(1,(zc-B.ts)/0.25)+Math.max(0,zc-B.ts-0.25)*7,cs:B.ts*7.7});}
       // laps from big (fading past the screen) to tiny; each lap is the base lap scaled by KS^j about the limit point
       for(var j=j0;j<jE;j++){
         lapSc=Kt*Math.pow(KS,j);var AL=j+FZ;                           // AL: this lap's number along the endless path
         if(KEYS&&GAP>0){var rq=3*GSD+1+1.3*BUMP*GAP,q0=Math.floor((AL*NS-rq+zc*S.pace)/GAP),q1=Math.ceil(((AL+1)*NS+rq+zc*S.pace)/GAP);
-          for(var nq=q0;nq<=q1;nq++){var sq2=sAt(nq,zc);if(sq2<AL*NS||sq2>=(AL+1)*NS||hidden(nq,zc)||(CROWD&&!crowdC(nq)))continue;   // pressing like keys: where each one's weight is
+          for(var nq=q0;nq<=q1;nq++){var sq2=sAt(nq,zc);if(sq2<AL*NS||sq2>=(AL+1)*NS||hidden(nq,zc)||(PERN&&!crowdC(nq)))continue;   // pressing like keys: where each one's weight is
             var gq=Math.floor(sq2),fq=sq2-gq,lq=kCurve(Math.max(0,Math.min(1,(fq-(1-S.kspan))/S.kspan)));   // the weight moves over in the last part of the step
             var wb=kWob(fq);   // springy: a pressed key dips a little past and wobbles back; a released one pops up
             PRS[gq]=Math.max(PRS[gq]||0,(1-lq)*(1+wb));PRS[gq+1]=Math.max(PRS[gq+1]||0,lq);
@@ -1559,7 +1692,7 @@ function createPyramidAscii(opts){
           if(px1<0.35)continue;
           var big=Math.min(1,Math.max(0,(px1-BIG0*H)/(BIG1*H))),small=1-Math.min(1,Math.max(0,(px1-0.35)/1.2));   // fades once very big on screen
           var fd=Math.max(big*big*(3-2*big),small);if(fd>0.995)continue;
-          var u=PB*i/NS+HUE;                                          // whole bands per lap: seamless
+          var u=stepU(i,NS);                                             // whole bands per lap: seamless
           cpal(u);var cr=CP[0],cg=CP[1],cb=CP[2];
           var gy=(cr+cg+cb)/3;cr=Math.min(1,Math.max(0,gy+(cr-gy)*SAT+0.05));cg=Math.min(1,Math.max(0,gy+(cg-gy)*SAT+0.05));cb=Math.min(1,Math.max(0,gy+(cb-gy)*SAT+0.05));
           // near (outer, higher) steps thin from pillars into slabs as they grow, so they don't cover the spiral
@@ -1571,25 +1704,25 @@ function createPyramidAscii(opts){
           else box([stp.box.c[0],stp.top-dk-hh,stp.box.c[2]],[stp.box.hf[0],hh,stp.box.hf[2]],cr,cg,cb,fd);
         }
         // the climbers on this lap
-        if(GAP>0&&S.steps[0].sc*lapSc*unit>=4){
+        if(GAP>0&&S.steps[S.steps.length-1].sc*lapSc*unit>=S.cmin){   // (climbers show from cmin pixels: tiny, far in)
           var rr=3*GSD+1+1.3*BUMP*GAP,n0=Math.floor((AL*NS-rr+zc*S.pace)/GAP),n1=Math.ceil(((AL+1)*NS+rr+zc*S.pace)/GAP);
           for(var n2=n0;n2<=n1;n2++){var sn=sAt(n2,zc)-AL*NS;if(sn<0||sn>=NS)continue;
             if(hidden(n2,zc))continue;                                  // off the course for now
             var i0=Math.floor(sn),fr=sn-i0,a=S.steps[i0],hopH=0;
-            if(CROWD){var hf=Math.max(0,Math.min(1,(fr-0.45)/0.55));fr=hf*hf*(3-2*hf);hopH=0.32*Math.sin(Math.PI*fr);}   // a climber per note: stand on the step, then hop to the next (no gliding)
-            var wsz=a.sc*lapSc;if(wsz*unit<4)continue;
+            if(PERN){var hf=Math.max(0,Math.min(1,(fr-0.45)/0.55));fr=hf*hf*(3-2*hf);hopH=0.32*Math.sin(Math.PI*fr);}   // a climber per note: stand on the step, then hop to the next (no gliding)
+            var wsz=a.sc*lapSc;if(wsz*unit<S.cmin)continue;
             var big2=Math.min(1,Math.max(0,(wsz*unit-BIG0*H)/(BIG1*H))),fdw=big2*big2*(3-2*big2);if(fdw>0.995)continue;
             var nx2,nz2,ny2;
             if(i0+1<NS){var b2=S.steps[i0+1];nx2=b2.walk[0];nz2=b2.walk[1];ny2=b2.top-(KEYS?pDep(AL*NS+i0+1,b2.sc):0);}
             else{var b3=S.steps[0];nx2=sp0[0]+KS*(b3.walk[0]-sp0[0]);nz2=sp0[2]+KS*(b3.walk[1]-sp0[2]);ny2=sp0[1]+KS*(b3.top-(KEYS?pDep((AL+1)*NS,b3.sc):0)-sp0[1]);}  // into the next lap
             var lift=fr<a.frc?0:(fr-a.frc)/(1-a.frc);lift=lift*lift*(3-2*lift);   // step up/down only once the whole body is clear of the higher step (no clipping)
             var wx2=a.walk[0]+(nx2-a.walk[0])*fr,wz2=a.walk[1]+(nz2-a.walk[1])*fr,fy0=(a.top-(KEYS?pDep(AL*NS+i0,a.sc):0))+(ny2-(a.top-(KEYS?pDep(AL*NS+i0,a.sc):0)))*lift+0.06*a.sc*Math.abs(Math.sin(fr*Math.PI));
-            var ws=a.sc*(1+(Math.pow(KS,1/NS)-1)*fr);fy0+=keyLift(i0,wx2,wz2,ws)+hopH*ws;   // up onto a black key and down again
-            if(CROWD){var cc=crowdC(n2);if(!cc)continue;   // a chord: its climbers side by side across the step
+            var ws=a.sc*(1+(Math.pow(KS,1/NS)-1)*fr);fy0+=keyLift(i0,wx2,wz2,ws)+hopH*ws;var wA=function(j){if(j<NS){var q=S.steps[j];return q.walk;}var q2=S.steps[j-NS];return [sp0[0]+KS*(q2.walk[0]-sp0[0]),sp0[2]+KS*(q2.walk[1]-sp0[2])];};var p1=wA(i0+1),p2=wA(i0+2),d1x=p1[0]-a.walk[0],d1z=p1[1]-a.walk[1],l1=Math.hypot(d1x,d1z)||1,d2x=p2[0]-p1[0],d2z=p2[1]-p1[1],l2=Math.hypot(d2x,d2z)||1;var tt=Math.max(0,Math.min(1,(fr-0.5)/0.5));tt=tt*tt*(3-2*tt);var cdx=d1x/l1*(1-tt)+d2x/l2*tt,cdz=d1z/l1*(1-tt)+d2z/l2*tt,cdl=Math.hypot(cdx,cdz)||1;CLD=[cdx/cdl,cdz/cdl];   // which way it walks (candy canes and elves face it), swinging round smoothly before each corner   // up onto a black key and down again
+            if(PERN){var cc=crowdC(n2);if(!cc)continue;   // a chord: its climbers side by side across the step
               var csp=Math.min(0.36*Math.max(0.6,S.clim===1?S.dbw:S.shw),cc>1?1.15*a.sw/(cc-1):1),cco=0.3*a.sw-0.2,cT=crowdT(n2),cpx=[];
               var nac=(i0+1<NS?S.steps[i0+1]:S.steps[0]).ac,acx=a.ac[0]+(nac[0]-a.ac[0])*fr,acz=a.ac[2]+(nac[2]-a.ac[2])*fr,acl=Math.hypot(acx,acz)||1;acx/=acl;acz/=acl;   // the row turns with the stairs at corners
               for(var cj=0;cj<cc;cj++){var co=cco+(cj-(cc-1)/2)*csp,cxp=wx2+acx*co*ws,czp=wz2+acz*co*ws;
-                if(CEN)cenL(cxp,fy0+0.5*ws,czp);if(S.shadow>0){fdS=fdw;castShadow(cxp,fy0,czp,ws,i0);}shaker(cxp,fy0,czp,ws,fdw);cpx.push([cxp,czp]);}
+                if(CEN)cenL(cxp,fy0+0.5*ws,czp);if(S.shadow>0){fdS=fdw;castShadow(cxp,fy0,czp,ws,i0);}climbCol(n2*8+cj,i0,sn+AL*NS);shaker(cxp,fy0,czp,ws,fdw);cpx.push([cxp,czp]);}
               if(SNDP!==null&&fdw<0.6){var ck0=Math.floor(sAt(n2,SNDP)),ck1=Math.floor(sAt(n2,zc));
                 if(ck0!==ck1)for(var cj2=0;cj2<cc;cj2++){var Xc=sp0[0]+lapSc*(cpx[cj2][0]-sp0[0])-c0[0],Yc=sp0[1]+lapSc*(fy0-sp0[1])-c0[1],Zc=sp0[2]+lapSc*(cpx[cj2][1]-sp0[2])-c0[2];
                   var sxc=cx+(Xc*rx+Yc*ry+Zc*rz)*kx,pxc=ws*lapSc*unit;
@@ -1597,7 +1730,7 @@ function createPyramidAscii(opts){
               if(fdw<0.6)VISW.push(ws*lapSc*unit);continue;}
             if(CEN)cenL(wx2,fy0+0.5*ws,wz2);
             if(S.shadow>0){fdS=fdw;castShadow(wx2,fy0,wz2,ws,i0);}
-            shaker(wx2,fy0,wz2,ws,fdw);
+            climbCol(n2,i0,sn+AL*NS);shaker(wx2,fy0,wz2,ws,fdw);
             // a little shake sound each time it hops onto the next step (or back, zooming backwards)
             if(SNDP!==null&&fdw<0.6){var sp9=sAt(n2,SNDP),k0=Math.floor(sp9),k1=Math.floor(sAt(n2,zc));
               if(k0!==k1){var Xs=sp0[0]+lapSc*(wx2-sp0[0])-c0[0],Ys=sp0[1]+lapSc*(fy0-sp0[1])-c0[1],Zs2=sp0[2]+lapSc*(wz2-sp0[2])-c0[2];
@@ -1613,7 +1746,7 @@ function createPyramidAscii(opts){
           // the whole shaker leans and tumbles about the sideways axis (k = up x direction), round its middle
           RM=[c5+kx5*kx5*(1-c5),-kz5*s5,kx5*kz5*(1-c5), kz5*s5,c5,-kx5*s5, kz5*kx5*(1-c5),kx5*s5,c5+kz5*kz5*(1-c5)];
           RP=[F.x,F.y+(S.clim===1?0.42*S.dbh:0.36*S.shh)*w5,F.z];}
-        shaker(F.x,F.y,F.z,w5,fd5);RM=null;}
+        var fcs=Math.floor(F.cs||0);climbCol(fcs,((fcs%NS)+NS)%NS,F.cs||0);shaker(F.x,F.y,F.z,w5,fd5);RM=null;}   // (a faller keeps a colour of its own)
       // only the nearest few shakers' footsteps are heard; everyone else is the crowd's soft rustle
       VISW.sort(function(a,b){return b-a;});var NF=S.feet>10.5?Infinity:Math.round(S.feet),thrF=NF===Infinity?-Infinity:NF>0?(VISW[Math.min(NF,VISW.length)-1]||0):Infinity,crowd=0;
       for(var cw=NF;cw<VISW.length;cw++)crowd+=Math.min(1,VISW[cw]/40);
@@ -2183,7 +2316,12 @@ function createPyramidAscii(opts){
     var nSt=Math.round(260*(LK.stars!=null?LK.stars:1)),twk=LK.twinkle!=null?LK.twinkle:1;
     while(stars.length<nSt){var u3=Math.random()*2-1,a3=Math.random()*6.283,r3=Math.sqrt(1-u3*u3);   // more stars: added once, then kept
       stars.push([r3*Math.cos(a3),u3,r3*Math.sin(a3),Math.random()*100,Math.random()]);}
-    for(i=0;i<nSt;i++){
+    var snw=LK.snow||0;
+    if(snw>0){for(i=0;i<nSt;i++){   // the look's snowfall: the stars become flakes drifting down the screen (nearer ones bigger, faster, brighter)
+      var S5=stars[i],dp=S5[4],sp=snw*(1.2+3.2*dp),yy=(S5[3]/100*H+st.time*sp)%H,xx=S5[4]*7919%1*W+Math.sin(st.time*(0.4+0.5*dp)+S5[3])*(0.6+1.6*dp);
+      var xs5=Math.floor(((xx%W)+W)%W),ys5=Math.floor(yy);if(ys5<0||ys5>=H)continue;var k5=ys5*W+xs5;if(lum[k5]>=0||lum[k5]<=-10)continue;
+      lum[k5]=-2-(0.2+0.8*dp);}}
+    else for(i=0;i<nSt;i++){
       var S=stars[i],X2=S[0],Y2=S[1],Z2=S[2],zc2=X2*fx+Y2*fy+Z2*fz;if(zc2<0.2)continue;
       var xs=Math.floor(cx+(X2*rx+Y2*ry+Z2*rz)/zc2*FX),ys=Math.floor(cy-(X2*ux+Y2*uy+Z2*uz)/zc2*FY);
       if(xs<0||ys<0||xs>=W||ys>=H)continue;var kk=ys*W+xs;if(lum[kk]>=0||lum[kk]<=-10)continue;
@@ -2271,7 +2409,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     gl.uniform2f(GL.u.uAtlasSize,c.width,c.height);
   }
   /* ---- the look: one style for every fractal -- colours, background, characters, stars and tone ---- */
-  var LOOK_DEF={pal:'classic',c:['ff5e62','ffd56b','6a5af9'],bg:'0b0d14',ch:'classic',cht:'',st:1,sb:1,tw:1,sc:'8e97b8',ss:'classic',br:1,ct:1,gl:0};
+  var LOOK_DEF={pal:'classic',c:['ff5e62','ffd56b','6a5af9'],bg:'0b0d14',ch:'classic',cht:'',st:1,sb:1,tw:1,sc:'8e97b8',ss:'classic',br:1,ct:1,gl:0,sn:0,hd:0};
   var PALS={classic:null,                                               // colours blend into each other in a loop
     ember:['8a1a0a','ff5a14','ffc04a','ff5a14'],ocean:['0b3d91','1aa3c4','7ff0e6','1aa3c4'],neon:['ff2bd6','7a3cff','00e5ff','7a3cff'],
     sunset:['ff5e62','ff9966','ffd56b','c86dd7','6a5af9'],forest:['1e5631','4c9a2a','a4de02','e3d26f','4c9a2a'],
@@ -2292,14 +2430,26 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     rosepine:['c4a7e7','eb6f92','ebbcba','f6c177','9ccfd8','31748f'],
     everforest:['d699b6','e67e80','e69875','dbbc7f','a7c080','83c092','7fbbb3'],
     kanagawa:['957fb8','d27e99','e46876','ffa066','e6c384','98bb6c','7aa89f','7e9cd8'],
-    synthwave:['ff7edb','f97e72','fede5d','72f1b8','36f9f6','b893ce'],custom:null};
-  var PAL_NAMES={classic:'classic',ember:'ember',ocean:'ocean',neon:'neon',sunset:'sunset',forest:'forest',crt:'green screen',amber:'amber screen',ice:'ice',mono:'black & white',mocha:'catppuccin mocha',macchiato:'catppuccin macchiato',frappe:'catppuccin frapp\u00e9',latte:'catppuccin latte',dracula:'dracula',nord:'nord',gruvbox:'gruvbox',solarized:'solarized',tokyo:'tokyo night',onedark:'one dark',monokai:'monokai',rosepine:'ros\u00e9 pine',everforest:'everforest',kanagawa:'kanagawa',synthwave:"synthwave '84",custom:'your own'};
+    synthwave:['ff7edb','f97e72','fede5d','72f1b8','36f9f6','b893ce'],
+    // more looks
+    ink:['111111','4a4a4a','111111'],sepia:['5b3a1e','a0703c','e0c090','a0703c'],vapor:['ff71ce','01cdfe','05ffa1','b967ff','fffb96'],
+    gameboy:['306230','8bac0f','9bbc0f','8bac0f'],thermal:['3b1c8c','7b1fa2','e53935','ffb300','fff59d','ffb300','e53935','7b1fa2'],
+    candy:['ff9ad5','ffd1a9','fffaa6','b6f5c9','a9d6ff','d7b5ff'],xmas:['e53935','43a047','ffd54f','43a047'],
+    yule:['d01c30','1f8a43'],cane:['e3263c','fff8f2'],silent:['ffd77a','e8ecf5','3a5ba8','b9c6e0','ffd77a','6f8fd6'],ginger:['a0522d','e0a96d','fff4e3','c0392b','7a3e1d','f2d2a9'],primary:['ff2020','ffee00','20e020','00e5ff','3050ff','ff30ff'],
+    // more editor themes
+    ghdark:['d2a8ff','ff7b72','ffa657','e3b341','7ee787','79c0ff','a5d6ff'],ghlight:['8250df','cf222e','bc4c00','9a6700','116329','0550ae','0a3069'],
+    ayu:['d4bfff','f28779','ffa759','ffd580','d5ff80','95e6cb','5ccfe6','73d0ff'],ayul:['a37acc','f07171','fa8d3e','f2ae49','86b300','4cbf99','55b4d4','399ee6'],
+    nightowl:['c792ea','ff5874','f78c6c','ecc48d','addb67','7fdbca','82aaff'],palenight:['c792ea','ff5370','f78c6c','ffcb6b','c3e88d','89ddff','82aaff'],
+    cobalt:['ff628c','ff9d00','ffc600','3ad900','80fcff','0088ff','fb94ff'],horizon:['b877db','e95678','f09483','fab795','29d398','59e1e3','26bbd9'],
+    sop:['fb94ff','ff628c','ff9d00','fad000','a5ff90','9effff','b362ff'],oceanic:['c594c5','ec5f67','f99157','fac863','99c794','5fb3b3','6699cc'],
+    poimandres:['fcc5e9','d0679d','fffac2','5de4c7','add7ff','89ddff','91b4d5'],nightfox:['9d79d6','c94f6d','f4a261','dbc074','81b29a','63cdcf','719cd6'],custom:null};
+  var PAL_NAMES={classic:'classic',yule:'yule',cane:'candy cane',silent:'silent night',ginger:'gingerbread',ember:'ember',ocean:'ocean',neon:'neon',sunset:'sunset',forest:'forest',crt:'green screen',amber:'amber screen',ice:'ice',mono:'black & white',mocha:'catppuccin mocha',macchiato:'catppuccin macchiato',frappe:'catppuccin frapp\u00e9',latte:'catppuccin latte',dracula:'dracula',nord:'nord',gruvbox:'gruvbox',solarized:'solarized',tokyo:'tokyo night',onedark:'one dark',monokai:'monokai',rosepine:'ros\u00e9 pine',everforest:'everforest',kanagawa:'kanagawa',synthwave:"synthwave '84",ink:'ink',sepia:'sepia',vapor:'vaporwave',gameboy:'game boy',thermal:'thermal',candy:'candy',xmas:'christmas',primary:'primary',ghdark:'github dark',ghlight:'github light',ayu:'ayu mirage',ayul:'ayu light',nightowl:'night owl',palenight:'palenight',cobalt:'cobalt2',horizon:'horizon',sop:'shades of purple',oceanic:'oceanic next',poimandres:'poimandres',nightfox:'nightfox',custom:'your own'};
   var RAMPS={classic:' .,:;-=+*#%@',dense:" .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
     blocks:' ░▒▓█',dots:' ·∙•●',lines:' ·-=≡',binary:' 01',
     matrix:' .:ｰｦｱｳｴｶｸﾂﾊﾐ',custom:null};
   var RAMP_NAMES={classic:'classic',dense:'dense',blocks:'blocks ░▒▓',dots:'dots ·•●',lines:'lines -=≡',binary:'binary 01',matrix:'matrix ｱﾊ',custom:'your own'};
-  var STARS={classic:null,dots:'·•●',sparkle:'·+✦',tiny:'..·',none:'   '};
-  var STAR_NAMES={classic:'classic . + *',dots:'dots · • ●',sparkle:'sparkle · + ✦',tiny:'tiny',none:'none'};
+  var STARS={classic:null,dots:'·•●',sparkle:'·+✦',tiny:'..·',flakes:'·*✻',none:'   '};
+  var STAR_NAMES={classic:'classic . + *',dots:'dots · • ●',sparkle:'sparkle · + ✦',tiny:'tiny',flakes:'snowflakes · * ✻',none:'none'};
   var PRESETS=[['classic',{}],
     ['green screen',{pal:'crt',bg:'040a05',sc:'5aa86a',gl:0.6,ct:1.1}],
     ['amber',{pal:'amber',bg:'0d0802',sc:'a8803a',gl:0.6}],
@@ -2309,7 +2459,22 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['blueprint',{pal:'ice',bg:'0a2147',ch:'lines',sc:'cfe2ff',st:0.5,gl:0.2}],
     ['matrix',{pal:'crt',bg:'000000',ch:'matrix',st:0,gl:0.5}],
     ['blocks',{pal:'sunset',ch:'blocks'}],
-    ['starfield',{st:3,sb:1.5,tw:1.6,ss:'sparkle',gl:0.3}]];
+    ['starfield',{st:3,sb:1.5,tw:1.6,ss:'sparkle',gl:0.3}],
+    ['black & white',{pal:'mono',bg:'000000',sc:'ffffff',ss:'dots',ct:1.2}],
+    ['paper',{pal:'ink',bg:'f2efe6',sc:'777777',ss:'tiny',st:0.6}],
+    ['newspaper',{pal:'ink',bg:'e6e0d2',ch:'dense',sc:'555555',st:0.4,ss:'tiny',ct:1.1}],
+    ['sepia',{pal:'sepia',bg:'170f08',sc:'c8a878',gl:0.25}],
+    ['vaporwave',{pal:'vapor',bg:'1a0b2e',sc:'ff71ce',ss:'sparkle',gl:0.6,ct:1.1}],
+    ['game boy',{pal:'gameboy',bg:'0f2a0f',ch:'blocks',st:0,gl:0.2}],
+    ['thermal',{pal:'thermal',bg:'05030a',sc:'ffb300',gl:0.45}],
+    ['candy',{pal:'candy',bg:'1b1020',sc:'ffd1f0',ss:'sparkle',gl:0.3}],
+    ['midnight',{pal:'ice',bg:'02030a',st:2,sb:1.4,tw:1.4,sc:'a8b8ff',gl:0.25}],
+    ['christmas',{pal:'yule',hd:1,bg:'06110b',sc:'ffffff',ss:'flakes',st:1.8,sb:1.2,sn:1,tw:0.5,gl:0.45,ct:1.05}],
+    ['candy cane',{pal:'cane',hd:1,bg:'1c0a0f',sc:'ffffff',ss:'flakes',st:1.2,sn:0.7,gl:0.3}],
+    ['silent night',{pal:'silent',bg:'040918',sc:'eef2ff',ss:'flakes',st:2.4,sb:1.1,sn:0.55,tw:0.6,gl:0.4}],
+    ['gingerbread',{pal:'ginger',bg:'160c06',sc:'fff4e3',ss:'dots',st:1.2,sn:0.8,gl:0.25}],
+    ['christmas classic',{pal:'xmas',bg:'071009',sc:'ffffff',ss:'sparkle',st:1.6,gl:0.35}],
+    ['high contrast',{pal:'primary',bg:'000000',ct:1.3}]];
   var CATS=[['catppuccin mocha',{pal:'mocha',bg:'1e1e2e',sc:'b4befe',gl:0.25}],       // Catppuccin: its four flavours, on their own base colour
     ['catppuccin macchiato',{pal:'macchiato',bg:'24273a',sc:'b7bdf8',gl:0.25}],
     ['catppuccin frapp\u00e9',{pal:'frappe',bg:'303446',sc:'babbf1',gl:0.25}],
@@ -2325,7 +2490,19 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['ros\u00e9 pine',{pal:'rosepine',bg:'191724',sc:'e0def4',gl:0.25}],
     ['everforest',{pal:'everforest',bg:'2d353b',sc:'d3c6aa',gl:0.15}],
     ['kanagawa',{pal:'kanagawa',bg:'1f1f28',sc:'dcd7ba',gl:0.2}],
-    ["synthwave '84",{pal:'synthwave',bg:'262335',sc:'ff7edb',ss:'sparkle',gl:0.8,ct:1.1}]];
+    ["synthwave '84",{pal:'synthwave',bg:'262335',sc:'ff7edb',ss:'sparkle',gl:0.8,ct:1.1}],
+    ['github dark',{pal:'ghdark',bg:'0d1117',sc:'8b949e',gl:0.15}],
+    ['github light',{pal:'ghlight',bg:'ffffff',sc:'57606a',ss:'dots'}],
+    ['ayu mirage',{pal:'ayu',bg:'1f2430',sc:'cbccc6',gl:0.2}],
+    ['ayu light',{pal:'ayul',bg:'fafafa',sc:'5c6166',ss:'dots'}],
+    ['night owl',{pal:'nightowl',bg:'011627',sc:'d6deeb',gl:0.25}],
+    ['palenight',{pal:'palenight',bg:'292d3e',sc:'a6accd',gl:0.2}],
+    ['cobalt2',{pal:'cobalt',bg:'193549',sc:'e1efff',gl:0.2}],
+    ['horizon',{pal:'horizon',bg:'1c1e26',sc:'d5d8da',gl:0.3}],
+    ['shades of purple',{pal:'sop',bg:'2d2b55',sc:'a599e9',gl:0.3}],
+    ['oceanic next',{pal:'oceanic',bg:'1b2b34',sc:'cdd3de',gl:0.15}],
+    ['poimandres',{pal:'poimandres',bg:'1b1e28',sc:'a6accd',gl:0.25}],
+    ['nightfox',{pal:'nightfox',bg:'192330',sc:'cdcecf',gl:0.2}]];
   var LOOK=Object.assign({},LOOK_DEF,{c:LOOK_DEF.c.slice()});
   var LK={lut:null,bg:[11,13,20],ramp:null,stars:1,twinkle:1,starRamp:null},LSC=[0x8e,0x97,0xb8];
   var LSTORE='asciifractals.look',LVER=1;
@@ -2337,6 +2514,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       for(var k=0;k<3;k++)out[i*3+k]=Math.pow(A[k]+(B[k]-A[k])*f,1/2.2);}
     return out;
   }
+  function lutHard(stops){var n=96,out=new Float32Array(n*3),S=stops.map(function(h){return hx(h).map(function(v){return v/255;});});   // hard colours: no blending, each colour a solid band (the stairs: each step the next colour)
+    for(var i=0;i<n;i++){var A=S[Math.floor(i/n*S.length)%S.length];for(var k=0;k<3;k++)out[i*3+k]=A[k];}return out;}
   function lkClean(o){                                                   // a stored or linked look, checked: anything odd falls back to the default
     var L=Object.assign({},LOOK_DEF,{c:LOOK_DEF.c.slice()});if(!o||typeof o!=='object')return L;
     function hexOk(h){return typeof h==='string'&&/^[0-9a-f]{6}$/i.test(h);}
@@ -2345,19 +2524,19 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(Array.isArray(o.c)&&o.c.length===3&&o.c.every(hexOk))L.c=o.c.map(function(h){return h.toLowerCase();});
     if(hexOk(o.bg))L.bg=o.bg.toLowerCase();if(hexOk(o.sc))L.sc=o.sc.toLowerCase();
     if(typeof o.cht==='string')L.cht=Array.from(o.cht.replace(/\s/g,'')).slice(0,24).join('');
-    num('st',0,4);num('sb',0,2);num('tw',0,4);num('br',0.3,2);num('ct',0.3,2.5);num('gl',0,1.5);
+    num('st',0,4);num('sb',0,2);num('tw',0,4);num('sn',0,3);num('hd',0,1);num('br',0.3,2);num('ct',0.3,2.5);num('gl',0,1.5);
     return L;
   }
   try{var lv=JSON.parse(localStorage.getItem(LSTORE)||'null');if(lv&&lv.ver===LVER)LOOK=lkClean(lv.look);}catch(e){}
   var lkJson=JSON.stringify(LOOK);
   var LKM='';
   function lkSync(){                                                     // the look -> what the fractals and the drawing use
-    var st=LOOK.pal==='custom'?LOOK.c:PALS[LOOK.pal];LK.lut=st?lutFrom(st):null;
+    var st=LOOK.pal==='custom'?LOOK.c:PALS[LOOK.pal];LK.hard=!!(st&&LOOK.hd>0.5);LK.nst=st?st.length:0;LK.lut=st?(LK.hard?lutHard(st):lutFrom(st)):null;
     var b=hx(LOOK.bg);LK.bg[0]=b[0];LK.bg[1]=b[1];LK.bg[2]=b[2];LK.ink=0.2126*b[0]+0.7152*b[1]+0.0722*b[2]>128;   // a light background prints like ink
     var ch=LOOK.ch==='classic'&&(LKM==='tree'||LKM==='stairs')?'blocks':LOOK.ch;          // the tree: blocks unless you picked other characters
     var rm=ch==='custom'?(LOOK.cht?' '+LOOK.cht:null):RAMPS[ch];
     LK.ramp=ch==='classic'||!rm||Array.from(rm).length<2?null:Array.from(rm);
-    LK.stars=LOOK.st;LK.twinkle=LOOK.tw;LK.starRamp=STARS[LOOK.ss]?Array.from(STARS[LOOK.ss]):null;
+    LK.stars=LOOK.st;LK.twinkle=LOOK.tw;LK.snow=LOOK.sn||0;LK.starRamp=STARS[LOOK.ss]?Array.from(STARS[LOOK.ss]):null;
     var s=hx(LOOK.sc);LSC=[s[0]*LOOK.sb,s[1]*LOOK.sb,s[2]*LOOK.sb].map(function(v){return Math.min(255,Math.round(v));});
     var old=GLYPHS.join('');glyphSet();
     if(gl){if(GLYPHS.join('')!==old&&cols)buildAtlas();gl.useProgram(GL.pr);gl.uniform3f(GL.u.uBg,b[0]/255,b[1]/255,b[2]/255);gl.uniform1f(GL.u.uGlow,0);gl.uniform1f(GL.u.uInk,LK.ink?1.8:1);}
@@ -2426,7 +2605,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['bands','colour bands',0,4,1,1,'Colour cycles per lap (0: one colour)'],
     HUE_T,['sat','saturation',0,3,0.05,1.3,'How vivid the colours are'],LIGHT_T,LINES_T,
     ['jump','jumpers',0,4,0.05,0,'How often climbers jump, bounce along the steps and fly off, knocking off anyone they land on (all tied to the zoom: scroll back and it runs backwards; 0: never)'],
-    ['bump','bumping',0,2,0.05,1,'Climbers walk a little faster and slower; catching up bumps the one in front off (0: off)'],['sstyle','step style',0,6,1,0,'How the steps look: classic, piano keys (black keys at the back or flipped to the front), xylophone bars, checker, thin slabs or tiles'],['pklen','black key length',0.1,0.95,0.05,0.45,'Piano styles: how long the black keys are, from the back of the key (long ones reach the walkway and the shakers step up onto them)'],['pkwhole','black keys',0,1,1,1,'Piano styles: each black key split across the two steps it sits between, or whole on one step'],['pkd','black key depth',0.1,1,0.05,0.8,'Piano styles: how far each black key reaches into the two steps it sits across (front to back, along the walk)'],['pkh','black key height',0,2,0.05,1.05,'Piano styles: how tall the black keys stand (0: flat inlays)'],['keys','press the steps',0,1,0.05,1,'Steps sink a little under a shaker, like piano keys, and spring back when it steps off (0: off)'],['kbounce','key bounce',0,1,0.05,0.35,'How springy the pressed steps are: they dip a little past and pop back (0: a plain press)'],['kcurve','press curve',0,5,1,3,'The shape of the press as the weight moves from one step to the next'],['kspan','press time',0.1,1,0.05,0.5,'How much of each step the weight takes to move over: short is a quick tap, long a slow roll'],['kwig','bounce wiggles',0.5,4,0.1,1.5,'How many times a pressed step wobbles'],['kdamp','bounce settle',1,12,0.5,5,'How fast the wobble dies away: low rings on, high settles at once'],['wob','speed wobble',0,2,0.05,2,'How much the climbers speed up and slow down (0: all walk at exactly the same pace; then nobody catches up, so no bumps)'],['march','in step',0,1,1,0,'Everyone lands on a step at the same moment: whole steps apart, same pace (overrides spacing randomness and speed wobble)'],['chain','chain knocks',0,1,1,1,'A knocked-off climber stumbles a step first and can knock off whoever is there (0: off)'],['midair','mid-air bumps',0,1,1,1,'Two falling climbers that meet bounce apart (0: off)'],['shadow','shadows',0,1,0.05,0.1,'How dark the climbers\' shadows are (0: none; 1: only the ambient light reaches them)'],['shoff','shadow length',0,3,0.05,1,'Stretch the shadows (1: true to the light)'],['shtint','shadow colour',0,1,0.05,0.7,'0: shadows keep the step\'s colour (artistic); 1: plain grey darkening, like a normal shadow'],['clim','climbers',0,1,1,1,'Who climbs the stairs: salt shakers, or the plain white dudes from before'],['shh','shaker height',0.6,2.5,0.05,1.55,'How tall the salt shakers are'],['shw','shaker width',0.5,1.6,0.05,0.8,'How wide (round) the salt shakers are'],['shcap','cap dome',0,2.5,0.05,1.05,'How tall the domed silver cap is (0: flat)'],['shhole','cap holes',0,1,1,1,'The little holes in the top (0: off)'],['shs','S label',0,1,1,1,'The S on the side (0: off)'],['feet','footsteps',0,11,1,11,'How many of the nearest shakers you hear hopping, one shake per step (all: every shaker in view; fewer: the rest become the crowd rustle; 0: none)'],['crowd','crowd rustle',0,2,0.05,0.15,'How loud the soft rustle of all the other shakers is (0: silent)'],['sdhop','landing sounds',0,2,0.05,1,'How loud the jump landings and stumbles are (0: silent)'],['sddist','distance',0,2,0.05,0.55,'How much quieter far-away shakers are: 0 all equally loud, 2 only the nearest really heard'],['sdpan','stereo width',0,1,0.05,1,'How far left and right sounds spread with where the shaker is on screen (0: all in the middle)'],['sdtone','tone',0,1,0.01,1,'Master brightness: lower it to soften everything (a gentle low-pass filter on all sound)'],['sdvsize','reverb size',0.4,6,0.1,1.4,'How big the reverb hall is, in seconds of tail'],['crtone','crowd tone',0,1,0.01,1,'Darker or brighter crowd rustle'],['sytype','step sound',0,2,1,2,'What each step sounds like: the maracas recording, a made-up salt shake, or a musical note (each step up the stairs is the next note, rising forever)'],['sylevel','step volume',0,2,0.05,0.1,'How loud each footstep shake is, compared to the overall volume'],['sypitch','pitch',500,12000,50,3000,'The note the shaker rings at: low is a big wooden shaker, high is a tiny tin one (synth only)'],['syring','ring',0.5,30,0.5,15,'How much the shaker rings at its pitch: low is a dry hiss, high is a little bell (synth only)'],['sygrains','beads',1,40,1,10,'How many grains of salt hit the shaker wall per step (synth only)'],['syspread','spread',2,150,1,100,'How spread out in time the grains are, in ms: short is a tight tick, long a swishy rattle (synth only)'],['sydecay','click',0.5,30,0.5,4,'How long each grain click lasts, in ms (synth only)'],['syshine','hiss',0,1,0.01,0.05,'Mix in unfiltered hiss on top of the ringing (synth only)'],['sybody','body',0,1,0.01,0,'A soft thump of the shaker landing on the step (synth only)'],['sybodyf','body pitch',60,800,10,200,'The pitch of that thump, in Hz (synth only)'],['syvar','variety',0,1,0.01,0.4,'How different the steps sound from each other: pitch and rhythm vary per step (synth only)'],['syroom','room',0,1,0.01,0.3,'A little echo, as if the stairs are in a room (synth only)'],['sysweep','sweep',-3,3,0.1,0,'The pitch slides up or down during each shake, in octaves (synth only; 0: off)'],['syrm','ring mod',0,3000,10,30,'Multiplies the shake by a tone of this pitch: metallic, robot-like (synth only; 0: off)'],['sycrush','crush',0,1,0.01,0,'Bit-crush: chunky, lo-fi, like an old video game (synth only; 0: off)'],['ntscale','scale',0,6,1,1,'Which notes the steps climb through: chromatic, major, minor, pentatonic, blues, whole-tone, or 18 per lap (each step a sliver of an octave, so one lap = one octave)'],['ntstep','notes per step',1,4,1,1,'How many notes of the scale each step climbs: 1 walks the scale, 2 skips every other note'],['ntroot','pitch',100,1200,5,1200,'The middle pitch the endless climb circles around, in Hz'],['ntlayers','endlessness',1,7,1,5,'How many octaves sound at once (Shepard tones): more makes the climb feel endless; 1 is a plain note that drops back an octave every so often'],['ntbright','brightness',0,1,0.01,0.8,'From a pure soft sine to a bright buzzy tone'],['ntodd','hollow',0,1,0.01,1,'Leave out the even overtones: a hollow, clarinet-like or square-wave sound'],['ntatk','attack',1,300,1,2,'How fast each note starts, in ms: short is plucked, long swells in'],['ntdec','length',30,1500,10,200,'How long each note rings on, in ms'],['ntdet','chorus',0,40,1,0,'Two slightly detuned voices per note, in cents: a wider, shimmery sound'],['ntvib','vibrato',0,80,1,49,'How much the pitch wavers, in cents'],['ntvibr','vibrato speed',0.5,12,0.5,5,'How fast the pitch wavers, in Hz'],['ntbell','bell',0,1,0.01,0,'Add bell-like clangy overtones that fade fast'],['ntchord','chord',0,3,1,1,'Play more notes of the scale with each step: none, a third, a fifth, or a full triad'],['ntvar','wander',0,1,0.01,0,'Sometimes a step plays a neighbouring note instead (fixed per step, so it stays reversible)'],['ntdir','direction',0,1,1,0,'Whether climbing up the stairs sounds like going up or going down'],['ntroom','room ',0,1,0.01,0.24,'Echo for the notes'],['ntharm','harmony',0,7,1,1,'off: the notes walk the scale (as before). Or follow a chord progression: the steps climb through the current chord, and the chord changes as you go'],['ntbar','chord length',1,16,0.5,5.5,'How long each chord lasts, in seconds at the normal zoom speed (tied to the zoom: scrolling back plays the chords backwards)'],['ntkey','key',-6,6,1,0,'Shift every note up or down, in semitones'],['ntoct','octave',-3,3,1,0,'Shift a song (or all notes) up or down by octaves'],['ntstrict','one note per shaker',0,1,1,1,'Songs: each shaker stepping on a beat plays at most one note, so you only hear what the shakers on screen could really play (melody first, then bass). Off: every beat plays all its notes'],['ntwarp','walk with the tempo',0,1,1,0,'For imported songs that speed up and slow down: the zoom and the walking follow the music, a step on every sixteenth note as written (off: one steady pace, notes placed by time)'],['nttempo','beat',0,200,2,120,'off: each note plays the moment its shaker steps. Or snap the notes onto a beat at this tempo, in bpm, so they fall in rhythm'],['ntgrid','beat split',1,4,1,4,'How finely the beat is split: quarters, eighths, triplets or sixteenths'],['ntlink','walk to the beat',0,1,1,1,'With a beat: the shakers walk in time with it, so a shaker steps on every beat and each note is a step you see (the walking speed and spacing adjust; the zoom speed sets the tempo). Off: notes are snapped onto the beat instead'],['ntpoly','notes at once',1,9,1,3,'How many notes may start together (all: no limit); the nearest shakers win'],['ntverb','reverb',0,1,0.01,0.6,'A smooth hall reverb, on top of the room echo (0: off)'],['ntshake','shake on top',0,1,0.01,0.86,'Layer a salt-shaker shake under every note (0: off). While it is on, the shake presets and sliders show up here too, to shape it'],['lwand','light wander',0,4,0.05,0,'How fast the light drifts as you zoom: mostly from behind the climbers, now and then round to the side (0: it stays put)'],['lcen','light in the middle',0,1,1,1,'Light the stairs from a glowing line down their middle, so shadows point outward and turn as the climbers go round (0: a wandering sun instead)'],['lcy','middle light height',0,2,0.05,0.55,'With the light in the middle: how much it shines down from above (low: long shadows)'],['dbw','dude width',0.4,2.5,0.05,1,'How broad the dudes are'],['dbh','dude height',0.3,2.5,0.05,1,'How tall the dudes\' bodies are'],['dhd','head size',0.3,3,0.05,1,'How big the dudes\' heads are'],['dgap','neck',0,0.6,0.01,0,'A gap between body and head (0: head sits right on top)'],['dlit','body shade',0.3,1,0.01,0.92,'How bright the body is next to the head (lower: a darker body, so the head stands out)'],['ntrest','wait on rests',0,1,1,1,'With a song: the climbers only step when a note plays, and stand still through rests and long notes (off: they keep walking, some steps silent)'],['ntstepd','step time',0.15,1,0.05,1,'With wait on rests: how long a step takes, as a share of the song\'s usual note length (lower: a quick hop, then a longer wait)'],['ntcrowd','a climber per note',0,1,1,0,'With a song: as many climbers come up as the music has notes. A chord arrives as a row of climbers side by side on one step, a rest as an empty step, and each plays its own note']]};   // (last, so older links keep their values)
+    ['bump','bumping',0,2,0.05,1,'Climbers walk a little faster and slower; catching up bumps the one in front off (0: off)'],['sstyle','step style',0,6,1,0,'How the steps look: classic, piano keys (black keys at the back or flipped to the front), xylophone bars, checker, thin slabs or tiles'],['pklen','black key length',0.1,0.95,0.05,0.45,'Piano styles: how long the black keys are, from the back of the key (long ones reach the walkway and the shakers step up onto them)'],['pkwhole','black keys',0,1,1,1,'Piano styles: each black key split across the two steps it sits between, or whole on one step'],['pkd','black key depth',0.1,1,0.05,0.8,'Piano styles: how far each black key reaches into the two steps it sits across (front to back, along the walk)'],['pkh','black key height',0,2,0.05,1.05,'Piano styles: how tall the black keys stand (0: flat inlays)'],['keys','key press',0,1,0.05,1,'Steps sink a little under a shaker, like piano keys, and spring back when it steps off (0: off)'],['kbounce','key bounce',0,1,0.05,0.35,'How springy the pressed steps are: they dip a little past and pop back (0: a plain press)'],['kcurve','press curve',0,5,1,3,'The shape of the press as the weight moves from one step to the next'],['kspan','press time',0.1,1,0.05,0.5,'How much of each step the weight takes to move over: short is a quick tap, long a slow roll'],['kwig','bounce wiggles',0.5,4,0.1,1.5,'How many times a pressed step wobbles'],['kdamp','bounce settle',1,12,0.5,5,'How fast the wobble dies away: low rings on, high settles at once'],['wob','speed wobble',0,2,0.05,2,'How much the climbers speed up and slow down (0: all walk at exactly the same pace; then nobody catches up, so no bumps)'],['march','in step',0,1,1,0,'Everyone lands on a step at the same moment: whole steps apart, same pace (overrides spacing randomness and speed wobble)'],['chain','chain knocks',0,1,1,1,'A knocked-off climber stumbles a step first and can knock off whoever is there (0: off)'],['midair','mid-air bumps',0,1,1,1,'Two falling climbers that meet bounce apart (0: off)'],['shadow','shadows',0,1,0.05,0.1,'How dark the climbers\' shadows are (0: none; 1: only the ambient light reaches them)'],['shoff','shadow length',0,3,0.05,1,'Stretch the shadows (1: true to the light)'],['shtint','shadow colour',0,1,0.05,0.7,'0: shadows keep the step\'s colour (artistic); 1: plain grey darkening, like a normal shadow'],['clim','climbers',0,4,1,1,'Who climbs the stairs: salt shakers, the plain white dudes from before, candy canes, Christmas baubles, or elves'],['shh','shaker height',0.6,2.5,0.05,1.55,'How tall the salt shakers are'],['shw','shaker width',0.5,1.6,0.05,0.8,'How wide (round) the salt shakers are'],['shcap','cap dome',0,2.5,0.05,1.05,'How tall the domed silver cap is (0: flat)'],['shhole','cap holes',0,1,1,1,'The little holes in the top (0: off)'],['shs','S label',0,1,1,1,'The S on the side (0: off)'],['feet','footsteps',0,11,1,11,'How many of the nearest shakers you hear hopping, one shake per step (all: every shaker in view; fewer: the rest become the crowd rustle; 0: none)'],['crowd','crowd rustle',0,2,0.05,0.15,'How loud the soft rustle of all the other shakers is (0: silent)'],['sdhop','landing sounds',0,2,0.05,1,'How loud the jump landings and stumbles are (0: silent)'],['sddist','distance',0,2,0.05,0.55,'How much quieter far-away shakers are: 0 all equally loud, 2 only the nearest really heard'],['sdpan','stereo width',0,1,0.05,1,'How far left and right sounds spread with where the shaker is on screen (0: all in the middle)'],['sdtone','tone',0,1,0.01,1,'Master brightness: lower it to soften everything (a gentle low-pass filter on all sound)'],['sdvsize','reverb size',0.4,6,0.1,1.4,'How big the reverb hall is, in seconds of tail'],['crtone','crowd tone',0,1,0.01,1,'Darker or brighter crowd rustle'],['sytype','step sound',0,2,1,2,'What each step sounds like: the maracas recording, a made-up salt shake, or a musical note (each step up the stairs is the next note, rising forever)'],['sylevel','step volume',0,2,0.05,0.1,'How loud each footstep shake is, compared to the overall volume'],['sypitch','pitch',500,12000,50,3000,'The note the shaker rings at: low is a big wooden shaker, high is a tiny tin one (synth only)'],['syring','ring',0.5,30,0.5,15,'How much the shaker rings at its pitch: low is a dry hiss, high is a little bell (synth only)'],['sygrains','beads',1,40,1,10,'How many grains of salt hit the shaker wall per step (synth only)'],['syspread','spread',2,150,1,100,'How spread out in time the grains are, in ms: short is a tight tick, long a swishy rattle (synth only)'],['sydecay','click',0.5,30,0.5,4,'How long each grain click lasts, in ms (synth only)'],['syshine','hiss',0,1,0.01,0.05,'Mix in unfiltered hiss on top of the ringing (synth only)'],['sybody','body',0,1,0.01,0,'A soft thump of the shaker landing on the step (synth only)'],['sybodyf','body pitch',60,800,10,200,'The pitch of that thump, in Hz (synth only)'],['syvar','variety',0,1,0.01,0.4,'How different the steps sound from each other: pitch and rhythm vary per step (synth only)'],['syroom','room',0,1,0.01,0.3,'A little echo, as if the stairs are in a room (synth only)'],['sysweep','sweep',-3,3,0.1,0,'The pitch slides up or down during each shake, in octaves (synth only; 0: off)'],['syrm','ring mod',0,3000,10,30,'Multiplies the shake by a tone of this pitch: metallic, robot-like (synth only; 0: off)'],['sycrush','crush',0,1,0.01,0,'Bit-crush: chunky, lo-fi, like an old video game (synth only; 0: off)'],['ntscale','scale',0,6,1,1,'Which notes the steps climb through: chromatic, major, minor, pentatonic, blues, whole-tone, or 18 per lap (each step a sliver of an octave, so one lap = one octave)'],['ntstep','notes per step',1,4,1,1,'How many notes of the scale each step climbs: 1 walks the scale, 2 skips every other note'],['ntroot','pitch',100,1200,5,1200,'The middle pitch the endless climb circles around, in Hz'],['ntlayers','endlessness',1,7,1,5,'How many octaves sound at once (Shepard tones): more makes the climb feel endless; 1 is a plain note that drops back an octave every so often'],['ntbright','brightness',0,1,0.01,0.8,'From a pure soft sine to a bright buzzy tone'],['ntodd','hollow',0,1,0.01,1,'Leave out the even overtones: a hollow, clarinet-like or square-wave sound'],['ntatk','attack',1,300,1,2,'How fast each note starts, in ms: short is plucked, long swells in'],['ntdec','length',30,1500,10,200,'How long each note rings on, in ms'],['ntdet','chorus',0,40,1,0,'Two slightly detuned voices per note, in cents: a wider, shimmery sound'],['ntvib','vibrato',0,80,1,49,'How much the pitch wavers, in cents'],['ntvibr','vibrato speed',0.5,12,0.5,5,'How fast the pitch wavers, in Hz'],['ntbell','bell',0,1,0.01,0,'Add bell-like clangy overtones that fade fast'],['ntchord','chord',0,3,1,1,'Play more notes of the scale with each step: none, a third, a fifth, or a full triad'],['ntvar','wander',0,1,0.01,0,'Sometimes a step plays a neighbouring note instead (fixed per step, so it stays reversible)'],['ntdir','direction',0,1,1,0,'Whether climbing up the stairs sounds like going up or going down'],['ntroom','room ',0,1,0.01,0.24,'Echo for the notes'],['ntharm','harmony',0,19,1,1,'off: the notes walk the scale (as before). Or follow a chord progression: the steps climb through the current chord, and the chord changes as you go'],['ntbar','chord length',1,16,0.5,5.5,'How long each chord lasts, in seconds at the normal zoom speed (tied to the zoom: scrolling back plays the chords backwards)'],['ntkey','key',-6,6,1,0,'Shift every note up or down, in semitones'],['ntoct','octave',-3,3,1,0,'Shift a song (or all notes) up or down by octaves'],['ntstrict','one note per shaker',0,1,1,1,'Songs: each shaker stepping on a beat plays at most one note, so you only hear what the shakers on screen could really play (melody first, then bass). Off: every beat plays all its notes'],['ntwarp','walk with the tempo',0,1,1,0,'For imported songs that speed up and slow down: the zoom and the walking follow the music, a step on every sixteenth note as written (off: one steady pace, notes placed by time)'],['nttempo','beat',0,200,2,120,'off: each note plays the moment its shaker steps. Or snap the notes onto a beat at this tempo, in bpm, so they fall in rhythm'],['ntgrid','beat split',1,4,1,4,'How finely the beat is split: quarters, eighths, triplets or sixteenths'],['ntlink','walk to the beat',0,1,1,1,'With a beat: the shakers walk in time with it, so a shaker steps on every beat and each note is a step you see (the walking speed and spacing adjust; the zoom speed sets the tempo). Off: notes are snapped onto the beat instead'],['ntpoly','notes at once',1,9,1,3,'How many notes may start together (all: no limit); the nearest shakers win'],['ntverb','reverb',0,1,0.01,0.6,'A smooth hall reverb, on top of the room echo (0: off)'],['ntshake','shake on top',0,1,0.01,0.86,'Layer a salt-shaker shake under every note (0: off). While it is on, the shake presets and sliders show up here too, to shape it'],['lwand','light wander',0,4,0.05,0,'How fast the light drifts as you zoom: mostly from behind the climbers, now and then round to the side (0: it stays put)'],['lcen','middle light',0,1,1,1,'Light the stairs from a glowing line down their middle, so shadows point outward and turn as the climbers go round (0: a wandering sun instead)'],['lcy','light height',0,2,0.05,0.55,'With the light in the middle: how much it shines down from above (low: long shadows)'],['dbw','dude width',0.4,2.5,0.05,1,'How broad the dudes are'],['dbh','dude height',0.3,2.5,0.05,1,'How tall the dudes\' bodies are'],['dhd','head size',0.3,3,0.05,1,'How big the dudes\' heads are'],['dgap','neck',0,0.6,0.01,0,'A gap between body and head (0: head sits right on top)'],['dlit','body shade',0.3,1,0.01,0.92,'How bright the body is next to the head (lower: a darker body, so the head stands out)'],['ntrest','wait on rests',0,1,1,1,'With a song: the climbers only step when a note plays, and stand still through rests and long notes (off: they keep walking, some steps silent)'],['ntstepd','step time',0.15,1,0.05,1,'With wait on rests: how long a step takes, as a share of the song\'s usual note length (lower: a quick hop, then a longer wait)'],['ntcrowd','a climber per note',0,1,1,0,'With a song: as many climbers come up as the music has notes. A chord arrives as a row of climbers side by side on one step, a rest as an empty step, and each plays its own note'],['ccol','climber colour',0,3,1,1,'white: glowing white. the look: each in its own colour from the look. one colour: all the same, picked from the look. their step: the colour of the step they land on, fading in as they land'],['chue','colour',0,1,0.01,0.15,'With one colour: where in the look\u2019s colours (it moves with hue, like everything else)'],['chead','head',0,1,1,0,'Dudes\u2019 heads: white, or the same colour as the body'],['cdrift','colour drift',0,3,0.05,1,'How their colours move on as they climb: 0 keeps each colour, 1 takes them once round the look\u2019s colours per lap of the stairs'],['cland','colour change',0,1,0.05,0.35,'With their step: how quickly they take on a step\u2019s colour as they land on it: 0 at once, 1 over about half a second'],['cmin','show from',0.6,6,0.1,1.5,'How small (in pixels) the climbers can be and still show: lower and you see them far in, tiny; 4 is how it used to be'],['ntcurve','tempo changes',0,2,0.05,1,'How much the song speeds up and slows down as it goes (with walk with the tempo): 0 keeps one steady tempo, 1 as written, 2 twice as much'],['cphase','colour timing',-2,2,0.05,0,'With their step: shifts which step\u2019s colour they take, and when the change happens (in steps: minus is earlier, plus is later)'],['bsz','bauble size',0.4,2,0.01,1,'How big the baubles are'],['bsq','bauble shape',0.6,1.6,0.01,1,'Round (1), squashed flat (lower) or tall like a teardrop (higher)'],['bset','bauble colours',0,5,1,0,'Which colours the baubles come in: a festive mix, gold and silver, all red, blue and silver, rainbow, or pastel'],['bcap','bauble cap',0,2,0.05,1,'How big the gold cap and loop on top are (0: none)'],['bshine','bauble shine',0,1,0.05,1,'The little white glint on each bauble (0: none)']]};   // (last, so older links keep their values)
   var TP={};Object.keys(TWEAKS).forEach(function(m){TP[m]={};TWEAKS[m].forEach(function(t){TP[m][t[0]]=t[5];});});
   /* ---- each fractal remembers its own settings (and tweaks), here and on later visits ---- */
   /* Stored values are checked on the way in (clamped to today's ranges; unknown ones ignored, missing ones
@@ -2440,7 +2619,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(sv.set&&sv.set[m]&&typeof sv.set[m]==='object')SET[m]=sv.set[m];
       var o=sv.tp&&sv.tp[m];if(o&&TWEAKS[m])TWEAKS[m].forEach(function(t){var x=+o[t[0]];if(isFinite(x))TP[m][t[0]]=Math.max(t[2],Math.min(t[3],x));});});
   }catch(e){}
-  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(Object.assign({mode:m,look:LK},TP[m]||{},m==='stairs'?{beatzc:beatZc(),crowd:songCrowd}:{})));}
+  function getEngine(m){return engines[m]||(engines[m]=createPyramidAscii(Object.assign({mode:m,look:LK},TP[m]||{},m==='stairs'?{beatzc:beatZc(),perNote:songCrowd}:{})));}
   function beatZc(){var P=TP.stairs;if(!P||Math.round(P.sytype)!==2||!(P.nttempo>0)||!(P.ntlink>0.5))return 0;   // one beat, in zoom-time at 1x auto-zoom
     var sp=0.3;                                    // the staircase auto-zooms at 0.3 a second: one zoom-time unit a second
     return 60/P.nttempo/Math.round(P.ntgrid)*sp/0.3;}
@@ -2511,14 +2690,17 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(cen){eng.setCentre(cen[0],cen[1]);return;}                 // the flat Mandelbrot stays where you are
       if(!camTouched)resetCam();});            // re-frame for the new shape unless the viewer has placed the camera
   }
-  function twFmt(t,v){if(t[0]==='feet'&&+v>10.5)return 'all';if(t[0]==='sytype')return ['maracas','shake','notes'][Math.round(v)];if(t[0]==='ntscale')return NSCN[Math.round(v)];if(t[0]==='ntchord')return ['none','third','fifth','triad'][Math.round(v)];if(t[0]==='ntlink'||t[0]==='ntwarp'||t[0]==='ntstrict'||t[0]==='ntrest'||t[0]==='ntcrowd')return +v>0.5?'on':'off';if(t[0]==='clim')return +v>0.5?'dudes':'salt shakers';if(t[0]==='pkwhole')return +v>0.5?'whole on one':'between two';if(t[0]==='sstyle')return ['classic','piano keys','piano (flipped)','xylophone','checker','slabs','tiles'][Math.round(v)];if(t[0]==='kcurve')return ['linear','smooth','ease in','ease out','smoothest','sine'][Math.round(v)];if(t[0]==='march')return +v>0.5?'on':'off';if(t[0]==='ntdir')return +v>0.5?'down':'up';if(t[0]==='ntharm')return NPRN[Math.round(v)];if(t[0]==='ntoct')return (+v>0?'+':'')+Math.round(v);if(t[0]==='ntbar')return (+v)+' s';if(t[0]==='ntkey')return (+v>0?'+':'')+Math.round(v);if(t[0]==='nttempo')return +v>0?Math.round(v)+' bpm':'off';if(t[0]==='ntgrid')return ['','1/4','1/8','triplets','1/16'][Math.round(v)];if(t[0]==='ntpoly')return +v>8.5?'all':String(Math.round(v));if((t[0]==='ntverb'||t[0]==='ntshake')&&+v===0)return 'off';if(t[0]==='ntroot'||t[0]==='ntvibr')return (+v)+' Hz';if(t[0]==='ntatk'||t[0]==='ntdec')return (+v)+' ms';if(t[0]==='ntdet'||t[0]==='ntvib')return (+v)+' ct';if(t[0]==='sypitch'||t[0]==='sybodyf')return Math.round(v)+' Hz';if(t[0]==='syspread'||t[0]==='sydecay')return (+v)+' ms';if(t[0]==='sdvsize')return (+v).toFixed(1)+' s';if(t[0]==='sdtone')return +v>=0.995?'open':Math.round(800*Math.pow(25,+v))+' Hz';if((t[0]==='sdhop'||t[0]==='keys')&&+v===0)return 'off';if(t[0]==='syrm')return +v>0?Math.round(v)+' Hz':'off';if(t[0]==='sysweep')return (+v>0?'+':'')+(+v).toFixed(1)+' oct';if(t[0]==='sycrush'&&+v===0)return 'off';return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
+  function twFmt(t,v){if(t[0]==='feet'&&+v>10.5)return 'all';if(t[0]==='sytype')return ['maracas','shake','notes'][Math.round(v)];if(t[0]==='ntscale')return NSCN[Math.round(v)];if(t[0]==='ntchord')return ['none','third','fifth','triad'][Math.round(v)];if(t[0]==='ntlink'||t[0]==='ntwarp'||t[0]==='ntstrict'||t[0]==='ntrest'||t[0]==='ntcrowd')return +v>0.5?'on':'off';if(t[0]==='bset')return ['festive mix','gold & silver','all red','blue & silver','rainbow','pastel'][Math.round(v)];if(t[0]==='clim')return ['salt shakers','dudes','candy canes','baubles','elves'][Math.round(v)];if(t[0]==='ccol')return ['white','the look','one colour','their step'][Math.round(v)];if(t[0]==='chead')return +v>0.5?'same colour':'white';if(t[0]==='pkwhole')return +v>0.5?'whole on one':'between two';if(t[0]==='sstyle')return ['classic','piano keys','piano (flipped)','xylophone','checker','slabs','tiles'][Math.round(v)];if(t[0]==='kcurve')return ['linear','smooth','ease in','ease out','smoothest','sine'][Math.round(v)];if(t[0]==='march')return +v>0.5?'on':'off';if(t[0]==='ntdir')return +v>0.5?'down':'up';if(t[0]==='ntharm')return NPRN[Math.round(v)];if(t[0]==='ntoct')return (+v>0?'+':'')+Math.round(v);if(t[0]==='ntbar')return (+v)+' s';if(t[0]==='ntkey')return (+v>0?'+':'')+Math.round(v);if(t[0]==='nttempo')return +v>0?Math.round(v)+' bpm':'off';if(t[0]==='ntgrid')return ['','1/4','1/8','triplets','1/16'][Math.round(v)];if(t[0]==='ntpoly')return +v>8.5?'all':String(Math.round(v));if((t[0]==='ntverb'||t[0]==='ntshake')&&+v===0)return 'off';if(t[0]==='ntroot'||t[0]==='ntvibr')return (+v)+' Hz';if(t[0]==='ntatk'||t[0]==='ntdec')return (+v)+' ms';if(t[0]==='ntdet'||t[0]==='ntvib')return (+v)+' ct';if(t[0]==='sypitch'||t[0]==='sybodyf')return Math.round(v)+' Hz';if(t[0]==='syspread'||t[0]==='sydecay')return (+v)+' ms';if(t[0]==='sdvsize')return (+v).toFixed(1)+' s';if(t[0]==='sdtone')return +v>=0.995?'open':Math.round(800*Math.pow(25,+v))+' Hz';if((t[0]==='sdhop'||t[0]==='keys')&&+v===0)return 'off';if(t[0]==='syrm')return +v>0?Math.round(v)+' Hz':'off';if(t[0]==='sysweep')return (+v>0?'+':'')+(+v).toFixed(1)+' oct';if(t[0]==='sycrush'&&+v===0)return 'off';return t[4]>=1?String(Math.round(v)):(Math.abs(v)<10?(+v).toFixed(t[4]<0.01?3:2):String(v));}
   /* tweak sliders, grouped (shape / colour / light) */
-  var TW_GROUP={snow:'snow',fall:'snow',wind:'snow',sway:'snow',flake:'snow',fine:'snow',xmas:'colour',jump:'jumps & knocks',bump:'jumps & knocks',chain:'jumps & knocks',midair:'jumps & knocks',shadow:'light & shadow',shoff:'light & shadow',shtint:'light & shadow',shh:'who climbs',shw:'who climbs',shcap:'who climbs',shhole:'who climbs',shs:'who climbs',feet:'sound',crowd:'sound',sdhop:'sound',sddist:'sound',sdpan:'sound',sdtone:'sound',sdvsize:'sound',crtone:'sound',wob:'walking',march:'walking',clim:'who climbs',dbw:'who climbs',dbh:'who climbs',dhd:'who climbs',dgap:'who climbs',dlit:'who climbs',keys:'pressing',kbounce:'pressing',sstyle:'step style',pklen:'step style',pkh:'step style',pkd:'step style',pkwhole:'step style',kcurve:'pressing',kspan:'pressing',kwig:'pressing',kdamp:'pressing',ntharm:'sound',ntbar:'sound',ntkey:'sound',nttempo:'sound',ntgrid:'sound',ntpoly:'sound',ntstrict:'sound',ntwarp:'sound',ntrest:'sound',ntcrowd:'sound',ntstepd:'sound',ntoct:'sound',ntshake:'sound',ntlink:'sound',ntverb:'sound',ntscale:'sound',ntstep:'sound',ntroot:'sound',ntlayers:'sound',ntbright:'sound',ntodd:'sound',ntatk:'sound',ntdec:'sound',ntdet:'sound',ntvib:'sound',ntvibr:'sound',ntbell:'sound',ntchord:'sound',ntvar:'sound',ntdir:'sound',ntroom:'sound',sysweep:'sound',syrm:'sound',sycrush:'sound',sytype:'sound',sylevel:'sound',sypitch:'sound',syring:'sound',sygrains:'sound',syspread:'sound',sydecay:'sound',syshine:'sound',sybody:'sound',sybodyf:'sound',syvar:'sound',syroom:'sound',lwand:'light & shadow',lcen:'light & shadow',lcy:'light & shadow',rug:'rug',rpat:'rug',rfr:'rug',rgold:'rug',hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walking',gap:'walking',gapsd:'walking'};
+  var TW_GROUP={snow:'snow',fall:'snow',wind:'snow',sway:'snow',flake:'snow',fine:'snow',xmas:'colour',jump:'jumps & knocks',bump:'jumps & knocks',chain:'jumps & knocks',midair:'jumps & knocks',shadow:'light & shadow',shoff:'light & shadow',shtint:'light & shadow',shh:'who climbs',shw:'who climbs',shcap:'who climbs',shhole:'who climbs',shs:'who climbs',feet:'sound',crowd:'sound',sdhop:'sound',sddist:'sound',sdpan:'sound',sdtone:'sound',sdvsize:'sound',crtone:'sound',wob:'walking',march:'walking',clim:'who climbs',dbw:'who climbs',bsz:'who climbs',bsq:'who climbs',bset:'who climbs',bcap:'who climbs',bshine:'who climbs',ccol:'who climbs',cdrift:'who climbs',cland:'who climbs',cphase:'who climbs',cmin:'who climbs',chue:'who climbs',chead:'who climbs',dbh:'who climbs',dhd:'who climbs',dgap:'who climbs',dlit:'who climbs',keys:'pressing',kbounce:'pressing',sstyle:'step style',pklen:'step style',pkh:'step style',pkd:'step style',pkwhole:'step style',kcurve:'pressing',kspan:'pressing',kwig:'pressing',kdamp:'pressing',ntharm:'sound',ntbar:'sound',ntkey:'sound',nttempo:'sound',ntgrid:'sound',ntpoly:'sound',ntstrict:'sound',ntwarp:'sound',ntrest:'sound',ntcrowd:'sound',ntcurve:'sound',ntstepd:'sound',ntoct:'sound',ntshake:'sound',ntlink:'sound',ntverb:'sound',ntscale:'sound',ntstep:'sound',ntroot:'sound',ntlayers:'sound',ntbright:'sound',ntodd:'sound',ntatk:'sound',ntdec:'sound',ntdet:'sound',ntvib:'sound',ntvibr:'sound',ntbell:'sound',ntchord:'sound',ntvar:'sound',ntdir:'sound',ntroom:'sound',sysweep:'sound',syrm:'sound',sycrush:'sound',sytype:'sound',sylevel:'sound',sypitch:'sound',syring:'sound',sygrains:'sound',syspread:'sound',sydecay:'sound',syshine:'sound',sybody:'sound',sybodyf:'sound',syvar:'sound',syroom:'sound',lwand:'light & shadow',lcen:'light & shadow',lcy:'light & shadow',rug:'rug',rpat:'rug',rfr:'rug',rgold:'rug',hue:'colour',bands:'colour',sat:'colour',tilt:'colour',light:'light',lines:'light',walkers:'walkers',pace:'walking',gap:'walking',gapsd:'walking'};
+  var PSIG='';
   function twBuild(){                            // (re)make the slider rows for the current fractal
     var rowsEl=document.getElementById('twRows'),sndRows=document.getElementById('sndRows'),list=TWEAKS[eng.mode],last='';
     if(list){var GO=['shape','steps','step style','pressing','colour','light','light & shadow','walkers','walking','who climbs','jumps & knocks','climbers','snow','rug'];
       list=list.map(function(t,ix){return [t,ix];}).sort(function(a,b){var ga=GO.indexOf(TW_GROUP[a[0][0]]||'shape'),gb=GO.indexOf(TW_GROUP[b[0][0]]||'shape');if(ga<0)ga=99;if(gb<0)gb=99;return ga-gb||a[1]-b[1];}).map(function(x){return x[0];});}
-    rowsEl.innerHTML='';sndRows.innerHTML='';
+    rowsEl.innerHTML='';sndRows.innerHTML='';var pHid=[],pFlush=function(){var gl=idleGroup(pHid);pHid=[];
+      gl.forEach(function(G){var nt=document.createElement('div');nt.className='idlen';var sp=document.createElement('span');sp.textContent=(G.names.length<=3?G.names.join(', '):G.names.length+' settings')+' hidden \u2014 '+G.why;sp.title=G.names.join(', ');nt.appendChild(sp);
+        var fl=idleFixLabel(G.w);if(fl){var fb=document.createElement('button');fb.textContent=fl;fb.title='Set '+fl+' to bring '+(G.names.length>1?'them':'it')+' back';fb.addEventListener('click',function(){idleFix(G.w);});nt.appendChild(fb);}rowsEl.appendChild(nt);});};PSIG=idleSig();
     var hasSnd=eng.mode==='stairs';document.getElementById('tabSound').hidden=true;   // sound and music live in the studio now   // the sound tab: stairs only
     if(pTabNow==='sound')pTab('view');
     if(!list)return;
@@ -2541,7 +2723,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(t[0]==='sypitch'){var hy=document.createElement('h4');hy.textContent='shake';hy.className='kSy';sndRows.appendChild(hy);}
       if(t[0]==='ntscale'){var hn2=document.createElement('h4');hn2.textContent='notes';hn2.className='kNt';sndRows.appendChild(hn2);}
       if(t[0]==='feet'){var h3=document.createElement('h4');h3.textContent='who you hear';sndRows.appendChild(h3);}
-      if(g!=='sound'&&g!==last){var h=document.createElement('h4');h.textContent=g;rowsEl.appendChild(h);last=g;}
+      if(g!=='sound'&&g!==last){pFlush();var h=document.createElement('h4');h.textContent=g;rowsEl.appendChild(h);last=g;}
+      if(g!=='sound'){var iw=idleWhy(t[0]);if(iw){pHid.push([t,iw]);return;}}   // does nothing right now: say why at the end of the group instead
       var L=document.createElement('label');L.className='s';L.title=t[6]+' (double-click the name: reset)';
       L.innerHTML='<span></span><input type="range"><output></output>';
       L.firstChild.textContent=t[1];
@@ -2553,7 +2736,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(/^sy/.test(t[0])&&t[0]!=='sytype'&&t[0]!=='sylevel')L.classList.add('kSy');if(/^nt/.test(t[0]))L.classList.add('kNt');
       mark();var sl=document.getElementById('sytSlot');if(t[0]==='sytype'&&sl){sndRows.replaceChild(L,sl);}else box.appendChild(L);
     });
-    sndKind();
+    pFlush();sndKind();
   }
   // double-click (or double-tap) a slider's name: back to its starting value
   function resetOn(L,fn){var nm=L.firstChild,lt=0;
@@ -2563,6 +2746,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   // (only once the value really moves: a finger landing on a slider while scrolling the panel shouldn't)
   document.getElementById('panel').addEventListener('input',function(e){if(e.target.type==='range'&&!document.body.classList.contains('pdrag')){e.target.parentNode.classList.add('on');document.body.classList.add('pdrag');}});
   addEventListener('pointerup',pUndrag);addEventListener('pointercancel',pUndrag);
+  document.getElementById('panel').addEventListener('change',function(e){if(e.target&&e.target.type==='range'&&idleSig()!==PSIG)twBuild();});
   /* touch on a slider row: decide by the first movement. Sideways: the value follows the finger, from where it
      was (no jump to where the finger landed); up/down: it is a scroll and the value is left alone. */
   (function(){var tg=null,panelEl=document.getElementById('panel');
@@ -2643,7 +2827,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function setLock(on,quiet){                   // quiet: set by a fractal's own settings, not a press of the button
     locked=on;vYaw=vPitch=0;zMom=0;
     press('lock',on);
-    if(!quiet&&typeof flash==='function')flash(on?'view locked \u2014 swipe toward the top of your phone to zoom in, two fingers to rotate':'view unlocked');
+    if(!quiet&&typeof flash==='function')flash(on?'view locked \u2014 swipe up to zoom in, down to zoom out, two fingers to rotate':'view unlocked');
   }
   document.getElementById('lock').addEventListener('click',function(){setLock(!locked);});
   // taps: single tap shows the floating buttons (fullscreen); double-tap pauses; double-tap then drag moves the camera
@@ -2710,14 +2894,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       lastPinch=d;lastMid=m;
     }
   });
-  /* locked swipe-to-zoom follows the phone's rotation: "toward the top of the phone" zooms in however it's held
-     (upright: swipe up; turned left: swipe left; turned right: swipe right) */
-  function swipeZoom(dx,dy,type){
-    if(type!=='touch')return -dy;                // mouse / pen: always up = in
-    var a=0;try{a=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0);}catch(e){}
-    a=((Math.round(a/90)*90)%360+360)%360;
-    return a===90?-dx:a===270?dx:a===180?dy:-dy;
-  }
+  /* locked swipe-to-zoom: up on the screen zooms in, down zooms out. (The page turns with the phone or tablet, and the
+     browser turns the swipe with it, so "up" is always up as you see it: no correction for how the device is held.) */
+  function swipeZoom(dx,dy,type){return -dy;}
   function mid(){var k=Object.keys(ptrs),a=ptrs[k[0]],b=ptrs[k[1]];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
   function end(e){
     var p=ptrs[e.pointerId],single=Object.keys(ptrs).length===1;
@@ -2838,7 +3017,20 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['bit rain','Rain made of pixels',[9000,4,40,150,1,0.3,0,200,0.8,0.3,0,0,0.95],1],
     ['kazoo','A buzzy, nasal kazoo shake',[1100,2,30,100,3,0.1,0.3,150,0.2,0,0,140,0.3],1],
     ['wobble','A fluttering, trembling ring',[3000,15,10,100,4,0.05,0,200,0.4,0.3,0,30,0],1],
-    ['black hole','Everything falls down a deep, rumbling hole',[12000,20,25,150,5,0.2,0.5,60,0.6,1,-3,60,0.3],1]];
+    ['black hole','Everything falls down a deep, rumbling hole',[12000,20,25,150,5,0.2,0.5,60,0.6,1,-3,60,0.3],1],
+    ['cabasa','Steel beads round a gourd: crisp and dry',[6500,4,25,60,1.5,0.35,0.05,300,0.3,0.1]],
+    ['beans','A jar of dried beans',[2500,3,18,90,4,0.2,0.2,180,0.35,0.15]],
+    ['snow boots','Crunchy steps in fresh snow',[1800,2,14,70,6,0.5,0.35,120,0.4,0.1]],
+    ['sand timer','Fine sand pouring through glass',[8000,1.5,35,150,1,0.6,0,200,0.2,0.2]],
+    ['mints','A little box of mints',[5000,8,5,25,2,0.1,0.1,350,0.2,0.05]],
+    ['marbles','Glass marbles in a tin',[3000,20,4,60,8,0.05,0.25,250,0.4,0.2]],
+    ['pine cones','Dry cones and needles, woody',[2200,5,8,45,5,0.25,0.3,160,0.5,0.15]],
+    ['laser rain','Little lasers falling from the sky',[6000,25,12,120,3,0.05,0,200,0.6,0.4,-2,0,0],1],
+    ['subway','A train rattling through a tunnel',[900,3,20,140,8,0.4,0.6,90,0.3,0.6,0.5,60,0.3],1],
+    ['radio static','Between two stations',[9000,1,40,150,0.8,0.9,0,200,0.8,0,0,1500,0.6],1],
+    ['heartbeat','A soft thump, thump',[700,6,2,10,12,0,0.9,70,0.1,0.3,-0.5,0,0],1],
+    ['space ship','Doors hissing open on a starship',[2000,30,6,100,10,0,0.2,150,0.2,0.7,1.5,400,0],1],
+    ['rubber duck','Squeaky bath toy',[1500,18,3,15,6,0.1,0,200,0.3,0.1,1,120,0.2],1]];
   function synBuild(){var P=TP.stairs,K=SYK,
       key=K.map(function(k){return P[k];}).join(',');if(key===synKey&&SYN.length)return;synKey=key;SYN=[];
     var sr=AC.sampleRate;
@@ -2893,41 +3085,78 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     ['chord climb','A triad on every step',[2,1,330,4,0.3,0.2,5,500,6,0,5,0.1,3,0,0,0.35],1],
     ['wobble synth','Heavy vibrato, buzzy and hollow',[0,1,220,5,0.7,0.7,10,400,20,60,7,0,0,0.2,0,0.3],1],
     ['chaos','The notes wander everywhere',[0,3,500,6,0.4,0.2,2,400,10,20,9,0.5,1,1,0,0.5],1],
+    ['vibraphone','Soft mallets with a slow shimmer',[1,1,440,4,0.15,0,2,900,0,25,6,0.3,0,0,0,0.3]],
+    ['harp','Plucked strings that ring on',[3,1,440,5,0.4,0,1,800,2,0,5,0.15,0,0,0,0.4]],
+    ['steel drum','Bright, ringing island pans',[3,1,550,4,0.35,0,2,500,0,0,5,0.7,0,0,0,0.25]],
+    ['toy piano','Plinky, a little out of tune',[1,1,880,4,0.5,0,1,350,8,0,5,0.6,0,0,0,0.15]],
+    ['rhodes','Warm electric piano',[1,1,330,4,0.2,0,2,900,6,4,4,0.35,0,0,0,0.25]],
+    ['synth pad','Slow, wide, swelling chords',[3,1,440,6,0.5,0.5,200,1400,25,6,4,0,1,0,0,0.5]],
+    ['bubbles','Little pops rising up',[3,2,900,5,0.1,0,1,120,0,60,10,0,0,0.6,0,0.3],1],
+    ['cathedral','Huge bells and a hall that never stops',[1,1,220,7,0.3,0,80,1500,12,0,5,0.8,3,0,0,1],1],
+    ['broken gameboy','Short square blips, all over the place',[0,3,880,3,1,1,1,90,0,0,5,0,0,0.8,0,0],1],
+    ['upside down','Climbing sounds like falling, in thirds',[2,1,550,6,0.3,0,3,500,4,0,5,0.3,1,0,1,0.4],1],
+    ['ghost','Slow, wavering, far away',[5,1,440,6,0.1,0,250,1500,30,40,3,0,0,0.3,0,0.8],1],
+    ['sci-fi','Fast warbling computer tones',[6,2,700,5,0.6,0.8,1,250,15,80,12,0.4,0,0.3,0,0.3],1],
     ['lullaby','Music box on a gentle pop progression, in eighths',[1,1,660,5,0.25,0,2,500,3,0,5,0.45,0,0,0,0.3],2,{ntharm:1,ntbar:4,ntkey:0,nttempo:90,ntgrid:2,ntpoly:2,ntverb:0.4}],
     ['dream pop','Soft glass on dreamy major-seventh chords',[1,1,700,5,0.05,0,60,900,8,6,5,0.1,0,0,0,0.3],2,{ntharm:4,ntbar:6,ntkey:0,nttempo:0,ntgrid:2,ntpoly:3,ntverb:0.6}],
     ['jazz cafe','Marimba walking ii-V-I in a swingy triplet feel',[1,1,330,4,0.15,0.3,3,260,0,0,5,0.25,0,0,0,0.15],2,{ntharm:5,ntbar:3,ntkey:0,nttempo:120,ntgrid:3,ntpoly:3,ntverb:0.3}],
     ['sad piano','Soft plucks on a sad progression',[1,1,330,4,0.35,0,2,700,4,0,5,0.1,0,0,0,0.2],2,{ntharm:2,ntbar:4,ntkey:-3,nttempo:80,ntgrid:2,ntpoly:2,ntverb:0.5}],
     ['night stars','Twinkly celesta floating between two chords',[1,1,880,5,0.3,0,1,700,6,0,5,0.55,0,0,0,0.3],2,{ntharm:6,ntbar:5,ntkey:2,nttempo:100,ntgrid:4,ntpoly:2,ntverb:0.7}],
     ['minor bells','Slow bells on a minor progression',[1,1,220,4,0.3,0,2,1400,0,0,5,0.9,0,0,0,0.3],2,{ntharm:3,ntbar:6,ntkey:0,nttempo:60,ntgrid:1,ntpoly:2,ntverb:0.5}],
-    ['warm drone','Organ holding one chord, pads swelling in',[1,1,330,6,0.35,0.3,120,1200,10,4,4.5,0,1,0,0,0.3],2,{ntharm:7,ntbar:8,ntkey:0,nttempo:0,ntgrid:2,ntpoly:3,ntverb:0.6}]];
-  var NPRN=['off','pop','sad','minor','dreamy','jazz','float','drone'];
+    ['warm drone','Organ holding one chord, pads swelling in',[1,1,330,6,0.35,0.3,120,1200,10,4,4.5,0,1,0,0,0.3],2,{ntharm:7,ntbar:8,ntkey:0,nttempo:0,ntgrid:2,ntpoly:3,ntverb:0.6}],
+    ['flamenco','Fast bright plucks down the Andalusian walk',[1,1,330,4,0.6,0,1,350,4,0,5,0.05,0,0,0,0.2],2,{ntharm:8,ntbar:2.5,ntkey:-3,nttempo:132,ntgrid:4,ntpoly:3,ntverb:0.3}],
+    ['anime opening','Sparkly and big on the royal road',[1,1,660,5,0.45,0,2,400,6,0,5,0.3,1,0,0,0.25],2,{ntharm:9,ntbar:2.5,ntkey:2,nttempo:150,ntgrid:2,ntpoly:3,ntverb:0.4}],
+    ['50s diner','Doo-wop organ in a lazy triplet swing',[1,1,330,5,0.5,0.5,8,500,5,4,5,0,0,0,0,0.3],2,{ntharm:10,ntbar:3,ntkey:0,nttempo:110,ntgrid:3,ntpoly:3,ntverb:0.3}],
+    ['twelve-bar','The blues, bar by bar, in a shuffle',[4,1,330,4,0.5,0.3,2,350,4,10,6,0,0,0.2,0,0.2],2,{ntharm:11,ntbar:2,ntkey:-5,nttempo:100,ntgrid:3,ntpoly:3,ntverb:0.25}],
+    ['wedding canon','Soft strings through Pachelbel\u2019s eight chords',[1,1,660,5,0.2,0,40,900,8,8,5,0.1,0,0,0,0.4],2,{ntharm:12,ntbar:3,ntkey:2,nttempo:72,ntgrid:4,ntpoly:3,ntverb:0.6}],
+    ['epic quest','Brassy and heroic, building up',[1,1,330,5,0.75,0.6,15,500,10,6,5,0,2,0,0,0.3],2,{ntharm:13,ntbar:3,ntkey:-3,nttempo:140,ntgrid:4,ntpoly:4,ntverb:0.5}],
+    ['neo soul','Electric piano on lush ninth chords',[1,1,330,4,0.2,0,2,900,6,4,4,0.35,0,0,0,0.25],2,{ntharm:14,ntbar:4,ntkey:-2,nttempo:84,ntgrid:3,ntpoly:3,ntverb:0.45}],
+    ['lofi study','Dusty, mellow, sliding down four sevenths',[1,1,440,4,0.15,0.2,6,700,10,5,3,0.2,0,0.1,0,0.35],2,{ntharm:15,ntbar:4,ntkey:0,nttempo:75,ntgrid:2,ntpoly:2,ntverb:0.5}],
+    ['mystery','Dark celesta between far-apart minor chords',[1,1,440,5,0.3,0,1,700,6,0,5,0.55,0,0,0,0.4],2,{ntharm:16,ntbar:3,ntkey:-2,nttempo:90,ntgrid:2,ntpoly:2,ntverb:0.6}],
+    ['gospel choir','Swelling voices, a church at sunday',[1,1,330,6,0.35,0,150,1300,15,5,4.5,0,2,0,0,0.6],2,{ntharm:17,ntbar:3,ntkey:-4,nttempo:0,ntgrid:2,ntpoly:4,ntverb:0.6}],
+    ['haunted','Wobbly organ creeping up and down a half step',[1,1,330,6,0.4,0.5,30,900,20,30,4,0.4,0,0.2,1,0.5],2,{ntharm:18,ntbar:4,ntkey:0,nttempo:66,ntgrid:2,ntpoly:2,ntverb:0.7}],
+    ['jazz circle','Vibes round the circle of fifths, swinging',[1,1,440,4,0.15,0,2,900,0,25,6,0.3,1,0,0,0.3],2,{ntharm:19,ntbar:2,ntkey:0,nttempo:130,ntgrid:3,ntpoly:3,ntverb:0.3}]];
+  var NPRN=['off','pop','sad','minor','dreamy','jazz','float','drone','flamenco','royal road','doo-wop','12-bar blues','canon','heroic','neo-soul','lofi','mystery','gospel','spooky','circle'];
   var NPROG=[null,[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],[[9,12,16],[5,9,12],[0,4,7],[7,11,14]],[[0,3,7],[8,12,15],[3,7,10],[10,14,17]],
-    [[0,4,7,11],[5,9,12,16]],[[2,5,9,12],[7,11,14,17],[0,4,7,11],[0,4,7,11]],[[0,4,7,14],[2,6,9,14]],[[0,4,7]]];
+    [[0,4,7,11],[5,9,12,16]],[[2,5,9,12],[7,11,14,17],[0,4,7,11],[0,4,7,11]],[[0,4,7,14],[2,6,9,14]],[[0,4,7]],
+    [[0,3,7],[10,14,17],[8,12,15],[7,11,14]],                                         // flamenco: i VII VI V, the Andalusian walk down
+    [[5,9,12,16],[7,11,14,17],[4,7,11,14],[9,12,16,19]],                              // royal road: IV V iii vi, the J-pop climb
+    [[0,4,7],[9,12,16],[5,9,12],[7,11,14]],                                           // doo-wop: I vi IV V
+    [[0,4,7,10],[0,4,7,10],[0,4,7,10],[0,4,7,10],[5,9,12,15],[5,9,12,15],[0,4,7,10],[0,4,7,10],[7,11,14,17],[5,9,12,15],[0,4,7,10],[7,11,14,17]],   // 12-bar blues
+    [[0,4,7],[7,11,14],[9,12,16],[4,7,11],[5,9,12],[0,4,7],[5,9,12],[7,11,14]],      // Pachelbel's canon
+    [[8,12,15],[10,14,17],[0,3,7],[0,3,7]],                                           // heroic: VI VII i
+    [[2,5,9,12,16],[7,11,14,17,21],[0,4,7,11,14],[0,4,7,11,14]],                      // neo-soul: ii9 V13 Imaj9
+    [[5,9,12,16],[4,7,11,14],[2,5,9,12],[0,4,7,11]],                                  // lofi: IVmaj7 iii7 ii7 Imaj7, sliding down
+    [[0,3,7],[4,8,11],[0,3,7],[8,11,15]],                                             // mystery: minor chords a third apart
+    [[0,4,7],[0,4,7,10],[5,9,12],[5,8,12]],                                           // gospel: I I7 IV iv
+    [[0,3,7],[1,5,8]],                                                                // spooky: i and the flat II above it
+    [[9,12,16],[2,5,9],[7,11,14],[0,4,7]]];                                           // circle: vi ii V I
   function noteChord(){var P=TP.stairs,pr=NPROG[Math.round(P.ntharm)];if(!pr)return -1;   // which chord now: tied to the zoom
     var c=Math.floor((Z/0.3)/Math.max(0.5,P.ntbar));return ((c%pr.length)+pr.length)%pr.length;}
   /* ---- songs: a score is a loop of beats; each beat's notes are played by the shakers stepping on it ----
      voices: tokens NOTE:steps (or r:steps for a rest), | between bars (just for reading); voices are layered.
      [name, what it is, bpm, steps per beat, steps per bar, [voices], round offset (steps, for canons)] */
   var SONGS=[
-    ['jingle bells','1857, James Lord Pierpont: the chorus, with a bouncing bass',120,2,8,[
-      'E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|E5:2 D5:2 D5:2 E5:2|D5:4 G5:4|'+
-      'E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|G5:2 G5:2 F5:2 D5:2|C5:8',
-      'C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|G2:4 D3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|C3:4 G2:4'],0,[[0,0.9],[3,1.08],[6,1.08],[7.5,0.92],[8,1],[11,1.1],[14,1.08],[16,0.72]]],
-    ['ode to joy','1824, Beethoven: the big tune from the Ninth, the whole theme (with its middle part, twice)',112,2,8,[
-      'E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|E5:3 D5:1 D5:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 D5:2|C5:2 D5:2 G4:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 D5:2|C5:2 D5:2 G4:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4',
-      'C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4|G2:4 C3:4|G2:4 C3:4|G2:4 G2:4|C3:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4|G2:4 C3:4|G2:4 C3:4|G2:4 G2:4|C3:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4'],0,[[0,0.95],[2,1.05],[3.5,1],[4,0.85],[4.4,1],[6.5,1.05],[8,0.8],[8.3,1],[11.5,1.02],[12,0.85],[12.3,1],[15.5,1],[16,0.82],[16.3,1.03],[19.5,1.02],[20,0.85],[20.3,1],[22.5,0.97],[24,0.7]]],
-    ['twinkle twinkle','An old French tune, 1761: the little star',100,2,8,[
-      'C5:2 C5:2 G5:2 G5:2|A5:2 A5:2 G5:4|F5:2 F5:2 E5:2 E5:2|D5:2 D5:2 C5:4|G5:2 G5:2 F5:2 F5:2|E5:2 E5:2 D5:4|G5:2 G5:2 F5:2 F5:2|E5:2 E5:2 D5:4|C5:2 C5:2 G5:2 G5:2|A5:2 A5:2 G5:4|F5:2 F5:2 E5:2 E5:2|D5:2 D5:2 C5:4',
-      'C3:8|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4|C3:4 F3:4|C3:4 G2:4|C3:4 F3:4|C3:4 G2:4|C3:8|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4'],0,[[0,1],[1.6,1.04],[2,0.88],[2.2,1],[3.6,1.04],[4,0.85],[4.2,1],[5.7,1.03],[6,0.9],[6.2,1],[7.7,1.03],[8,0.9],[8.2,1],[11,1],[12,0.7]]],
-    ['canon in D','About 1690, Pachelbel: the endless bass line with tunes over it',72,2,8,[
-      'D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4',
+    ['jingle bells','1857, James Lord Pierpont: dashing through the snow, the chorus, the second verse, the chorus again and a last chorus up high, with a bouncing bass',120,2,8,[
+      'G4:2 E5:2 D5:2 C5:2|G4:6 G4:1 G4:1|G4:2 E5:2 D5:2 C5:2|A4:8|A4:2 F5:2 E5:2 D5:2|B4:8|G5:2 G5:2 F5:2 D5:2|E5:8|G4:2 E5:2 D5:2 C5:2|G4:6 G4:1 G4:1|G4:2 E5:2 D5:2 C5:2|A4:6 A4:2|A4:2 F5:2 E5:2 D5:2|G5:2 G5:2 G5:2 G5:2|A5:2 G5:2 F5:2 D5:2|C5:4 G5:4|E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|E5:2 D5:2 D5:2 E5:2|D5:4 G5:4|'+
+      'E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|G5:2 G5:2 F5:2 D5:2|C5:8|G4:2 E5:2 D5:2 C5:2|G4:6 G4:1 G4:1|G4:2 E5:2 D5:2 C5:2|A4:8|A4:2 F5:2 E5:2 D5:2|B4:8|G5:2 G5:2 F5:2 D5:2|E5:8|G4:2 E5:2 D5:2 C5:2|G4:6 G4:1 G4:1|G4:2 E5:2 D5:2 C5:2|A4:6 A4:2|A4:2 F5:2 E5:2 D5:2|G5:2 G5:2 G5:2 G5:2|A5:2 G5:2 F5:2 D5:2|C5:4 G5:4|E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|E5:2 D5:2 D5:2 E5:2|D5:4 G5:4|'+
+      'E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|G5:2 G5:2 F5:2 D5:2|C5:8|E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|G5:2 G5:2 F5:2 D5:2|C5:2 E5:2 G5:2 C6:2|C6:8',
+      'C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|D3:4 A3:4|G2:4 D3:4|G2:4 D3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|D3:4 A3:4|G2:4 D3:4|G2:4 B2:4|C3:4 G2:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|G2:4 D3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|C3:4 G2:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|D3:4 A3:4|G2:4 D3:4|G2:4 D3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|D3:4 A3:4|G2:4 D3:4|G2:4 B2:4|C3:4 G2:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|G2:4 D3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|C3:4 G2:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|C3:4 G3:4|F3:4 C4:4|C3:4 G3:4|G2:4 D3:4|C3:4 G2:4|C2:8'],0,[[0,0.95],[3,1.03],[7.5,0.95],[8,1],[11,1.05],[15.5,0.97],[16,1],[19,1.08],[22,1.08],[23.5,0.92],[24,1],[27,1.1],[31.5,1.02],[32,0.97],[35,1.04],[39.5,0.96],[40,1],[43,1.06],[47.5,0.98],[48,1.02],[51,1.1],[54,1.1],[55.5,0.92],[56,1.02],[59,1.12],[62,1.08],[63.8,0.95],[64,1.02],[67,1.1],[70,1.1],[72,0.85],[73,0.62]]],
+    ['ode to joy','1824, Beethoven: the big tune from the Ninth, the whole theme (with its middle part, twice), then again decorated, with a walking bass and a little ending',112,2,8,[
+      'E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|E5:3 D5:1 D5:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 D5:2|C5:2 D5:2 G4:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 C5:2|D5:2 E5:1 F5:1 E5:2 D5:2|C5:2 D5:2 G4:4|E5:2 E5:2 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|E5:2 E5:1 F5:1 G5:2 G5:2|G5:1 A5:1 G5:1 F5:1 E5:2 D5:2|C5:2 C5:1 D5:1 E5:2 E5:2|E5:3 D5:1 D5:4|E5:2 E5:1 F5:1 G5:2 G5:2|G5:1 A5:1 G5:1 F5:1 E5:2 D5:2|C5:2 C5:1 D5:1 E5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:1 E5:1 F5:1 E5:1 E5:2 C5:2|D5:1 E5:1 F5:1 E5:1 E5:2 D5:2|C5:2 D5:2 G4:2 E5:2|E5:4 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|D5:2 D5:2 E5:2 C5:2|D5:1 E5:1 F5:1 E5:1 E5:2 C5:2|D5:1 E5:1 F5:1 E5:1 E5:2 D5:2|C5:2 D5:2 G4:2 E5:2|E5:4 F5:2 G5:2|G5:2 F5:2 E5:2 D5:2|C5:2 C5:2 D5:2 E5:2|D5:3 C5:1 C5:4|C5:2 E5:2 G5:2 E5:2|C5:8',
+      'C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4|G2:4 C3:4|G2:4 C3:4|G2:4 G2:4|C3:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4|G2:4 C3:4|G2:4 C3:4|G2:4 G2:4|C3:4 G2:4|C3:4 E3:4|G2:4 B2:4|C3:4 E3:4|G2:4 C3:4|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 B2:2 D3:2|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 G2:4|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 B2:2 D3:2|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 C3:4|G2:2 D3:2 C3:2 E3:2|G2:2 D3:2 C3:2 E3:2|G2:2 B2:2 D3:2 B2:2|C3:2 E3:2 G2:4|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 B2:2 D3:2|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 C3:4|G2:2 D3:2 C3:2 E3:2|G2:2 D3:2 C3:2 E3:2|G2:2 B2:2 D3:2 B2:2|C3:2 E3:2 G2:4|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 B2:2 D3:2|C3:2 G3:2 E3:2 G3:2|G2:2 D3:2 C3:4|C3:2 G2:2 E2:2 G2:2|C2:8'],0,[[0,0.95],[2,1.05],[3.5,1],[4,0.85],[4.4,1],[6.5,1.05],[8,0.8],[8.3,1],[11.5,1.02],[12,0.85],[12.3,1],[15.5,1],[16,0.82],[16.3,1.03],[19.5,1.02],[20,0.85],[20.3,1],[22.5,0.97],[23.8,0.88],[24,1.02],[27.5,1.06],[28,0.9],[28.3,1.04],[31.5,1.04],[32,0.88],[32.3,1.06],[35.5,1.02],[36,0.85],[36.3,1.04],[39.5,1.03],[40,0.9],[40.3,1.08],[43.5,1.04],[44,0.86],[44.3,1.02],[47.5,0.95],[48,0.85],[50,0.6]]],
+    ['twinkle twinkle','An old French tune, 1761: the little star, a running variation, then once more down low',100,2,8,[
+      'C5:2 C5:2 G5:2 G5:2|A5:2 A5:2 G5:4|F5:2 F5:2 E5:2 E5:2|D5:2 D5:2 C5:4|G5:2 G5:2 F5:2 F5:2|E5:2 E5:2 D5:4|G5:2 G5:2 F5:2 F5:2|E5:2 E5:2 D5:4|C5:2 C5:2 G5:2 G5:2|A5:2 A5:2 G5:4|F5:2 F5:2 E5:2 E5:2|D5:2 D5:2 C5:4|C5:1 E5:1 C5:1 E5:1 G5:1 E5:1 G5:1 E5:1|A5:1 G5:1 A5:1 F5:1 G5:4|F5:1 E5:1 F5:1 D5:1 E5:1 D5:1 E5:1 C5:1|D5:1 C5:1 D5:1 B4:1 C5:4|G5:1 A5:1 G5:1 E5:1 F5:1 G5:1 F5:1 D5:1|E5:1 F5:1 E5:1 C5:1 D5:4|G5:1 A5:1 G5:1 E5:1 F5:1 G5:1 F5:1 D5:1|E5:1 F5:1 E5:1 C5:1 D5:4|C5:1 E5:1 C5:1 E5:1 G5:1 E5:1 G5:1 E5:1|A5:1 G5:1 A5:1 F5:1 G5:4|F5:1 E5:1 F5:1 D5:1 E5:1 D5:1 E5:1 C5:1|D5:1 C5:1 D5:1 B4:1 C5:4|C4:2 C4:2 G4:2 G4:2|A4:2 A4:2 G4:4|F4:2 F4:2 E4:2 E4:2|D4:2 D4:2 C4:4|G4:2 G4:2 F4:2 F4:2|E4:2 E4:2 D4:4|G4:2 G4:2 F4:2 F4:2|E4:2 E4:2 D4:4|C4:2 C4:2 G4:2 G4:2|A4:2 A4:2 G4:4|F4:2 F4:2 E4:2 E4:2|D4:2 D4:2 C4:4',
+      'C3:8|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4|C3:4 F3:4|C3:4 G2:4|C3:4 F3:4|C3:4 G2:4|C3:8|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4|C3:4 G3:4|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4|C3:4 F3:4|C3:4 G2:4|C3:4 F3:4|C3:4 G2:4|C3:4 G3:4|F3:4 C3:4|F3:4 C3:4|G2:4 C3:4|C2:8|F2:4 C2:4|F2:4 C2:4|G2:4 C2:4|C2:4 F2:4|C2:4 G2:4|C2:4 F2:4|C2:4 G2:4|C2:8|F2:4 C2:4|F2:4 C2:4|G2:4 C2:4'],0,[[0,1],[1.6,1.04],[2,0.88],[2.2,1],[3.6,1.04],[4,0.85],[4.2,1],[5.7,1.03],[6,0.9],[6.2,1],[7.7,1.03],[8,0.9],[8.2,1],[11,1],[11.8,0.85],[12,1.05],[16,1.08],[20,1.1],[23.8,0.88],[24,0.95],[27.6,1],[28,0.86],[28.2,0.95],[31.7,0.98],[32,0.85],[32.2,0.93],[35,0.85],[36,0.6]]],
+    ['canon in D','About 1690, Pachelbel: the endless bass line with tunes over it, ending in his famous running variations',72,2,8,[
+      'D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D3:4 A2:4|B2:4 F#2:4|G2:4 D2:4|G2:4 A2:4|D2:8',
       'F#5:4 E5:4|D5:4 C#5:4|B4:4 A4:4|B4:4 C#5:4|D5:4 C#5:4|B4:4 A4:4|G4:4 F#4:4|G4:4 E4:4|'+
-      'D4:1 F#4:1 A4:1 F#4:1 A3:1 C#4:1 E4:1 C#4:1|B3:1 D4:1 F#4:1 D4:1 F#3:1 A3:1 C#4:1 A3:1|G3:1 B3:1 D4:1 B3:1 D4:1 F#4:1 A4:1 F#4:1|G3:1 B3:1 D4:1 B3:1 A3:1 C#4:1 E4:1 A4:1'],0,[[0,0.88],[4,0.95],[8,1.05],[11,1.12],[12,0.85]]],
-    ['greensleeves','16th-century English ballad, in a lilting three',96,2,6,[
-      'C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:4 A4:2|A4:3 G#4:1 A4:2|B4:4 G#4:2|E4:4 A4:2|C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:3 B4:1 A4:2|G#4:3 F#4:1 G#4:2|A4:4 A4:2',
-      'A2:6|C3:6|G2:6|E2:6|A2:6|A2:6|E2:6|E2:6|A2:6|C3:6|G2:6|E2:6|F2:6|E2:6|A2:6'],0,[[0,0.92],[2,1.06],[3.7,0.9],[4,1],[6,1.06],[7.6,0.82],[8,0.95],[10,1.06],[11.7,0.9],[12,1],[13.5,0.95],[15,0.68]]],
-    ['frère jacques','A French round: three voices chasing each other',104,2,8,[
-      'C5:2 D5:2 E5:2 C5:2|C5:2 D5:2 E5:2 C5:2|E5:2 F5:2 G5:4|E5:2 F5:2 G5:4|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|C5:2 G4:2 C5:4|C5:2 G4:2 C5:4'],16,[[0,0.85],[6.5,1.25],[8,0.85]]]];
+      'D4:1 F#4:1 A4:1 F#4:1 A3:1 C#4:1 E4:1 C#4:1|B3:1 D4:1 F#4:1 D4:1 F#3:1 A3:1 C#4:1 A3:1|G3:1 B3:1 D4:1 B3:1 D4:1 F#4:1 A4:1 F#4:1|G3:1 B3:1 D4:1 B3:1 A3:1 C#4:1 E4:1 A4:1|D5:2 F#5:2 E5:2 C#5:2|D5:2 B4:2 C#5:2 A4:2|B4:2 G4:2 A4:2 F#4:2|G4:2 B4:2 A4:2 C#5:2|D5:1 C#5:1 D5:1 D4:1 C#4:1 A4:1 E4:1 F#4:1|D4:1 D5:1 C#5:1 B4:1 C#5:1 F#5:1 A5:1 B5:1|G5:1 F#5:1 E5:1 G5:1 F#5:1 E5:1 D5:1 C#5:1|B4:1 A4:1 G4:1 F#4:1 E4:1 G4:1 F#4:1 E4:1|D4:1 E4:1 F#4:1 G4:1 A4:1 E4:1 A4:1 G4:1|F#4:1 B4:1 A4:1 G4:1 A4:1 G4:1 F#4:1 E4:1|D4:1 B3:1 B4:1 C#5:1 D5:1 C#5:1 B4:1 A4:1|G4:1 F#4:1 E4:1 B4:1 A4:1 B4:1 A4:1 G4:1|F#5:4 E5:4|D5:4 C#5:4|B4:4 A4:4|B4:4 C#5:4|D5:8'],0,[[0,0.88],[4,0.95],[8,1.05],[12,1.08],[16,1.1],[20,1.12],[24,1.05],[27,0.95],[28,0.82],[29,0.6]]],
+    ['greensleeves','16th-century English ballad, in a lilting three: verse and refrain, twice',96,2,6,[
+      'C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:4 A4:2|A4:3 G#4:1 A4:2|B4:4 G#4:2|E4:4 A4:2|C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:3 B4:1 A4:2|G#4:3 F#4:1 G#4:2|A4:4 A4:2|G5:6|G5:3 F#5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:4 A4:2|A4:3 G#4:1 A4:2|B4:4 G#4:2|E4:6|G5:6|G5:3 F#5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:3 B4:1 A4:2|G#4:3 F#4:1 G#4:2|A4:6|C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:4 A4:2|A4:3 G#4:1 A4:2|B4:4 G#4:2|E4:4 A4:2|C5:4 D5:2|E5:3 F5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:3 B4:1 A4:2|G#4:3 F#4:1 G#4:2|A4:4 A4:2|G5:6|G5:3 F#5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:4 A4:2|A4:3 G#4:1 A4:2|B4:4 G#4:2|E4:6|G5:6|G5:3 F#5:1 E5:2|D5:4 B4:2|G4:3 A4:1 B4:2|C5:3 B4:1 A4:2|G#4:3 F#4:1 G#4:2|A4:6',
+      'A2:6|C3:6|G2:6|E2:6|A2:6|A2:6|E2:6|E2:6|A2:6|C3:6|G2:6|E2:6|F2:6|E2:6|A2:6|G2:6|E2:6|G2:6|E2:6|A2:6|A2:6|E2:6|E2:6|G2:6|E2:6|G2:6|E2:6|F2:6|E2:6|A2:6|A2:6|C3:6|G2:6|E2:6|A2:6|A2:6|E2:6|E2:6|A2:6|C3:6|G2:6|E2:6|F2:6|E2:6|A2:6|G2:6|E2:6|G2:6|E2:6|A2:6|A2:6|E2:6|E2:6|G2:6|E2:6|G2:6|E2:6|F2:6|E2:6|A2:6'],0,[[0,0.92],[2,1.06],[3.7,0.9],[4,1],[6,1.06],[7.6,0.85],[8,0.97],[10,1.06],[11.7,0.9],[12,1],[13.5,0.95],[14.8,0.85],[15,0.92],[17,1.06],[18.7,0.9],[19,1],[21,1.06],[22.6,0.85],[23,0.97],[25,1.06],[26.7,0.9],[27,1],[28.5,0.95],[29.8,0.85],[30,0.92],[32,1.06],[33.7,0.9],[34,1],[36,1.06],[37.6,0.85],[38,0.97],[40,1.06],[41.7,0.9],[42,1],[43.5,0.95],[44.8,0.85],[45,0.92],[47,1.06],[48.7,0.9],[49,1],[51,1.06],[52.6,0.85],[53,0.97],[55,1.06],[56.7,0.9],[57,1],[58.5,0.95],[59.8,0.85],[60,0.68]]],
+    ['frère jacques','A French round: three voices chasing each other, three times round (high, low, high), faster each time',104,2,8,[
+      'C5:2 D5:2 E5:2 C5:2|C5:2 D5:2 E5:2 C5:2|E5:2 F5:2 G5:4|E5:2 F5:2 G5:4|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|C5:2 G4:2 C5:4|C5:2 G4:2 C5:4|C4:2 D4:2 E4:2 C4:2|C4:2 D4:2 E4:2 C4:2|E4:2 F4:2 G4:4|E4:2 F4:2 G4:4|G4:1 A4:1 G4:1 F4:1 E4:2 C4:2|G4:1 A4:1 G4:1 F4:1 E4:2 C4:2|C4:2 G3:2 C4:4|C4:2 G3:2 C4:4|C5:2 D5:2 E5:2 C5:2|C5:2 D5:2 E5:2 C5:2|E5:2 F5:2 G5:4|E5:2 F5:2 G5:4|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|G5:1 A5:1 G5:1 F5:1 E5:2 C5:2|C5:2 G4:2 C5:4|C5:2 G4:2 C5:4'],16,[[0,0.85],[6.5,1.12],[8,0.9],[14.5,1.2],[16,0.95],[22.5,1.3],[24,0.75]]]];
   var NOTEI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
   function noteMidi(s){var m=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!m)return null;return 12*(+m[3]+1)+NOTEI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);}
   function songCompile(def){var at={},len=0,vs=def[5];
@@ -3009,12 +3238,12 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     return s;}
   function songHashId(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return 'm:l'+(h>>>0).toString(36);}
   // the packed text for a song, made once and kept with it: z… compressed, r… plain (browsers without compression)
-  function songPack(s){if(!s||!s.mine)return Promise.resolve(null);if(s.pk)return Promise.resolve(s.pk);
+  function songPack(s){if(!s||!s.mine)return Promise.resolve(null);if(s.pkBig||(s.pkNote&&/ bars only/.test(s.pkNote))){s.pkBig=true;s.pk=null;return Promise.resolve(null);}if(s.pk)return Promise.resolve(s.pk);
     function one(o){var b=songBytes(s,o);return zPipe(b,'deflate-raw',true).then(function(z){return 'z'+b64u(z);},function(){return 'r'+b64u(b);});}
     var G=s.atM&&s.rate?s.atM:s.at,L=s.atM&&s.rate?s.lenM:s.len;
     return one({}).then(function(t){if(t.length<=SONG_LINK_MAX){s.pkNote='';return t;}
       return one({top:1}).then(function(t2){if(t2.length<=SONG_LINK_MAX){s.pkNote='top notes only: the full song is too long for a link';return t2;}
-        var cut=Math.max(16,Math.floor(L*SONG_LINK_MAX/t2.length/16)*16);return one({top:1,cut:cut}).then(function(t3){s.pkNote='top notes of the first '+Math.round(cut/(s.bar||16))+' bars only: the full song is too long for a link';return t3;});});})
+        s.pkBig=true;s.pkNote='';return null;});})   // too long even as its tune: it can't go in a link (sharing says so)
       .then(function(t){s.pk=t;if(MYSONGS.indexOf(s)>=0)mySongsStore();return t;});}
   function songUnpack(t){var kind=t.charAt(0),u=unb64u(t.slice(1));
     return (kind==='z'?zPipe(u,'deflate-raw',false):Promise.resolve(u)).then(function(b){var s=bytesSong(b);s.id=songHashId(t);s.pk=t;return s;});}
@@ -3025,7 +3254,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   setTimeout(function(){MYSONGS.forEach(function(s){if(!s.pk)songPack(s);});},1500);   // older imports get packed in the background
   function songWarp(){return !!(SONG&&SONG.atM&&SONG.rate&&TP.stairs.ntwarp>0.5);}
   function songRate(){if(!songWarp()||eng.mode!=='stairs'||Math.round(TP.stairs.sytype)!==2)return 1;var bz=beatZc();if(!(bz>0))return 1;   // how fast this part of the song goes
-    var L=SONG.lenM,s=((Math.floor(Z/0.3/bz)%L)+L)%L,R=SONG.rate,r=R[0][1];for(var i=1;i<R.length&&R[i][0]<=s;i++)r=R[i][1];return Math.max(0.25,Math.min(4,r));}
+    var L=SONG.lenM,s=((Math.floor(Z/0.3/bz)%L)+L)%L,R=SONG.rate,r=R[0][1];for(var i=1;i<R.length&&R[i][0]<=s;i++)r=R[i][1];return Math.max(0.25,Math.min(4,curveAmt(r)));}
+  function curveAmt(r){var a=TP.stairs&&TP.stairs.ntcurve!=null?TP.stairs.ntcurve:1;return 1+(r-1)*a;}   // tempo changes: how strongly the song speeds up and slows down (0: steady)
   /* waiting on rests: the climbers take one step per note. The music runs on its own clock (songM, in grid steps);
      the walk (the zoom) holds still through rests and long notes, then steps so the next shaker lands as the next
      note starts. One walk step per note, so walk step k plays the k-th note of the loop. */
@@ -3045,7 +3275,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function nwFind(o,r){var lo=0,hi=o.length-1;while(lo<hi){var mid=(lo+hi+1)>>1;if(o[mid]<=r)lo=mid;else hi=mid-1;}return lo;}
   function nwW(W,m){var x=m-W.ons[0],lp=Math.floor(x/W.SL),r=x-lp*W.SL,i=nwFind(W.o,r),st=W.o[i]+W.gap[i]-W.D[i],f=r<st?0:Math.min(1,(r-st)/W.D[i]);return lp*W.N+i+f+NWH;}
   function nwInv(W,w){w-=NWH;var lp=Math.floor(w/W.N),r=w-lp*W.N,i=Math.min(W.N-1,Math.floor(r)),f=r-i,m=W.o[i]+(f>1e-6?W.gap[i]-W.D[i]+f*W.D[i]:0);return W.ons[0]+lp*W.SL+m;}
-  function nwRate(W,m){if(!W.warp)return 1;var s=((Math.floor(m)%W.SL)+W.SL)%W.SL,R=SONG.rate,r=R[0][1];for(var i=1;i<R.length&&R[i][0]<=s;i++)r=R[i][1];return Math.max(0.25,Math.min(4,r));}
+  function nwRate(W,m){if(!W.warp)return 1;var s=((Math.floor(m)%W.SL)+W.SL)%W.SL,R=SONG.rate,r=R[0][1];for(var i=1;i<R.length&&R[i][0]<=s;i++)r=R[i][1];return Math.max(0.25,Math.min(4,curveAmt(r)));}
   // one frame of auto-zoom with a song: the music moves on, the walk follows it
   function nwAdvance(W,dz){var bzc=0.3*beatZc();if(songM===null||songZset===null||Math.abs(Zt-songZset)>1e-7)songM=nwInv(W,Zt/bzc);   // dragged or scrolled: pick the music up from there
     songM+=dz/bzc*nwRate(W,songM);Zt=nwW(W,songM)*bzc;songZset=Zt;}
@@ -3174,7 +3404,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function docked(){return DOCK.matches;}
   function setDock(){document.body.classList.toggle('dock',docked());if(cols)layout();}
   setDock();try{DOCK.addEventListener('change',setDock);}catch(e){DOCK.addListener(setDock);}
-  function pOpen(on,tab){
+  function pOpen(on,tab){   // (the old settings panel: it all lives in the studio now)
+    if(on){var sec={view:'view',shape:'scene',look:'look',sound:'audio',saved:'saves'}[tab||'look']||'look';STU.sec=sec;STU.q='';deskShow(true);if(typeof stuRail==='function')stuRail();deskBuild();return;}
+    if(!document.body.classList.contains('panel'))return;
     if(tab)pTab(tab);
     document.body.classList.toggle('panel',!!on);if(!on)document.body.classList.remove('tall');
     gear.setAttribute('aria-expanded',!!on);document.getElementById('fGear').setAttribute('aria-expanded',!!on);
@@ -3188,7 +3420,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   }
 
   gear.addEventListener('click',function(){pOpen(!document.body.classList.contains('panel'));});
-  document.getElementById('fGear').addEventListener('click',function(){pOpen(!document.body.classList.contains('panel'));});
+  document.getElementById('fGear').addEventListener('click',function(){var d=document.getElementById('desk');if(d.hidden)pOpen(true,'look');else deskShow(false);});
   document.getElementById('pX').addEventListener('click',function(){pOpen(false);});
   document.getElementById('tabView').addEventListener('click',function(){pTab('view');});
   document.getElementById('tabShape').addEventListener('click',function(){pTab('shape');});
@@ -3229,9 +3461,11 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     slider('lkStars','st','amount',0,4,0.05,'How many stars (0: none)',x);
     slider('lkStars','sb','brightness',0,2,0.05,'How bright the stars are',x);
     slider('lkStars','tw','twinkle',0,4,0.05,'How fast the stars twinkle (0: steady)',x);
+    slider('lkStars','sn','snowfall',0,3,0.05,'The stars fall like snow, drifting down the screen: how fast (0: they stay put in the sky)',x);
     slider('lkTone','br','brightness',0.3,2,0.01,'Brighter or darker colours',x);
     slider('lkTone','ct','contrast',0.3,2.5,0.01,'More or less difference between light and dark colours',x);
     slider('lkTone','gl','glow',0,1.5,0.01,'A soft glow of colour around the characters (0: none)',function(v){return v?(Math.round(v*100)/100)+'':'off';});
+    slider('lkTone','hd','hard colours',0,1,1,'Solid colours with no blends between them; on the stairs each step takes the next colour in turn',function(v){return v?'on':'off';});
     // presets
     PRESETS.forEach(function(pr){pr.host='lkPre';});CATS.forEach(function(pr){pr.host='lkThm';pr.tip='The Catppuccin '+pr[0].replace('catppuccin ','')+' colour theme';});THEMES.forEach(function(pr){pr.host='lkThm';pr.tip='The '+pr[0]+' colour theme';});
     PRESETS.concat(THEMES.slice(0,1),CATS,THEMES.slice(1)).forEach(function(pr){var b=document.createElement('button');b.textContent=pr[0];b.title=pr.tip||'Look: '+pr[0];
@@ -3244,7 +3478,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(st)return [0,1,2].map(function(i){return st[Math.floor(i*st.length/3)];});
     return [0,1,2].map(function(i){var T=6.2831853,u=i/3;return toHex(255*(0.55+0.42*Math.cos(T*u)),255*(0.50+0.38*Math.cos(T*(u+0.33))),255*(0.58+0.40*Math.cos(T*(u+0.67))));});
   }
-  function lkSame(a,b){return ['pal','bg','ch','st','sb','tw','sc','ss','br','ct','gl'].every(function(k){return a[k]===b[k];})&&(a.pal!=='custom'||a.c.join()===b.c.join())&&(a.ch!=='custom'||a.cht===b.cht);}
+  function lkSame(a,b){return ['pal','bg','ch','st','sb','tw','sc','ss','br','ct','gl','sn','hd'].every(function(k){return a[k]===b[k];})&&(a.pal!=='custom'||a.c.join()===b.c.join())&&(a.ch!=='custom'||a.cht===b.cht);}
   function lkShow(){                                                      // the tab shows the current look
     document.getElementById('lkPal').value=LOOK.pal;document.getElementById('lkCh').value=LOOK.ch;document.getElementById('lkSs').value=LOOK.ss;
     var sw=swatches();[0,1,2].forEach(function(i){document.getElementById('lkC'+i).value='#'+sw[i];});
@@ -3282,7 +3516,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   helpEl.addEventListener('click',function(){help(false);});
   (function(){var K=[['drag','orbit (Mandelbrot: move)'],['shift/right-drag','pan'],['scroll','zoom in / out'],['shift+scroll · W / S','move the camera closer / back'],
     ['A D · Q E','pan sideways · up and down'],['arrows','orbit'],['space','pause / play everything (spin, zoom, walkers, snow)'],['M','next fractal'],['R','reset view'],['L','lock the camera'],
-    ['T','staircase: turning camera'],['B','studio: every setting'],['P','preview on phones'],['C','record a clip'],['Ctrl/Cmd+P, / ','search anything, do anything'],['Ctrl/Cmd+Z','undo (Shift: redo)'],[',','settings'],['F','fullscreen'],['N','staircase: sound on / off'],['I','speed stats'],['?','this list'],['Esc','close / leave fullscreen']],dl=document.getElementById('helpList');
+    ['T','staircase: turning camera'],['B','studio: every setting'],['P','preview on phones'],['C','record a clip'],['Ctrl/Cmd+P, / ','search anything, do anything'],['Ctrl/Cmd+Z','undo (Shift: redo)'],[',','studio: the look'],['F','fullscreen'],['N','staircase: sound on / off'],['I','speed stats'],['?','this list'],['Esc','close / leave fullscreen']],dl=document.getElementById('helpList');
     K.forEach(function(k){var t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k[0];d.textContent=k[1];dl.appendChild(t);dl.appendChild(d);});})();
   function tog(id,get,set){var b=document.getElementById(id);b.addEventListener('click',function(){set(!get());b.setAttribute('aria-pressed',get());});return b;}
   var twistOn=false;                                     // staircase: turning camera, off by default
@@ -3380,7 +3614,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(e.key==='Escape'&&helpEl.classList.contains('on')){help(false);return;}
     if(e.key==='Escape'&&!document.getElementById('desk').hidden){deskShow(false);return;}
     if(e.key==='Escape'&&document.body.classList.contains('panel')){pOpen(false);return;}
-    if(e.key===','){pOpen(!document.body.classList.contains('panel'));return;}
+    if(e.key===','){var dd=document.getElementById('desk');if(dd.hidden)pOpen(true,'look');else deskShow(false);return;}
     if(e.key===' '){e.preventDefault();pauseAll();}            // space: pause / resume spin and zoom together
     if(e.key==='f'||e.key==='F')toggleFs();
     if(e.key==='Escape'&&imm)exitImm();
@@ -3801,7 +4035,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
      character codes, so any character survives the trip) */
   function lookHash(L){L=L||LOOK;
     var q=[];
-    ['pal','bg','ch','ss','sc','st','sb','tw','br','ct','gl'].forEach(function(k){if(L[k]!==undefined&&L[k]!==LOOK_DEF[k])q.push(k+':'+L[k]);});
+    ['pal','bg','ch','ss','sc','st','sb','tw','br','ct','gl','sn','hd'].forEach(function(k){if(L[k]!==undefined&&L[k]!==LOOK_DEF[k])q.push(k+':'+L[k]);});
     if(L.pal==='custom'&&L.c)q.push('c:'+L.c.join('.'));
     if(L.ch==='custom'&&L.cht)q.push('cht:'+Array.from(L.cht).map(function(c){return c.codePointAt(0).toString(16);}).join('.'));
     return q.join(',');
@@ -3848,34 +4082,34 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     var h=viewHash();if(h===shownHash)return;shownHash=h;
     try{history.replaceState(null,'',h);}catch(e){}
   },400);
-  addEventListener('hashchange',function(){if(location.hash!==shownHash)applyHash(location.hash);});
+  addEventListener('hashchange',function(){if(location.hash!==shownHash&&applyHash(location.hash))linkMark();});
   var inFrame=true;try{inFrame=window.top!==window;}catch(e){}
   /* ---- the studio: every setting side by side, in sections, searchable (the same settings as the panel) ----
      Staircase cards are laid out by hand; every other fractal (and anything not placed) gets cards by group,
      so new settings always show up somewhere. */
-  var STU={sec:null,q:'',changed:false},DESK=[
+  var STU={sec:null,q:'',changed:false,since:false,all:false,sig:''},DESK=[
     {sec:'scene',h:'steps',rows:['ring','width','depth']},
     {sec:'scene',h:'step style',pick:['sstyle','pkwhole'],rows:['pklen','pkd','pkh']},
     {sec:'scene',h:'pressing',pick:['kcurve'],rows:['keys','kspan','kbounce','kwig','kdamp']},
     {sec:'scene',h:'colour',rows:['bands','hue','sat']},
-    {sec:'scene',h:'light & shadow',rows:['light','lines','shadow','shoff','shtint','lwand','lcen','lcy']},
-    {sec:'climbers',h:'who climbs',pick:['clim'],rows:['dbw','dbh','dhd','dgap','dlit','shh','shw','shcap','shhole','shs']},
+    {sec:'scene',h:'light & shadow',pick:['lcen'],rows:['light','lines','shadow','shoff','shtint','lwand','lcy']},
+    {sec:'climbers',h:'who climbs',pick:['clim','ccol','chead'],rows:['cmin','chue','cdrift','cland','cphase','dbw','dbh','dhd','dgap','dlit','shh','shw','shcap','shhole','shs','bsz','bsq','bset','bcap','bshine']},
     {sec:'climbers',h:'walking',pick:['march'],rows:['pace','gap','gapsd','wob']},
     {sec:'climbers',h:'jumps & knocks',pick:['chain','midair'],rows:['jump','bump']},
     {sec:'sound',h:'mix',fad:[['vol','vol'],['sylevel','step'],['ntshake','shake'],['sdhop','land'],['crowd','crowd'],['ntroom','room'],['ntverb','verb']],rows:['feet','sddist']},
     {sec:'sound',h:'step sound',pick:['sytype']},
     {sec:'sound',h:'shake',k:1,rows:['sypitch','syring','sygrains','syspread','sydecay','syshine','sybody','sybodyf','syvar','syroom','sysweep','syrm','sycrush']},
     {sec:'sound',h:'space & output',rows:['sdpan','sdtone','sdvsize','crtone']},
-    {sec:'music',h:'song',song:true,pick:['ntcrowd','ntstrict','ntwarp','ntrest'],rows:['ntoct','ntstepd']},
+    {sec:'music',h:'song',song:true,pick:['ntcrowd','ntstrict','ntwarp','ntrest'],rows:['ntcurve','ntoct','ntstepd']},
     {sec:'music',h:'harmony & beat',k:2,pick:['ntharm','ntchord','ntgrid','ntlink','ntpoly'],rows:['nttempo','ntbar','ntkey']},
     {sec:'music',h:'notes',k:2,pick:['ntscale','ntstep','ntdir'],rows:['ntroot','ntlayers','ntvar']},
     {sec:'music',h:'tone',k:2,rows:['ntbright','ntodd','ntatk','ntdec','ntdet','ntvib','ntvibr','ntbell']}];
-  var CAM={sec:'camera',h:'camera',cam:true,btn:[['zin','auto-zoom'],['spin','auto-spin'],['lock','lock']],rng:[['zsp','zoom speed'],['spinr','spin speed'],['far','view distance'],['fsz','text size'],['wsp','scroll speed']]};
+  var CAM={sec:'view',h:'camera',cam:true,btn:[['zin','auto-zoom'],['spin','auto-spin'],['lock','lock']],rng:[['zsp','zoom speed'],['spinr','spin speed'],['far','view distance'],['fsz','text size'],['wsp','scroll speed']]};
   function studioCards(){var m=eng.mode,list=TWEAKS[m]||[],cards=[],placed={};
     if(m==='stairs'){DESK.forEach(function(c){cards.push(c);(c.rows||[]).concat(c.pick||[],(c.fad||[]).map(function(f){return f[0];})).forEach(function(k){placed[k]=1;});});}
     var bygroup={};list.forEach(function(t){if(placed[t[0]])return;var g=TW_GROUP[t[0]]||'shape';(bygroup[g]||(bygroup[g]=[])).push(t[0]);});
     for(var g in bygroup)cards.push({sec:m==='stairs'?(g==='sound'?'sound':/climb|walk|jump/.test(g)?'climbers':'scene'):g,h:m==='stairs'?'more '+g:g,rows:bygroup[g]});
-    cards.push(CAM);cards.push({sec:'saves',h:'save',saveNew:true});(typeof SVL!=='undefined'?SVL:[]).forEach(function(s){cards.push({sec:'saves',h:s.name,save:s});});return cards;}
+    cards.push({sec:'view',h:'fractal',box:'pick'});cards.push(CAM);cards.push({sec:'look',h:'look',box:'look'});cards.push({sec:'saves',h:'save',saveNew:true});(typeof SVL!=='undefined'?SVL:[]).forEach(function(s){cards.push({sec:'saves',h:s.name,save:s});});return cards;}
   function studioSecs(){var s=['all'];studioCards().forEach(function(c){if(s.indexOf(c.sec)<0)s.push(c.sec);});return s;}
   var deskPre={},BYP={};
   var NEU={sylevel:1,crowd:1,sdhop:1,feet:1,sdtone:1,sddist:1,crtone:1,pace:1,gap:1,jump:1,ntbright:1,syring:1,sypitch:1,sygrains:1,syspread:1,sydecay:1,sybodyf:1,sdvsize:1,ntroot:1,ntbar:1,ntatk:1,ntdec:1,ntvibr:1,ntlayers:1,ntkey:0,ntoct:0,sysweep:0};
@@ -3886,30 +4120,30 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       else{BYP[t[0]]=P[t[0]];deskSet(t[0],neutral(t));}show();});
     inp.addEventListener('input',function(){if(BYP.hasOwnProperty(t[0])){delete BYP[t[0]];show();}},true);   // moving it brings it back
     show();box.appendChild(b);return b;}
-  function bypReal(k,v){return BYP.hasOwnProperty(k)?BYP[k]:v;}
+  function bypReal(k,v){return BYP&&BYP.hasOwnProperty(k)?BYP[k]:v;}
   function twDef(k){var L=TWEAKS[eng.mode]||[];for(var i=0;i<L.length;i++)if(L[i][0]===k)return L[i];return null;}
   function sdLive(k){if(k==='sdtone')outTone();if(k==='crtone')crowdTone();}
-  function deskSet(k,v,quiet){var P=TP[eng.mode];P[k]=v;sdLive(k);
+  function deskSet(k,v,quiet){var P=TP[eng.mode];P[k]=v;sdLive(k);if(LINKBASE)stuFromSync();
     if(eng.mode==='stairs'&&/^(sytype|ntshake)$/.test(k))sndKind();
     if(eng.mode!=='stairs'||!/^(sy|nt|sd|cr|feet|crowd)/.test(k)||/^(sytype|nttempo|ntgrid|ntlink)$/.test(k))twApply();
     if(/^(sy|nt|sd)/.test(k)&&!quiet&&eng.mode==='stairs')synPreview();}
-  function deskRow(t,box){var P=TP[eng.mode],r=document.createElement('div');r.className='row';r.title=t[6];
+  function deskRow(t,box){var P=TP[eng.mode],r=document.createElement('div');r.className='row';r.title=t[6];r.dataset.k=t[0];
     r.innerHTML='<span></span><input type="range"><output></output>';var nm=r.children[0],inp=r.children[1],out=r.children[2];nm.textContent=t[1];
     inp.min=t[2];inp.max=t[3];inp.step=t[4];inp.value=bypReal(t[0],P[t[0]]);out.textContent=twFmt(t,inp.value);
-    function mk(){nm.classList.toggle('mod',Math.abs(bypReal(t[0],P[t[0]])-t[5])>1e-9);}mk();
+    function mk(){nm.classList.toggle('mod',Math.abs(bypReal(t[0],P[t[0]])-t[5])>1e-9);nm.classList.toggle('mine',linkChanged(t[0]));}mk();
     inp.addEventListener('input',function(){deskSet(t[0],+inp.value);out.textContent=twFmt(t,inp.value);mk();});
     nm.addEventListener('dblclick',function(){inp.value=t[5];inp.dispatchEvent(new Event('input'));});byBtn(t,r,r,inp,out);box.appendChild(r);}
-  function deskPick(t,box){var P=TP[eng.mode],w=document.createElement('div');w.className='pick';w.title=t[6];
+  function deskPick(t,box){var P=TP[eng.mode],w=document.createElement('div');w.className='pick';w.title=t[6];w.dataset.k=t[0];
     var nm=document.createElement('span');nm.textContent=t[1];w.appendChild(nm);var bx=document.createElement('div');w.appendChild(bx);
-    function draw(){bx.innerHTML='';nm.classList.toggle('mod',Math.abs(P[t[0]]-t[5])>1e-9);
+    function draw(){bx.innerHTML='';nm.classList.toggle('mod',Math.abs(P[t[0]]-t[5])>1e-9);nm.classList.toggle('mine',linkChanged(t[0]));
       for(var v=t[2];v<=t[3]+1e-9;v+=t[4]){(function(v){var b=document.createElement('button'),lb=twFmt(t,v);if(t[2]===0&&t[3]===1&&t[4]===1&&/^[\d.]+$/.test(lb))lb=v?'on':'off';b.textContent=lb;b.classList.toggle('on',Math.round(P[t[0]])===Math.round(v));
-        b.addEventListener('click',function(){deskSet(t[0],v);if(t[0]==='sytype'||t[0]==='ntharm')deskBuild();else draw();});bx.appendChild(b);})(v);}}
+        b.addEventListener('click',function(){deskSet(t[0],v);if(t[0]==='sytype'||t[0]==='ntharm'||idleSig()!==STU.sig)deskBuild();else draw();});bx.appendChild(b);})(v);}}
     draw();nm.addEventListener('dblclick',function(){deskSet(t[0],t[5]);draw();});box.appendChild(w);}
   function deskFader(k,label,box){var P=TP[eng.mode],t=k==='vol'?['vol',label,0,1,0.01,SND_DEF,'Overall volume']:twDef(k);if(!t)return;
-    var f=document.createElement('div');f.className='fd';f.title=(k==='vol'?'volume':t[1])+': '+t[6];f.innerHTML='<output></output><input type="range"><span></span>';
+    var f=document.createElement('div');f.className='fd';f.dataset.k=k;f.title=(k==='vol'?'volume':t[1])+': '+t[6];f.innerHTML='<output></output><input type="range"><span></span>';
     var out=f.children[0],inp=f.children[1],nm=f.children[2];nm.textContent=label;inp.min=t[2];inp.max=t[3];inp.step=t[4];
     var get=function(){return k==='vol'?sndVol:bypReal(k,P[k]);},fmt=function(v){return k==='vol'?Math.round(v*100)+'%':twFmt(t,v);};
-    inp.value=get();out.textContent=fmt(get());var mk=function(){nm.classList.toggle('mod',Math.abs(get()-t[5])>1e-9);};mk();
+    inp.value=get();out.textContent=fmt(get());var mk=function(){nm.classList.toggle('mod',Math.abs(get()-t[5])>1e-9);nm.classList.toggle('mine',linkChanged(t[0]));};mk();
     inp.addEventListener('input',function(){if(k==='vol'){sndEl.value=inp.value;setSnd(inp.value);audioOn();}else deskSet(k,+inp.value,true);out.textContent=fmt(inp.value);mk();});
     nm.addEventListener('dblclick',function(){inp.value=t[5];inp.dispatchEvent(new Event('input'));});if(k!=='vol')byBtn(t,f,f,inp,out);box.appendChild(f);}
   function deskPresets(box,list,keys,kind){var s=document.createElement('select');s.setAttribute('aria-label',kind===2?'Note presets':'Shake presets');
@@ -3922,13 +4156,119 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       else{if(Math.round(P.sytype)!==2||!(P.ntshake>0))P.sytype=1;keys.forEach(function(k,j){P[k]=pr[2][j]||0;});}
       sndKind();twApply();synPreview(true);deskBuild();});
     box.appendChild(s);}
-  var CLIMROW={shh:0,shw:0,shcap:0,shhole:0,shs:0,dbw:1,dbh:1,dhd:1,dgap:1,dlit:1};   // who-climbs rows that only matter for shakers (0) or dudes (1)
   function cardKeys(c){return (c.rows||[]).concat(c.pick||[],(c.fad||[]).map(function(f){return f[0];})).filter(function(k){return k!=='vol';});}
-  function stuReset(keys,song){var m=eng.mode,P=TP[m],n=0;BYP={};keys.forEach(function(k){var t=twDef(k);if(t&&P[k]!==t[5]){P[k]=t[5];n++;}});
+  /* opened from a link: the link's settings are the starting point. The studio marks what you changed since (names in yellow),
+     can show only that, and a card's reset goes back to the link. Kept for this tab (survives a reload); another link
+     replaces it; loading your own save or × forgets it. */
+  var LBK='fractals-linkbase',LINKBASE=null;try{LINKBASE=JSON.parse(sessionStorage.getItem(LBK)||'null');}catch(e){}
+  function linkOn(){return !!(LINKBASE&&LINKBASE.mode===eng.mode&&TP[eng.mode]);}
+  function linkChanged(k){if(!linkOn()||!(k in LINKBASE.tp))return false;return Math.abs(bypReal(k,TP[eng.mode][k])-LINKBASE.tp[k])>1e-9;}
+  function linkMark(){if(NESTED||PVMODE)return;var m=eng.mode,tp={};if(!TP[m])return;for(var k in TP[m])if(typeof TP[m][k]==='number')tp[k]=TP[m][k];
+    LINKBASE={mode:m,tp:tp,song:m==='stairs'&&SONG?SONG.id:null};try{sessionStorage.setItem(LBK,JSON.stringify(LINKBASE));}catch(e){}stuFromSync();}
+  function linkForget(){LINKBASE=null;STU.since=false;try{sessionStorage.removeItem(LBK);}catch(e){}stuFromSync();}
+  function stuFromSync(){var f=document.getElementById('stuFrom'),b=document.getElementById('stuSince');if(!f)return;var on=linkOn();f.hidden=!on;b.hidden=!on;
+    if(!on){STU.since=false;b.classList.remove('on');return;}var n=(TWEAKS[eng.mode]||[]).filter(function(t){return linkChanged(t[0]);}).length;
+    if(!n){f.hidden=true;b.hidden=true;STU.since=false;b.classList.remove('on');return;}   // nothing changed since the link: no strip, no filter (they'd only take room)
+    f.firstChild.textContent='opened from a link · '+(n?n+' setting'+(n>1?'s':'')+' changed since (their names in yellow)':'nothing changed yet');b.classList.toggle('on',STU.since);}
+  function linkBack(){if(!linkOn())return;var m=eng.mode,P=TP[m],n=0;BYP={};for(var k in LINKBASE.tp)if(k in P&&P[k]!==LINKBASE.tp[k]){P[k]=LINKBASE.tp[k];n++;}
+    if(m==='stairs'&&(SONG?SONG.id:null)!==LINKBASE.song){var sg=LINKBASE.song?songFind(LINKBASE.song):null;songSet(sg,true);n++;}
+    if(m==='stairs'){sndKind();outTone();crowdTone();}twApply();twBuild();deskBuild();flash(n?'back to the link ('+n+' setting'+(n>1?'s':'')+')':'already as the link had it',1600);}
+  function stuReset(keys,song){var m=eng.mode,P=TP[m],n=0;BYP={};
+    if(linkOn()){keys.forEach(function(k){if(k in LINKBASE.tp&&P[k]!==LINKBASE.tp[k]){P[k]=LINKBASE.tp[k];n++;}});
+      if(m==='stairs'){sndKind();outTone();crowdTone();}twApply();twBuild();deskBuild();flash(n?'back to the link: '+n+' setting'+(n>1?'s':''):'already as the link had it',1400);return;}
+    keys.forEach(function(k){var t=twDef(k);if(t&&P[k]!==t[5]){P[k]=t[5];n++;}});
     if(song&&m==='stairs'&&SONG){songSet(null,true);n++;}
     if(m==='stairs'){sndKind();outTone();crowdTone();}twApply();twBuild();deskBuild();flash(n?'reset '+n+' setting'+(n>1?'s':'')+' to default':'already at the defaults',1400);}
+
+  /* ---- which settings do nothing right now, and why ----
+     One table for every fractal: [settings, idle when..., why (plain words), the setting that causes it, a value that
+     brings them back]. The first rule that matches a setting wins, so the deepest cause goes first. The studio hides
+     idle settings (show all brings them back, greyed with the reason); nothing is reset. Rules read the real values
+     (a slider switched off with its toggle still counts as on), so comparing never makes settings jump around. */
+  var IDLE={stairs:[
+    [['gapsd','pace','jump','bump','wob','march','chain','midair','shadow','shoff','shtint','clim','shh','shw','shcap','shhole','shs','dbw','dbh','dhd','dgap','dlit','bsz','bsq','bset','bcap','bshine','keys','kbounce','kcurve','kspan','kwig','kdamp','feet','crowd','crtone','sdhop','ntcrowd','ccol','chue','chead','cdrift','cland','cmin','cphase'],
+      function(v){return !(v('gap')>0);},'nobody climbs (spacing is 0)','gap',5.9],
+    [TWEAKS.stairs.map(function(t){return t[0];}).filter(function(k){return /^(sy|nt|sd)/.test(k);}),function(v){return !(v('gap')>0);},'nobody climbs, so there are no footsteps to hear','gap',5.9],
+    [['gap','gapsd','pace','jump','bump','wob','march','chain','midair','sdhop'],
+      function(v,X){return X.perNote;},'a climber per note decides who walks, and when','ntcrowd',0],
+    [['gapsd'],function(v,X){return X.link;},'walking to the beat keeps the spacing even','ntlink',0],
+    [['gapsd','wob','bump'],function(v){return v('march')>0.5;},'in step makes everyone walk the same, evenly spaced','march',0],
+    [['wob','bump'],function(v,X){return X.link;},'walking to the beat keeps everyone at one pace, so nobody catches up','ntlink',0],
+    [['march'],function(v,X){return X.link;},'walking to the beat already keeps everyone in step','ntlink',0],
+    [['wob'],function(v){return !(v('bump')>0);},'bumping is off','bump',1],
+    [['bump'],function(v){return !(v('wob')>0);},'speed wobble is 0, so nobody catches up to bump','wob',1],
+    [['chain','midair','sdhop'],function(v,X){return !(v('jump')>0)&&!X.bumps;},'nobody falls (no jumpers, and nobody gets bumped)','jump',1],
+    [['sdhop'],function(v,X){return X.link;},'walking to the beat, only the steps make sound','ntlink',0],
+    [['shoff','shtint'],function(v){return !(v('shadow')>0);},'shadows are off','shadow',0.3],
+    [['cdrift'],function(v){var m=Math.round(v('ccol'));return m===0||m===3;},function(v){return Math.round(v('ccol'))===0?'the climbers are white':'they take their step\u2019s colour, which already changes as they go';},'ccol',1],
+    [['cland','cphase'],function(v){return Math.round(v('ccol'))!==3;},'climber colour isn\u2019t their step','ccol',3],
+    [['chue'],function(v){return Math.round(v('ccol'))!==2;},'climber colour isn\u2019t one colour','ccol',2],
+    [['chead'],function(v){return Math.round(v('ccol'))===0||Math.round(v('clim'))!==1;},function(v){return Math.round(v('clim'))!==1?'only dudes have heads':'the climbers are white';},function(v){return Math.round(v('clim'))!==1?'clim':'ccol';},function(v){return Math.round(v('clim'))!==1?1:1;}],
+    [['shh','shw','shcap','shhole','shs'],function(v){return Math.round(v('clim'))!==0;},function(v){return 'the climbers are '+['salt shakers','dudes','candy canes','baubles','elves'][Math.round(v('clim'))];},'clim',0],
+    [['bsz','bsq','bset','bcap','bshine'],function(v){return Math.round(v('clim'))!==3;},function(v){return 'the climbers are '+['salt shakers','dudes','candy canes','baubles','elves'][Math.round(v('clim'))];},'clim',3],
+    [['bset'],function(v){return Math.round(v('ccol'))>=2;},function(v){return Math.round(v('ccol'))===2?'the climbers are one colour':'the climbers take their step\u2019s colour';},'ccol',1],
+    [['dbw','dbh','dhd','dgap','dlit'],function(v){return Math.round(v('clim'))!==1;},function(v){return 'the climbers are '+['salt shakers','dudes','candy canes','baubles','elves'][Math.round(v('clim'))];},'clim',1],
+    [['pklen','pkwhole','pkd','pkh'],function(v){var s=Math.round(v('sstyle'));return s!==1&&s!==2;},'the step style isn’t piano keys','sstyle',1],
+    [['kbounce','kcurve','kspan','kwig','kdamp'],function(v){return !(v('keys')>0);},'pressing the steps is off','keys',1],
+    [['kwig','kdamp'],function(v){return !(v('kbounce')>0);},'key bounce is 0','kbounce',0.35],
+    [['lwand','light'],function(v){return v('lcen')>0.5;},'the light is in the middle','lcen',0],
+    [['lcy'],function(v){return !(v('lcen')>0.5);},'the light isn’t in the middle','lcen',1],
+    // sound
+    [['crowd','crtone'],function(v){return v('feet')>10.5;},'every shaker in view is heard on its own, so there is no crowd','feet',4],
+    [['crtone'],function(v){return !(v('crowd')>0);},'crowd rustle is 0','crowd',0.15],
+    [['sypitch','syring','sygrains','syspread','sydecay','syshine','sybody','sybodyf','syvar','syroom','sysweep','syrm','sycrush'],
+      function(v,X){return X.kind===0||(X.kind===2&&!(v('ntshake')>0));},function(v,X){return X.kind===0?'the step sound is the maracas recording':'shake on top is 0';},
+      function(v,X){return X.kind===0?'sytype':'ntshake';},function(v,X){return X.kind===0?1:0.5;}],
+    [['sybodyf'],function(v){return !(v('sybody')>0);},'body is 0','sybody',0.3],
+    [['ntscale','ntstep','ntroot','ntlayers','ntbright','ntodd','ntatk','ntdec','ntdet','ntvib','ntvibr','ntbell','ntchord','ntvar','ntdir','ntroom','ntharm','ntbar','ntkey','ntoct','ntstrict','ntwarp','nttempo','ntgrid','ntlink','ntpoly','ntverb','ntshake','sdvsize','ntrest','ntstepd','ntcrowd','ntcurve'],
+      function(v,X){return X.kind!==2;},function(v,X){return 'the step sound is '+(X.kind===0?'the maracas recording':'the salt shake')+', not notes';},'sytype',2],
+    [['ntscale','ntstep','ntroot','ntlayers','ntchord','ntvar','ntdir','ntharm','ntbar','ntpoly'],function(v,X){return X.songOn;},'a song is playing, and it picks the notes','song',null],
+    [['ntstrict','ntwarp','ntrest','ntstepd','ntcrowd','ntcurve'],function(v,X){return !X.song;},'no song is playing','song',null],
+    [['ntstrict','ntwarp','ntrest','ntstepd','ntcrowd','ntcurve'],function(v,X){return !X.link;},'songs play only when walking to the beat','ntlink',1],
+    [['ntwarp','ntcurve'],function(v,X){return !(X.song&&X.song.rate);},'this song keeps one tempo','song',null],
+    [['ntcurve'],function(v){return !(v('ntwarp')>0.5);},'walk with the tempo is off','ntwarp',1],
+    [['ntstepd'],function(v){return !(v('ntrest')>0.5);},'wait on rests is off','ntrest',1],
+    [['ntbar'],function(v){return !(v('ntharm')>0);},'harmony is off','ntharm',1],
+    [['ntscale'],function(v){return v('ntharm')>0;},'harmony picks the notes from its chords','ntharm',0],
+    [['ntvibr'],function(v){return !(v('ntvib')>0);},'vibrato is 0','ntvib',20],
+    [['ntgrid','ntlink'],function(v){return !(v('nttempo')>0);},'the beat is off','nttempo',120],
+    [['sdvsize'],function(v){return !(v('ntverb')>0);},'reverb is 0','ntverb',0.6]
+  ],vortex:[
+    [['bloom','btwist','btilt'],function(v){return !(v('arms')>0);},'there are no blooms (blooms is 0)','arms',1],
+    [['btwist','btilt','arms'],function(v){return !(v('bloom')>0);},'bloom size is 0','bloom',0.45]
+  ],tree:[
+    [['fine'],function(){return rows<=55;},'the text is big (55 rows or fewer), so the snow is already coarse','text size',null],
+    [['hue'],function(v){return v('xmas')>0.5;},'christmas colours are on','xmas',0],
+    [['tw','th','tin'],function(v){return Math.round(v('pot'))!==3;},'the base isn\u2019t a wooden trunk','pot',3],
+    [['rpat','rfr','rgold'],function(v){return !(v('rug')>0);},'there is no rug','rug',1],
+    [['sray','sthk','score','sspin','szoom','sdet'],function(v){return !(v('star')>0);},'there is no star','star',0.15],
+    [['fall','wind','sway','flake','fine'],function(v){return !(v('snow')>0);},'there is no snow','snow',2],
+    [['fine'],function(){return rows>0&&rows<=55;},'the text is too big for it (it shows at small text sizes)','',null]
+  ]};
+  function idleCtx(m){var P=TP[m]||{},v=function(k){return bypReal(k,P[k]);},X={};
+    if(m==='stairs'){X.kind=Math.round(v('sytype'));X.link=beatZc()>0;X.song=X.kind===2?SONG:null;X.songOn=!!(X.song&&X.link);
+      X.perNote=!!(X.songOn&&v('ntcrowd')>0.5&&v('gap')>0);X.bumps=v('bump')>0&&v('wob')>0&&!(v('march')>0.5)&&!X.link&&!X.perNote;}
+    return {v:v,X:X};}
+  // why setting k does nothing now: {why, by, fix} or null
+  function idleWhy(k,m){if(typeof IDLE==='undefined'||!IDLE||!eng)return null;m=m||eng.mode;var R=IDLE[m];if(!R||!TP[m])return null;var c=idleCtx(m);
+    var val=function(x){return typeof x==='function'?x(c.v,c.X):x;};
+    for(var i=0;i<R.length;i++){var r=R[i];if(r[0].indexOf(k)<0||!r[1](c.v,c.X))continue;return {why:val(r[2]),by:val(r[3]),fix:val(r[4])};}
+    return null;}
+  function idleSig(){if(!eng)return '';var L=TWEAKS[eng.mode]||[];return eng.mode+':'+L.filter(function(t){return !!idleWhy(t[0]);}).map(function(t){return t[0];}).join(',');}
+  function idleLabel(k){if(k==='song')return 'song';var t=twDef(k);return t?t[1]:k;}
+  function idleVal(t,v){var lb=twFmt(t,v);return t[2]===0&&t[3]===1&&t[4]===1&&/^[\d.]+$/.test(lb)?(v?'on':'off'):lb;}
+  function idleGroup(list){var grp={},order=[];list.forEach(function(x){var g=x[1].by||x[1].why;if(!grp[g]){grp[g]={w:x[1],whys:[],names:[],hidden:0,n:0};order.push(g);}var G=grp[g];G.n++;G.names.push(x[0][1]);if(G.whys.indexOf(x[1].why)<0)G.whys.push(x[1].why);if(x[2])G.hidden++;});
+    return order.map(function(g){var G=grp[g],t=twDef(G.w.by);G.why=G.whys.length>1&&t?idleLabel(G.w.by)+' is '+idleVal(t,bypReal(G.w.by,TP[eng.mode][G.w.by])):G.whys[0];return G;});}
+  function idleFixLabel(w){if(w.by==='song')return w.fix===null&&/^a song is playing/.test(w.why)?'stop the song':null;var t=twDef(w.by);if(!t||w.fix===null||w.fix===undefined)return null;return idleLabel(w.by)+': '+idleVal(t,w.fix);}
+  function idleFix(w){if(w.by==='song'){songSet(null,true);}else{deskSet(w.by,w.fix,true);if(w.by==='sytype'||w.by==='ntshake')sndKind();twApply();twBuild();}deskBuild();
+    flash(w.by==='song'?'song stopped':idleLabel(w.by)+' → '+idleVal(twDef(w.by),w.fix),1400);}
+  // take you to the setting that causes it (switching section if needed), and flash it
+  function idleJump(by){var find=function(){if(by==='song'){var cs=[].slice.call(document.querySelectorAll('#deskBody .card')).filter(function(c){var h=c.querySelector('h5');return h&&h.firstChild&&h.firstChild.textContent==='song';})[0];return cs;}
+      return document.querySelector('#deskBody [data-k="'+by+'"]');};
+    var el=find();if(!el){var cs2=studioCards().filter(function(c){return by==='song'?c.song:cardKeys(c).indexOf(by)>=0;})[0];if(cs2){STU.sec=cs2.sec;STU.q='';var q=document.getElementById('stuQ');if(q)q.value='';}deskBuild();el=find();}
+    if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
   function stuMatch(t){var q=STU.q;return !q||(t[1]+' '+t[6]+' '+t[0]).toLowerCase().indexOf(q)>=0;}
-  function stuShowT(t){var P=TP[eng.mode];if(!t||!stuMatch(t))return false;if(STU.changed&&Math.abs(bypReal(t[0],P[t[0]])-t[5])<1e-9)return false;return true;}
+  function stuShowT(t){var P=TP[eng.mode];if(!t||!stuMatch(t))return false;if(STU.changed&&Math.abs(bypReal(t[0],P[t[0]])-t[5])<1e-9)return false;if(STU.since&&!linkChanged(t[0]))return false;return true;}
   var SECPARENT={sound:'audio',music:'audio'};   // nested sections: a parent shows all of its children
   function stuInSec(c){return STU.sec==='all'||c.sec===STU.sec||SECPARENT[c.sec]===STU.sec;}
   function stuRail(){var r=document.getElementById('stuSecs');if(!r)return;r.innerHTML='';var secs=studioSecs(),valid=secs.slice();secs.forEach(function(s){if(SECPARENT[s]&&valid.indexOf(SECPARENT[s])<0)valid.push(SECPARENT[s]);});
@@ -3940,11 +4280,17 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(!par){r.appendChild(mk(s));return;}
       var g=groups[par];if(!g){g=groups[par]=document.createElement('span');g.className='sgrp';g.appendChild(mk(par,par,'sgh'));r.appendChild(g);}
       g.appendChild(mk(s));});
-  }   // picking a section ends a search
+  stuRailShow();stuFade();}   // picking a section ends a search
+  function stuRailShow(){var r=document.getElementById('stuSecs');if(!r||r.scrollWidth<=r.clientWidth+2)return;var on=r.querySelector('button.on');if(!on)return;   // phones: keep the open section's tab in view
+    var a=on.offsetLeft-r.offsetLeft,b2=a+on.offsetWidth;if(a<r.scrollLeft||b2>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,a-r.clientWidth/2+on.offsetWidth/2);stuFade();}
+  try{if(matchMedia('(max-width:640px)').matches)document.getElementById('stuQ').placeholder='search…';}catch(e){}
+  (function(){var mb=document.getElementById('stuMore');if(mb)mb.addEventListener('click',function(){var t=document.querySelector('#desk .dtools'),o=t.classList.toggle('open');mb.classList.toggle('on',o);mb.textContent=o?'less':'more';mb.setAttribute('aria-expanded',o);});})();   // phones: the less-used tools behind one button, not a sideways scroll
+  function stuFade(){['stuSecs'].map(function(i){return document.getElementById(i);}).concat([document.querySelector('#desk .dtools')]).forEach(function(el){if(el)el.classList.toggle('fr',el.scrollLeft+el.clientWidth<el.scrollWidth-3);});}   // fade the right edge only while there is more to scroll to
+  (function(){var s=document.getElementById('stuSecs'),t=document.querySelector('#desk .dtools');[s,t].forEach(function(el){if(el)el.addEventListener('scroll',stuFade,{passive:true});});addEventListener('resize',stuFade);})();
   /* rebuilding the studio keeps your place: the card you just touched (or else the top visible one) stays exactly where it was on screen */
   var deskTouch=null;document.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest('#deskBody .card');deskTouch=c?{key:deskCardKey(c),t:performance.now()}:null;},true);
   function deskCardKey(c){var h=c.querySelector('h5');var k=(c.dataset.sec||'')+'|'+(h&&h.firstChild?h.firstChild.textContent:''),n=0,x=c;while((x=x.previousElementSibling))if(x.classList.contains('card')&&x.dataset.sec===c.dataset.sec&&x.querySelector('h5')&&x.querySelector('h5').firstChild&&h&&h.firstChild&&x.querySelector('h5').firstChild.textContent===h.firstChild.textContent)n++;return k+'|'+n;}   // section, title (and which one, if two share a title)
-  function deskBuild(){var body=document.getElementById('deskBody');if(!body)return deskBuild0();
+  function deskBuild(){stuFromSync();var body=document.getElementById('deskBody');if(!body)return deskBuild0();
     var st=body.scrollTop,top=body.getBoundingClientRect().top,cards=[].slice.call(body.querySelectorAll('.card')),anc=null;
     if(deskTouch&&performance.now()-deskTouch.t<4000)cards.some(function(c){if(deskCardKey(c)===deskTouch.key){anc=c;return true;}});
     if(!anc)cards.some(function(c){if(c.getBoundingClientRect().bottom>top+4){anc=c;return true;}});
@@ -3953,8 +4299,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     body.scrollTop=st;
     if(key){var n=[].slice.call(body.querySelectorAll('.card')).filter(function(c){return deskCardKey(c)===key;})[0];
       if(n)body.scrollTop+=n.getBoundingClientRect().top-top-off;}}
-  function deskBuild0(){var body=document.getElementById('deskBody');if(!body)return;var P=TP[eng.mode]||{},stairs=eng.mode==='stairs',kd=stairs?Math.round(P.sytype):-1;body.innerHTML='';stuRail();
-    var searching=!!STU.q||STU.changed,cardsAll=studioCards().filter(function(c){return STU.q||stuInSec(c);});if(!STU.sec)STU.sec='all';   // a search looks everywhere
+  function deskBuild0(){var body=document.getElementById('deskBody');if(!body)return;pboxPark();var P=TP[eng.mode]||{},stairs=eng.mode==='stairs',kd=stairs?Math.round(P.sytype):-1;body.innerHTML='';stuRail();
+    var searching=!!STU.q||STU.changed||STU.since,cardsAll=studioCards().filter(function(c){return STU.q||stuInSec(c);});if(!STU.sec)STU.sec='all';   // a search looks everywhere
     var nc=Math.max(1,Math.min(Math.max(1,cardsAll.length),Math.floor((body.clientWidth||innerWidth)/232))),cols=[];   // fill the width: as many columns as fit
     var pre=document.createElement('div');pre.className='dpre';body.appendChild(pre);
     function preRow(label,list,keys,kind,grp){var r=document.createElement('div');r.className='pg';var lb=document.createElement('i');lb.textContent=label;r.appendChild(lb);
@@ -3969,13 +4315,17 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(!stairs||searching||!(STU.sec==='all'||STU.sec==='sound'||STU.sec==='audio')){}
     else if(kd===1||(kd===2&&P.ntshake>0)){preRow('shakes',SYPRE,SYK,1,0);preRow('weird shakes',SYPRE,SYK,1,1);}
     if(stairs&&!searching&&(STU.sec==='all'||STU.sec==='music'||STU.sec==='audio')&&kd===2){preRow('notes',NTPRE,NTK,2,0);preRow('weird notes',NTPRE,NTK,2,1);preRow('harmony & beat',NTPRE,NTK,2,2);}
+    if(stairs&&!searching&&!(sndVol>0)&&(STU.sec==='all'||STU.sec==='audio'||STU.sec==='sound'||STU.sec==='music')){   // sound off: say so once, keep the sliders
+      var so=document.createElement('div');so.className='idlen sndoff';var st0=document.createElement('span');st0.textContent='sound is off: the sound and music settings change nothing until you turn it on';so.appendChild(st0);
+      var sb0=document.createElement('button');sb0.textContent='turn on';sb0.addEventListener('click',function(){if(typeof sndToggle==='function')sndToggle();deskBuild();});so.appendChild(sb0);pre.appendChild(so);}
     if(!pre.children.length)pre.remove();
     for(var ci=0;ci<nc;ci++){var cd=document.createElement('div');cd.className='dcol';body.appendChild(cd);cols.push(cd);}
-    cardsAll.forEach(function(c){var card=document.createElement('div');card.className='card';card.dataset.sec=c.sec;var shown=0;
-      if(c.k===2&&kd!==2)card.classList.add('dim');if(c.k===1&&!(kd===1||(kd===2&&P.ntshake>0)))card.classList.add('dim');
+    var showIdle=STU.all||searching;STU.sig=idleSig();
+    cardsAll.forEach(function(c){var card=document.createElement('div');card.className='card';card.dataset.sec=c.sec;var shown=0,hid=[],greyed=[];
+      function gate(t,add,box){var w=idleWhy(t[0]);if(w&&!showIdle){hid.push([t,w]);return;}add();if(w){var el=box.lastChild;if(el){el.classList.add('idle');el.title=t[1]+' does nothing now: '+w.why+'. '+(t[6]||'');}greyed.push([t,w]);}shown++;}
       var h=document.createElement('h5');h.textContent=c.h;card.appendChild(h);
-      if(!c.cam){var ck=cardKeys(c),chg=ck.some(function(k){var t=twDef(k);return t&&Math.abs(bypReal(k,P[k])-t[5])>1e-9;})||(c.song&&!!SONG);
-        if(chg){var rl=document.createElement('button');rl.className='rst';rl.textContent='reset';rl.title='Put this card\u2019s settings back to their defaults';
+      if(!c.cam){var ck=cardKeys(c),lb=linkOn(),chg=lb?ck.some(linkChanged):ck.some(function(k){var t=twDef(k);return t&&Math.abs(bypReal(k,P[k])-t[5])>1e-9;})||(c.song&&!!SONG);
+        if(chg){var rl=document.createElement('button');rl.className='rst';rl.textContent=lb?'undo mine':'reset';rl.title=lb?'Put this card\u2019s settings back to how the link had them':'Put this card\u2019s settings back to their defaults';
           rl.addEventListener('click',function(){stuReset(ck,c.song);});h.appendChild(rl);}}
       if(c.song&&!searching){shown++;var sw=document.createElement('div');sw.className='pick';var sbx=document.createElement('div');sw.appendChild(sbx);
         var off=document.createElement('button');off.textContent='off';off.title='No song: the steps walk the scale or the harmony';off.classList.toggle('on',!SONG);
@@ -3994,16 +4344,14 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
           catch(er){flash('could not read that MIDI file: '+er.message,2600);}};rd.readAsArrayBuffer(f);});
         sbx.appendChild(im);card.appendChild(fi);card.appendChild(sw);
         if(SONG&&SONG.mine){var ms=songFind(SONG.id)||SONG,ln=document.createElement('div');ln.className='svnt';
-          ln.textContent=ms.pk?'Shared links carry this song ('+(ms.pk.length/1000).toFixed(1)+' KB of link)'+(ms.pkNote?'; '+ms.pkNote+', so send the song file for all of it':'')+'.':'Packing this song for links…';card.appendChild(ln);
-          var sf=document.createElement('div');sf.className='svnw';sf.innerHTML='<button>send song file</button>';sf.firstChild.title='The song as a small file, for when a long link gets cut: they open it with import MIDI…';
-          sf.firstChild.addEventListener('click',function(){songFile(ms);});card.appendChild(sf);}}
+          ln.textContent=ms.pkBig?'This song is too long to fit in a link, so it can\u2019t be shared.':ms.pk?'Shared links carry this song'+(ms.pkNote?' (its tune: the full song is too long for a link)':'')+'.':'Packing this song for links…';card.appendChild(ln);}}
       if(c.saveNew&&!searching){shown++;var sn=document.createElement('div');sn.className='svnw';sn.innerHTML='<input type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="name (optional)" aria-label="Name for this save"><button>save now</button>';
         var si=sn.firstChild,sb=sn.lastChild;si.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){svAdd(si.value);si.value='';deskBuild();}});
         sb.addEventListener('click',function(){svAdd(si.value);si.value='';deskBuild();});card.appendChild(sn);
         var io=document.createElement('div');io.className='svnw';io.innerHTML='<button>export all</button><button>import</button>';
         io.children[0].addEventListener('click',function(){document.getElementById('svExp').click();});io.children[1].addEventListener('click',function(){document.getElementById('svImp').click();});card.appendChild(io);
         var nt=document.createElement('div');nt.className='svnt';nt.textContent=SVL.length?SVL.length+' saved on this device':'Nothing saved yet.';card.appendChild(nt);}
-      if(c.save&&(!STU.q||c.save.name.toLowerCase().indexOf(STU.q)>=0)&&!STU.changed){shown++;var s=c.save;   // one saved setup
+      if(c.save&&(!STU.q||c.save.name.toLowerCase().indexOf(STU.q)>=0)&&!STU.changed&&!STU.since){shown++;var s=c.save;   // one saved setup
         var pv=document.createElement('div');pv.className='svpv'+(SVP&&SVP.id===s.id?' on':'');pv.title=SVP&&SVP.id===s.id?'Playing: tap to go back to how it was':'Hover for a live preview (picture and sound); click to switch to it (click again to go back)';
         if(s.th){var im=new Image();im.src=s.th;im.alt='';pv.appendChild(im);}else{var ph=document.createElement('span');ph.textContent='no preview yet: play it once';pv.appendChild(ph);}
         var pb=document.createElement('b');pb.textContent=SVP&&SVP.id===s.id?'■ back':'hover: live · click: try';pv.appendChild(pb);
@@ -4019,20 +4367,28 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
         var dl=bb.children[3],dt=null;dl.addEventListener('click',function(){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='sure?';clearTimeout(dt);dt=setTimeout(function(){dl.classList.remove('sure');dl.textContent='delete';},2500);return;}
           SVL.splice(SVL.indexOf(s),1);svStore();svShow();deskBuild();});
         card.appendChild(bb);}
+      if(c.box){var bx=PBOX[c.box];if(bx&&!STU.changed&&!STU.since&&(!STU.q||bx.textContent.toLowerCase().indexOf(STU.q)>=0)){card.appendChild(bx);shown++;}}   // panel parts, moved in whole (their controls keep working)
       if(c.cam){var cw2=document.createElement('div');cw2.className='pick';var cb2=document.createElement('div');cw2.appendChild(cb2);   // the camera: the panel's own switches and sliders
         c.btn.forEach(function(bq){var src=document.getElementById(bq[0]);if(!src||(STU.q&&bq[1].indexOf(STU.q)<0))return;var b=document.createElement('button');b.textContent=bq[1];
           b.classList.toggle('on',src.getAttribute('aria-pressed')==='true');b.addEventListener('click',function(){src.click();b.classList.toggle('on',src.getAttribute('aria-pressed')==='true');});cb2.appendChild(b);shown++;});
         if(cb2.children.length)card.appendChild(cw2);
-        c.rng.forEach(function(rq){var src=document.getElementById(rq[0]);if(!src||(STU.q&&rq[1].indexOf(STU.q)<0)||STU.changed)return;var r=document.createElement('div');r.className='row';
+        c.rng.forEach(function(rq){var src=document.getElementById(rq[0]);if(!src||(STU.q&&rq[1].indexOf(STU.q)<0)||STU.changed||STU.since)return;var r=document.createElement('div');r.className='row';
           r.innerHTML='<span></span><input type="range"><output></output><i></i>';r.children[0].textContent=rq[1];var inp=r.children[1],out=r.children[2],so=src.parentNode.querySelector('output');
           inp.min=src.min;inp.max=src.max;inp.step=src.step;inp.value=src.value;out.textContent=so?so.textContent:src.value;
           inp.addEventListener('input',function(){src.value=inp.value;src.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=so?so.textContent:src.value;});card.appendChild(r);shown++;});}
-      if(c.fad){var fw=document.createElement('div');fw.className='faders';c.fad.forEach(function(f){var t=f[0]==='vol'?['vol','volume',0,1,0.01,0.6,'volume']:twDef(f[0]);if(f[0]==='vol'?(!STU.q||'volume'.indexOf(STU.q)>=0)&&!STU.changed:stuShowT(t)){deskFader(f[0],f[1],fw);shown++;}});if(fw.children.length)card.appendChild(fw);}
-      (c.pick||[]).forEach(function(k){var t=twDef(k);if(stuShowT(t)){deskPick(t,card);shown++;}});
-      (c.rows||[]).forEach(function(k){var t=twDef(k);var cw=CLIMROW[k];if(cw!=null&&!STU.q&&Math.round(+(TP.stairs&&TP.stairs.clim!=null?TP.stairs.clim:1))!==cw)return;if(stuShowT(t)){deskRow(t,card);shown++;}});
-      if(!shown)return;
+      if(c.fad){var fw=document.createElement('div');fw.className='faders';c.fad.forEach(function(f){var t=f[0]==='vol'?['vol','volume',0,1,0.01,0.6,'volume']:twDef(f[0]);if(f[0]==='vol'){if((!STU.q||'volume'.indexOf(STU.q)>=0)&&!STU.changed&&!STU.since){deskFader(f[0],f[1],fw);shown++;}}else if(stuShowT(t))gate(t,function(){deskFader(f[0],f[1],fw);},fw);});if(fw.children.length)card.appendChild(fw);}
+      (c.pick||[]).forEach(function(k){var t=twDef(k);if(stuShowT(t))gate(t,function(){deskPick(t,card);},card);});
+      (c.rows||[]).forEach(function(k){var t=twDef(k);if(stuShowT(t))gate(t,function(){deskRow(t,card);},card);});
+      // what's hidden here, grouped by what causes it: jump to the cause, or bring them back in one go
+      idleGroup(hid.map(function(x){return [x[0],x[1],1];}).concat(greyed)).forEach(function(G){var w=G.w,nt=document.createElement('div');nt.className='idlen';
+        var tx=document.createElement('span');tx.textContent=(G.names.length<=3?G.names.join(', '):G.names.length+' settings')+(G.hidden?' hidden':' do nothing')+' \u2014 '+G.why;tx.title=G.names.join(', ');nt.appendChild(tx);
+        if(w.by){var jb=document.createElement('button');jb.textContent='show cause';jb.title='Go to '+idleLabel(w.by)+', the setting causing this';jb.addEventListener('click',function(){idleJump(w.by);});nt.appendChild(jb);}
+        var fl=idleFixLabel(w);if(fl){var fb=document.createElement('button');fb.textContent=fl;fb.title='Set '+fl+' to bring '+(G.n>1?'them':'it')+' back (undo with Ctrl/Cmd+Z)';fb.addEventListener('click',function(){idleFix(w);});nt.appendChild(fb);}
+        card.appendChild(nt);});
+      if(!shown&&!hid.length)return;if(!shown)card.classList.add('idlec');
       var lo=cols[0];cols.forEach(function(cl){if(cl.offsetHeight<lo.offsetHeight)lo=cl;});lo.appendChild(card);});}   // into the shortest column
   addEventListener('resize',function(){var d=document.getElementById('desk');if(d&&!d.hidden)deskBuild();});
+  document.getElementById('desk').addEventListener('change',function(e){if(e.target&&e.target.type==='range'&&idleSig()!==STU.sig){deskBuild();twBuild();}});   // let go of a slider that wakes or idles others
   (function(){var dk=document.getElementById('desk');   // dragging a slider that changes the picture: the studio turns see-through
     dk.addEventListener('input',function(e){if(e.target.type!=='range'||document.body.classList.contains('sdrag'))return;var card=e.target.closest('.card');
       if(!card||card.dataset.sec==='sound'||card.dataset.sec==='music')return;var row=e.target.closest('.row,.fd');if(!row)return;
@@ -4045,7 +4401,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   (function(){var dk=document.getElementById('desk'),TD=null;
     function setV(r,v){var mn=+r.min,mx=+r.max;v=Math.max(mn,Math.min(mx,v));var old=r.value;r.value=v;if(r.value!==old)r.dispatchEvent(new Event('input',{bubbles:true}));}
     dk.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch')return;if(e.target.closest('button,select,a,textarea,input:not([type=range]),label.tg'))return;
-      var host=e.target.closest('.row,.fd');if(!host)return;var r=host.querySelector('input[type=range]');if(!r||r.disabled)return;
+      var host=e.target.closest('.row,.fd,label.s');if(!host)return;var r=host.querySelector('input[type=range]');if(!r||r.disabled)return;   // (label.s: the look's sliders)
       var vert=host.classList.contains('fd'),R=r.getBoundingClientRect();
       TD={id:e.pointerId,r:r,vert:vert,x:e.clientX,y:e.clientY,v0:+r.value,len:Math.max(40,vert?R.height:R.width),R:R,drag:vert};},true);
     dk.addEventListener('pointermove',function(e){if(!TD||e.pointerId!==TD.id)return;var dx=e.clientX-TD.x,dy=e.clientY-TD.y;
@@ -4055,8 +4411,32 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
       if(!t.drag&&!t.vert&&e.clientX>=t.R.left-4&&e.clientX<=t.R.right+4&&Math.abs(e.clientY-(t.R.top+t.R.height/2))<24){var f=(e.clientX-t.R.left)/t.R.width;setV(r,+r.min+Math.max(0,Math.min(1,f))*(+r.max-+r.min));}
       r.dispatchEvent(new Event('change',{bubbles:true}));},true);
     dk.addEventListener('pointercancel',function(e){if(TD&&e.pointerId===TD.id)TD=null;},true);})();
-  function deskShow(on){var d=document.getElementById('desk');d.hidden=!on;document.getElementById('deskB').classList.toggle('on',!!on);if(on){if(document.body.classList.contains('panel'))pOpen(false);deskBuild();audioOn();}else twBuild();}
+  var PBOX={};
+  (function(){var look=document.createElement('div');look.className='pbox';look.id='pboxLook';var cr=document.createElement('div');cr.className='row';cr.appendChild(document.getElementById('col'));
+      var h=document.createElement('h4');h.textContent='colour';look.appendChild(h);look.appendChild(cr);
+      var pl=document.getElementById('pLook');while(pl.firstChild)look.appendChild(pl.firstChild);PBOX.look=look;
+    var pick=document.createElement('div');pick.className='pbox';pick.appendChild(document.getElementById('picker'));PBOX.pick=pick;
+    var foot=document.createElement('div');foot.id='stuFoot';foot.className='pbox';var pf=document.querySelector('#panel .pf');if(pf)foot.appendChild(pf);
+    var sq=document.getElementById('saveQ');if(sq)sq.hidden=true;document.getElementById('desk').appendChild(foot);pboxPark();})();
+  // the moved parts always stay in the page (parked, hidden, when the studio isn't showing them), so the code that finds them by id keeps working
+  function pboxPark(){var pk=document.getElementById('pboxPark');if(!pk){pk=document.createElement('div');pk.id='pboxPark';pk.hidden=true;document.body.appendChild(pk);}for(var k in PBOX)if(PBOX[k].parentNode!==pk)pk.appendChild(PBOX[k]);}
+  function deskShow(on){var d=document.getElementById('desk');d.style.transform='';d.classList.remove('snap','drag');d.hidden=!on;document.getElementById('deskB').classList.toggle('on',!!on);if(on){if(document.body.classList.contains('panel'))pOpen(false);deskBuild();audioOn();requestAnimationFrame(function(){stuRailShow();stuFade();});}else twBuild();}
   document.getElementById('deskOpen').addEventListener('click',function(){deskShow(true);});
+  (function(){   // phones: pull the studio down to close it; it follows the finger, and lets go back up if you don't pull far (or fast) enough
+    var d=document.getElementById('desk'),body=document.getElementById('deskBody'),g=null;
+    function narrow(){return matchMedia('(max-width:640px)').matches;}
+    d.addEventListener('touchstart',function(e){if(!narrow()||e.touches.length!==1){g=null;return;}var t=e.target,inHead=!!(t.closest('.dgrab')||t.closest('.dh')),inBody=body.contains(t);
+      if(t.closest('input,select,textarea')&&!t.closest('.dgrab')){g=null;return;}
+      if(!inHead&&!(inBody&&body.scrollTop<=0)){g=null;return;}
+      g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),head:inHead,on:false,dy:0,lt:performance.now(),ly:e.touches[0].clientY,v:0};},{passive:true});
+    d.addEventListener('touchmove',function(e){if(!g)return;var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-g.x,dy=y-g.y;
+      if(!g.on){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;if(dy>0&&Math.abs(dy)>Math.abs(dx)*1.3&&(g.head||body.scrollTop<=0)){g.on=true;g.y=y;dy=0;d.classList.add('drag');d.classList.remove('snap');}else{g=null;return;}}
+      e.preventDefault();var now=performance.now();g.v=(y-g.ly)/Math.max(1,now-g.lt);g.ly=y;g.lt=now;g.dy=Math.max(0,dy);
+      d.style.transform='translateY('+g.dy+'px)';},{passive:false});
+    function end(){if(!g)return;var q=g;g=null;if(!q.on)return;d.classList.remove('drag');d.classList.add('snap');var hgt=d.offsetHeight;
+      if(q.dy>hgt*0.3||(q.v>0.3&&q.dy>40)){d.style.transform='translateY('+hgt+'px)';setTimeout(function(){deskShow(false);},220);}
+      else{d.style.transform='translateY(0)';setTimeout(function(){d.classList.remove('snap');d.style.transform='';},230);}}
+    d.addEventListener('touchend',end);d.addEventListener('touchcancel',end);})();
   (function(){var tp=null;   // touch: a quick tap outside the studio closes it (drags and pinches still move the scene)
     addEventListener('pointerdown',function(e){var d=document.getElementById('desk');if(e.pointerType==='mouse'||d.hidden||d.contains(e.target)||e.target.closest&&e.target.closest('.bar,#cmdp,#recp,#phone,#panel,#cselp')){tp=null;return;}
       tp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),n:1};},true);
@@ -4074,6 +4454,9 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     studioCards().forEach(function(c){if(c.cam||!stuInSec(c))return;keys=keys.concat(cardKeys(c));if(c.song)song=true;});
     if(STU.sec==='all')(TWEAKS[eng.mode]||[]).forEach(function(t){if(keys.indexOf(t[0])<0)keys.push(t[0]);});
     stuReset(keys,song);});})();
+  document.getElementById('stuAll').addEventListener('click',function(){STU.all=!STU.all;this.classList.toggle('on',STU.all);deskBuild();});
+  document.getElementById('stuSince').addEventListener('click',function(){STU.since=!STU.since;this.classList.toggle('on',STU.since);deskBuild();});
+  document.getElementById('stuBack').addEventListener('click',linkBack);document.getElementById('stuForget').addEventListener('click',function(){linkForget();deskBuild();});
   document.getElementById('stuChg').addEventListener('click',function(){STU.changed=!STU.changed;this.classList.toggle('on',STU.changed);deskBuild();});
   /* undo / redo: the whole state (every fractal's settings, look, volume, song, view sliders) is watched; a change
      that has settled for a moment (a whole slider drag) becomes one step */
@@ -4150,7 +4533,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   document.addEventListener('pointerover',function(e){if(SVH&&!(e.target.closest&&e.target.closest('.svpv,.svthw')))svUnhear();});   // (also if the list was rebuilt under the mouse)
   function svBack(){if(!SVP)return;var b=SVP.back;SVP=null;svLoad(b,true);flash('back to how it was',1200);}
   function svAdd(name){var s=svSnap(name);SVL.unshift(s);SVP=null;thumbFor(s);svNewId=s.id;if(svStore())flash('saved: '+s.name,1600);svShow();}
-  function svLoad(s,quiet){BYP={};if(!quiet)SVP=null;if(!quiet&&!s.th&&SVL.indexOf(s)>=0)thumbFor(s,900);
+  function svLoad(s,quiet){BYP={};if(!quiet){SVP=null;if(typeof linkForget==='function')linkForget();}if(!quiet&&!s.th&&SVL.indexOf(s)>=0)thumbFor(s,900);
     applyHash(s.hash);
     var m=s.mode;if(TWEAKS[m]&&s.tp){TWEAKS[m].forEach(function(t){var x=s.tp[t[0]];if(typeof x==='number'&&isFinite(x))TP[m][t[0]]=Math.max(t[2],Math.min(t[3],x));});
       engines[m]=null;if(eng.mode===m){twBuild();twApply();}}
@@ -4175,7 +4558,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     if(s.look)put('look',lookHash(s.look)||'d');
     if(s.mode==='stairs'){put('vol',typeof s.snd==='number'&&s.snd>0?String(+s.snd.toFixed(2)):null);put('song',s.song&&/^b:/.test(s.song.id)?encodeURIComponent(s.song.id.slice(2)):null);}
     return '#'+kv.map(function(x){return x[0]+'='+x[1];}).join('&');}
-  function svLink(s){var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+shareHash(svHash(s),s.mode==='stairs'?s.song||null:null);
+  function svLink(s){var sgl=s.mode==='stairs'&&s.song&&s.song.mine?(songFind(s.song.id)||s.song):null;if(sgl&&sgl.pkBig){flash(sgl.name+' is too long to fit in a link, so this save can\u2019t be shared.',3600);return;}
+    var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+shareHash(svHash(s),s.mode==='stairs'?s.song||null:null);
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){flash('link copied',1400);},function(){flash(url,6000);});else flash(url,6000);}
   function svShow(){var el=document.getElementById('svList');if(!el)return;el.innerHTML='';
     if(!SVL.length){var em=document.createElement('div');em.className='svempty';em.textContent='Nothing saved yet. Tap save now, or save at the bottom of the panel.';el.appendChild(em);return;}
@@ -4351,15 +4735,15 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     act('pause','pause / play everything',pauseAll,'space');act('fs','fullscreen',function(){document.getElementById('fs').click();},'F');act('mute','sound on / off',function(){if(eng.mode!=='stairs')setMode('stairs');sndToggle();},'N');
     act('lock','lock the camera',function(){document.getElementById('lock').click();},'L');act('zoom','auto-zoom on / off',function(){document.getElementById('zin').click();});
     act('spin','auto-spin on / off',function(){document.getElementById('spin').click();});act('rstv','reset view',function(){document.getElementById('rst').click();},'R');
-    act('rsts','reset settings (this fractal)',function(){document.getElementById('rstS').click();});act('share','copy a share link',function(){document.getElementById('share').click();});
+    act('rsts','reset settings (this fractal)',function(){document.getElementById('rstS').click();});act('share','share a link (copy, or the share sheet on a phone)',function(){document.getElementById('share').click();});
     act('save','save everything now',function(){svAdd('');});act('undo','undo',undo,'Ctrl+Z');act('redo','redo',redo,'Ctrl+Shift+Z');
     act('rand','random shape',function(){document.getElementById('twRnd').click();});act('next','next fractal',function(){setMode(nextMode(eng.mode));},'M');
-    act('set','open settings',function(){pOpen(true);},',');act('keys','show the keys',function(){help(true);},'?');
+    act('set','open the look',function(){pOpen(true,'look');},',');act('keys','show the keys',function(){help(true);},'?');
     act('studio','open the studio',function(){deskShow(true);},'B');act('phone','preview on phones',function(){phoneShow(true);},'P');act('exp','copy my changes (everything that differs from the defaults, as text)',cpExport);act('rec','record a clip (video)',function(){recOpen(true);},'C');
     studioSecs().concat(eng.mode==='stairs'?['audio']:[]).forEach(function(s){if(s!=='all')act('sec:'+s,'studio: '+s+(SECPARENT[s]?' ('+SECPARENT[s]+')':''),function(){STU.sec=s;STU.q='';deskShow(true);deskBuild();});});
     if(stairs){act('twist','turning camera on / off',function(){document.getElementById('twist').click();},'T');}
     [].forEach.call(modeSel.options,function(o){if(o.value!==m)L.push({id:'f:'+o.value,kind:'fractal',name:o.text,fn:function(){setMode(o.value);}});});
-    (TWEAKS[m]||[]).forEach(function(t){var wh=cpWhere(t[0])||(TW_GROUP[t[0]]||'shape');L.push({id:'s:'+m+':'+t[0],kind:'setting',name:t[1],t:t,where:wh,hint:t[6]});
+    (TWEAKS[m]||[]).forEach(function(t){var wh=cpWhere(t[0])||(TW_GROUP[t[0]]||'shape'),iw=idleWhy(t[0]);L.push({id:'s:'+m+':'+t[0],kind:'setting',name:t[1],t:t,where:iw?'does nothing now: '+iw.why:wh,hint:t[6],idle:!!iw});
       if(t[4]>=1&&(t[3]-t[2])/t[4]<=12)cpChoices(t).forEach(function(c){if(/^[\d.+-]+$/.test(c[1]))return;   // each named choice: "step style: piano keys"
         L.push({id:'c:'+m+':'+t[0]+':'+c[0],kind:'choice',name:t[1]+': '+twFmt(t,c[0]),where:wh,fn:function(){cpSetVal(t,c[0]);}});});});
     if(stairs){SYPRE.forEach(function(pr){L.push({id:'p1:'+pr[0],kind:'shake',name:pr[0],where:pr[1],fn:function(){cpPreset(1,pr);}});});
@@ -4387,7 +4771,7 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   function cpDraw(){var el=document.getElementById('cpL');el.innerHTML='';if(!CP.shown.length){el.innerHTML='<div class="none">nothing found</div>';return;}
     CP.shown.forEach(function(it,ix){var d=document.createElement('div');d.className='it'+(ix===CP.sel?' sel':'');d.setAttribute('role','option');
       d.innerHTML='<span class="k"></span><span class="n"></span><span class="w"></span><span class="v"></span>';d.children[0].textContent=it.kind;d.children[1].textContent=it.name;
-      d.children[2].textContent=it.key?it.key:(it.where||'');d.children[3].textContent=it.t?cpValText(it):'';if(it.t)d.title=it.hint||'';
+      d.children[2].textContent=it.key?it.key:(it.where||'');d.classList.toggle('idle',!!it.idle);d.children[3].textContent=it.t?cpValText(it):'';if(it.t)d.title=it.hint||'';
       d.addEventListener('mousemove',function(){if(CP.sel!==ix){CP.sel=ix;[].forEach.call(el.children,function(c,j){c.classList.toggle('sel',j===ix);});}});
       d.addEventListener('click',function(){CP.sel=ix;cpRun();});el.appendChild(d);});
     var s=el.children[CP.sel];if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});}
@@ -4409,11 +4793,20 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
   addEventListener('keydown',function(e){var t=e.target,typing=t&&(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type)||t.tagName==='TEXTAREA');
     if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[pk]$/i.test(e.key)){e.preventDefault();e.stopPropagation();cpOpen(document.getElementById('cmdp').hidden);}
     else if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();cpOpen(true);}},true);
+  (function(){function bh(){var b=document.querySelector('.bar');if(b)document.documentElement.style.setProperty('--barh',Math.round(b.getBoundingClientRect().bottom)+'px');}bh();addEventListener('resize',bh);setTimeout(bh,300);})();   // phones: the studio reaches up to just under the bar
+  document.getElementById('shareF').addEventListener('click',function(){document.getElementById('share').click();});   // the studio's own share button: the same as the bar's
+  document.getElementById('dims').addEventListener('click',function(){cpOpen(document.getElementById('cmdp').hidden);});   // the secret way in on a phone: tap the fractal's name (top left) for the action menu
   document.getElementById('share').addEventListener('click',function(){
     var url=(inFrame||location.protocol==='file:'?SHARE_BASE:location.href.split('#')[0])+shareHash(viewHash());
     var sg=eng.mode==='stairs'&&SONG&&SONG.mine?(songFind(SONG.id)||SONG):null;
+    if(sg&&sg.pkBig){flash(sg.name+' is too long to fit in a link, so this can\u2019t be shared. Pick a shorter song (or one of the built-in ones) to share.',4200);return;}
     function shown(){flash(sg?(sg.pk?'link copied, with '+sg.name+(sg.pkNote?' ('+sg.pkNote+')':'')+(url.length>8000?' · a long link: some apps may cut it':''):'link copied (the song is still being packed: copy again in a moment)'):'link copied',sg?3200:1600);}
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(shown,function(){fallback();});else fallback();
+    if(matchMedia('(pointer:coarse)').matches&&navigator.share){   // phones and tablets: the system share sheet (falls back to copying where it isn't allowed)
+      if(sg&&!sg.pk){flash('the song is still being packed: share again in a moment',2600);return;}
+      var sh={title:'Fractal Pyramid · ASCII',url:url};if(sg)sh.text=sg.name;
+      try{navigator.share(sh).catch(function(e){if(!e||e.name!=='AbortError')copy();});}catch(e){copy();}return;}
+    copy();
+    function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(shown,function(){fallback();});else fallback();}
     function fallback(){                      // no clipboard access (some embedded views): select it for a manual copy
       var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';
       document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
@@ -4461,7 +4854,8 @@ if(typeof module!=='undefined')module.exports=createPyramidAscii;
     addEventListener('resize',function(){close();});
     document.addEventListener('scroll',function(e){if(cur&&!pop.contains(e.target))close();},true);
   })();
-  layout();applyHash(location.hash);requestAnimationFrame(tick);
+  var fromLink=/[#&](p|m)=/.test(location.hash)&&!LINKBASE;   // a fresh tab with a link in it (a reload keeps the one it had)
+  layout();applyHash(location.hash);if(fromLink)linkMark();requestAnimationFrame(tick);
 })();
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
